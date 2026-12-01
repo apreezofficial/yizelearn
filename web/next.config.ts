@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   turbopack: {root: path.join(__dirname)},
   cacheComponents: true,
   partialPrefetching: true,
+  // Image optimisation is off: images are served as they are, without Next's resizing and conversion.
+  images: {unoptimized: true},
 };
 
 export default nextConfig;
