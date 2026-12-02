@@ -88,7 +88,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .scrollWords { --from: #C9D3E2; --to: #17335A; --accent: #2F6DB5; --bg: #F4F1EA; --lift: 0; --enter: 0; position: relative; height: 210vh; background: var(--bg); }
 .scrollWords[data-dark='true'] { --from: #2A3A55; --to: #FDF8F1; --accent: #9CC6E0; --bg: #0B1A2E; }
 @media (prefers-color-scheme: dark) { .scrollWords:not([data-dark='true']) { --from: #2A2E35; --to: #ECEEF2; --accent: #8DB6EA; --bg: #15171B; } }
-.scrollWordsPin { position: sticky; top: 0; height: 100vh; height: 100dvh; max-width: 1160px; margin: 0 auto; padding: 104px 24px 24px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; }
+.scrollWordsPin { position: sticky; top: 0; min-height: 100vh; min-height: 100dvh; max-width: 1160px; margin: 0 auto; padding: 104px 24px 24px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; }
 /* Before the lift the statement sits just under the label; after it, beside the label. */
 .scrollWordsHead { position: relative; transform: translateY(calc((1 - var(--lift)) * 52px)); }
 .scrollWordsLabel { position: absolute; top: 4px; left: 0; margin: 0; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--to) 55%, transparent);
