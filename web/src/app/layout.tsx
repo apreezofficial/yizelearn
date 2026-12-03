@@ -13,6 +13,7 @@ const logo = Fredoka({subsets: ['latin'], weight: ['600'], variable: '--font-log
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
+  verification: {google: 'XZea09QSboQ3aMkYqQD-wEdn3bUb4_BK0VxXjVUBS88'},
   title: {default: 'Learn practical skills. Build your next chapter. · yizelearn', template: '%s · yizelearn'},
   description: 'Build useful skills with practical online courses in tech, creativity and business on yizelearn.',
   applicationName: 'yizelearn',
