@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-04T15:53:14.947Z",
+  "checkedAt": "2026-12-04T18:30:05.197Z",
   "base": "https://16-170-53-222.sslip.io",
   "contractVersion": "1.0.0",
   "readOnly": true,
@@ -27,6 +27,13 @@
     },
     {
       "path": "/v1/admin/certificates",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/cohorts",
       "documented": true,
       "expected": 401,
       "status": 404,
@@ -235,6 +242,13 @@
     },
     {
       "path": "/v1/me/home",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/instructor-profile",
       "documented": true,
       "expected": 401,
       "status": 404,

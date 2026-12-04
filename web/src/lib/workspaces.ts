@@ -1,7 +1,7 @@
-export type WorkspaceArea = 'learner' | 'instructor' | 'admin';
+export type WorkspaceArea = 'learner' | 'instructor' | 'admin' | 'manager';
 export const workspaceLinks: Record<
   WorkspaceArea,
-  {href: string; label: string; icon: string}[]
+  { href: string; label: string; icon: string }[]
 > = {
   learner: [
     ['/dashboard', 'Overview', 'grid'],
@@ -12,9 +12,11 @@ export const workspaceLinks: Record<
     ['/dashboard/certificates', 'Certificates', 'award'],
     ['/dashboard/notifications', 'Notifications', 'bell'],
     ['/dashboard/account', 'My profile', 'profile'],
+    ['/dashboard/feedback', 'Share feedback', 'message'],
     ['/dashboard/support', 'Help & support', 'message'],
-  ].map(([href, label, icon]) => ({href, label, icon})),
+  ].map(([href, label, icon]) => ({ href, label, icon })),
   instructor: [
+    ['/instructor/profile', 'Teaching profile', 'profile'],
     ['/instructor', 'Overview', 'grid'],
     ['/instructor/courses', 'My courses', 'book'],
     ['/instructor/students', 'Learners', 'users'],
@@ -22,9 +24,15 @@ export const workspaceLinks: Record<
     ['/instructor/live-sessions', 'Live classes', 'chart'],
     ['/instructor/discussions', 'Discussions', 'message'],
     ['/instructor/announcements', 'Announcements', 'bell'],
-  ].map(([href, label, icon]) => ({href, label, icon})),
+  ].map(([href, label, icon]) => ({ href, label, icon })),
+  manager: [['/manager', 'My cohorts', 'users']].map(([href, label, icon]) => ({
+    href,
+    label,
+    icon,
+  })),
   admin: [
     ['/admin', 'Overview', 'grid'],
+    ['/admin/cohorts', 'Institutional cohorts', 'users'],
     ['/admin/users', 'People', 'users'],
     ['/admin/courses', 'Course reviews', 'book'],
     ['/admin/categories', 'Categories', 'grid'],
@@ -35,7 +43,7 @@ export const workspaceLinks: Record<
     ['/admin/support/tickets', 'Support inbox', 'message'],
     ['/admin/integrations', 'Integrations', 'settings'],
     ['/admin/audit-logs', 'Audit trail', 'shield'],
-  ].map(([href, label, icon]) => ({href, label, icon})),
+  ].map(([href, label, icon]) => ({ href, label, icon })),
 };
 export function landingForRole(role: string) {
   return role === 'admin'
@@ -43,6 +51,6 @@ export function landingForRole(role: string) {
     : role === 'instructor'
     ? '/instructor'
     : role === 'manager'
-    ? '/dashboard'
+    ? '/manager'
     : '/dashboard';
 }

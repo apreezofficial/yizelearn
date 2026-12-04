@@ -1,3 +1,5 @@
+See [requirements-status.md](../../requirements-status.md) and [instructor-flow.md](../../instructor-flow.md) for the current requirements traceability and role onboarding.
+
 # Web API integration audit
 
 For the current learner, instructor and admin web handoff, see [`remaining-apis.md`](../../remaining-apis.md) at the repository root.
@@ -32,7 +34,7 @@ Contract: `https://16-170-53-222.sslip.io/docs/openapi.json`, API version 1.0.0.
 `npm run audit:api` is read-only. Its exact results are saved in `docs/api-audit.json`.
 
 - The current backend returns zero published courses and categories.
-- The latest expanded audit checks 39 routes and records 28 unexpected responses, including 404s in the unauthenticated audit, across help, support, learner, instructor and admin endpoints. Protected routes are checked without a bearer token and should reject with 401 according to the contract; their 404 responses do not prove successful authenticated functionality.
+- The latest expanded audit checks 41 routes and records 30 unexpected responses, including 404s in the unauthenticated audit, across help, support, learner, instructor and admin endpoints. Protected routes are checked without a bearer token and should reject with 401 according to the contract; their 404 responses do not prove successful authenticated functionality.
 - The API's legal documents themselves still contain placeholder/test wording. The frontend detects this test wording and shows an unavailable state instead of publishing it or inventing a replacement policy.
 - No real user account credentials or enrolled courses were supplied for authenticated end-to-end tests. No accounts, tickets, quiz attempts, orders or payments were created by the audit.
 - Backend source/deployment access is not available here. Missing routes, empty catalogue data, production legal copy and provider setup must be addressed by the backend operator.

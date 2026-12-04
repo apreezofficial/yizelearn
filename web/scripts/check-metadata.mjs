@@ -16,7 +16,7 @@ const errors = [],
   descriptions = new Set(),
   imageUrls = new Set();
 const privatePage = path =>
-  /^\/(dashboard|instructor|admin|lessons)(\/|$)/.test(path) ||
+  /^\/(dashboard|instructor|admin|manager|lessons)(\/|$)/.test(path) ||
   [
     '/login',
     '/signup',

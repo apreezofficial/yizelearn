@@ -35,9 +35,9 @@ const FRIENDLY: Record<string, string> = {
   promo_invalid: 'That promo code is not valid.',
   promo_expired: 'That promo code has expired.',
   validation_failed: 'Please check the highlighted details and try again.',
-  oauth_state_mismatch: 'That Google sign-in expired or was already used. Please try again.',
-  sso_not_configured: 'Google sign-in is not available yet. Use your email for now.',
-  provider_unavailable: 'Google did not respond. Please try again in a moment.',
+  oauth_state_mismatch: 'That provider sign-in expired or was already used. Please try again.',
+  sso_not_configured: 'This sign-in provider is not configured yet. Use your email for now.',
+  provider_unavailable: 'The sign-in provider did not respond. Please try again in a moment.',
 };
 
 async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
@@ -111,13 +111,19 @@ const FLOW = 'yz-google-flow';
 const b64url = (bytes: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** Sends the browser to Google. Google comes back to /auth/callback on this same origin. */
-export async function startGoogle() {
+export async function startFederated(provider: 'google' | 'microsoft' = 'google') {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const codeChallenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const redirectUri = `${location.origin}/auth/callback`;
-  const r = await call<{authorizeUrl: string; state: string}>('/auth/federated/start', {body: {provider: 'google', redirectUri, codeChallenge, state: b64url(crypto.getRandomValues(new Uint8Array(16)))}});
-  sessionStorage.setItem(FLOW, JSON.stringify({verifier, state: r.state, redirectUri}));
+  const r = await call<{authorizeUrl: string; state: string}>('/auth/federated/start', {body: {provider, redirectUri, codeChallenge, state: b64url(crypto.getRandomValues(new Uint8Array(16)))}});
+  sessionStorage.setItem(FLOW, JSON.stringify({verifier, state: r.state, redirectUri, provider}));
   location.assign(r.authorizeUrl);
+}
+
+export const startGoogle = () => startFederated('google');
+export const startMicrosoft = () => startFederated('microsoft');
+export async function acceptInvitation(token: string, input: {fullName: string; password?: string}) {
+  return finish(await call(`/auth/invitations/${encodeURIComponent(token)}/accept`, {body: {...input, termsAccepted: true, termsVersion: await currentTermsVersion()}}));
 }
 
 /** Runs once on /auth/callback with its query: the state must be the one this tab started (CSRF), then the API trades the code. */
@@ -125,7 +131,7 @@ export async function finishGoogle(q: URLSearchParams): Promise<AuthResult> {
   let flow: {verifier: string; state: string; redirectUri: string} | null = null;
   try { flow = JSON.parse(sessionStorage.getItem(FLOW) ?? 'null'); sessionStorage.removeItem(FLOW); } catch { /* storage blocked */ }
   const denied = q.get('error');
-  if (denied) throw new ApiProblem(400, denied, denied === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google could not sign you in. Please try again.');
+  if (denied) throw new ApiProblem(400, denied, denied === 'access_denied' ? 'Provider sign-in was cancelled.' : 'The provider could not sign you in. Please try again.');
   const code = q.get('code'), state = q.get('state');
   if (!flow || !code || flow.state !== state) throw new ApiProblem(400, 'oauth_state_mismatch', FRIENDLY.oauth_state_mismatch);
   return finish(await call('/auth/federated/exchange', {body: {code, codeVerifier: flow.verifier, redirectUri: flow.redirectUri, state}}));

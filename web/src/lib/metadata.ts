@@ -32,11 +32,11 @@ export function pageMetadata(
   const description = override.description ?? entry.description;
   const privatePage =
     override.noindex ??
-    (/^\/(dashboard|instructor|admin|lessons)(\/|$)/.test(path) ||
+    (/^\/(dashboard|instructor|admin|manager|lessons)(\/|$)/.test(path) ||
       [
         '/login',
         '/signup',
-        '/auth/callback',
+        '/auth/callback', '/join',
         '/certificates/preview',
         '/checkout',
       ].includes(path));

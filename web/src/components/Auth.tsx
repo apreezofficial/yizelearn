@@ -7,8 +7,8 @@ import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@/components/SolidIcon';
-import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
-import {GoogleMark} from './SocialIcons';
+import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, startMicrosoft, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
+import {GoogleMark, MicrosoftMark} from './SocialIcons';
 import s from './Auth.module.css';
 
 const RESEND_SECONDS = 30;
@@ -80,7 +80,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   };
   const signedIn = (r: AuthResult) => {
     if (r.status === 'mfa_required') { setChallenge(r.challengeToken); go('mfa'); return; }
-    router.replace(landingForRole(r.user.role));
+    router.replace(r.user.role==='learner'&&teach?'/teach/start':landingForRole(r.user.role));
   };
 
   const submit = (e?: React.FormEvent) => {
@@ -114,7 +114,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
 
       {step === 'form' && <form onSubmit={submit} noValidate>
         <h1>{signup ? (teach ? 'Create your account' : 'Create your account') : 'Welcome back'}</h1>
-        <p className={s.sub}>{signup ? (teach ? 'Contact our team after signing up to request instructor access' : 'Short courses that fit around your day') : 'Log in to keep learning'}</p>
+        <p className={s.sub}>{signup ? (teach ? 'Create your account, then continue to teaching setup' : 'Short courses that fit around your day') : 'Log in to keep learning'}</p>
         <div className={s.social}>
           <button type="button" className={s.google} disabled={busy} aria-busy={googleBusy} onClick={() => run(async () => {
             setGoogleBusy(true);
@@ -123,6 +123,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
             <span className={s.googleMark}><GoogleMark size={20}/></span>
             <span>{googleBusy ? 'Connecting to Google…' : 'Continue with Google'}</span>
           </button>
+          <button type="button" className={s.google} disabled={busy} onClick={()=>run(startMicrosoft)}><span className={s.googleMark}><MicrosoftMark/></span><span>Continue with Microsoft</span></button>
         </div>
         <div className={s.divider}><span>or use your email</span></div>
         {error && <p className={s.error} role="alert">{error}</p>}
@@ -147,6 +148,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         <button className={s.primary} disabled={!ready || busy}>{busy ? <span className={s.spin} aria-label="Please wait" /> : signup ? 'Create account' : 'Log in'}</button>
         {!signup && <p className={s.forgot}><button type="button" className={s.link} onClick={() => go('forgot')}>Forgot password?</button></p>}
 
+        {signup&&teach&&<p className={s.legal}>Account registration does not enable teaching access. If you were invited, use the secure link in your invitation email.</p>}
         <p className={s.foot}>{signup ? <>Already have an account? <Link href="/login">Log in</Link></> : <>New here? <Link href="/signup">Create an account</Link></>}</p>
       </form>}
 
@@ -233,7 +235,7 @@ export function GoogleCallback() {
       <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
       {error ? <><h1>Sign-in did not finish</h1><p className={s.error} role="alert">{error}</p><Link href="/login" className={s.primary}>Back to log in</Link></>
         : who ? <SignedIn who={who} />
-        : <><h1>Signing you in…</h1><p className={s.sub} role="status">One moment while we finish with Google.</p></>}
+        : <><h1>Signing you in…</h1><p className={s.sub} role="status">One moment while we finish your provider sign-in.</p></>}
     </div>
   </main>;
 }

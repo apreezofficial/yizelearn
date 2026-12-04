@@ -1,10 +1,12 @@
 # Remaining APIs — backend handoff for the yizelearn WEB APP
 
-**Scope:** the public website, learner dashboard, instructor dashboard and admin dashboard. This is not a handoff for the React Native apps.
+**Scope:** the public website, learner dashboard, instructor dashboard, institutional manager workspace and admin dashboard. This is not a handoff for the React Native apps.
 
 **API origin:** `https://16-170-53-222.sslip.io`; **base path:** `/v1`; **contract version:** `1.0.0`. Live documentation: [https://16-170-53-222.sslip.io/docs](https://16-170-53-222.sslip.io/docs); machine-readable contract: [https://16-170-53-222.sslip.io/docs/openapi.json](https://16-170-53-222.sslip.io/docs/openapi.json).
 
-**Last evidence:** `2026-12-04T15:53:14.947Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
+**Last evidence:** `2026-12-04T18:30:05.197Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
+
+**Requirements coverage:** [requirements-status.md](requirements-status.md) maps every supplied requirement to implementation, blockers and acceptance evidence. [instructor-flow.md](instructor-flow.md) specifies onboarding, studio and publication review, including the unresolved self-registration policy.
 
 ## 0. Homepage sections: root cause and exact backend delivery brief
 
@@ -65,7 +67,7 @@ Public course pages also need their actual curriculum, reviews and related-cours
 ### Backend delivery order for a usable web app
 
 1. **Deployment and database:** fix documented route registration, proxy prefix and migrations; provide deployed revision and health evidence. Fix all confirmed public 404s and validate protected routes using real role tokens.
-2. **Identity and roles:** verify signup/email verification/login/Google callback/refresh/logout and role-scoped permissions. Provide secure test access for learner, instructor and admin. Never send credentials in this document or Git.
+2. **Identity and roles:** verify signup/email verification/login/Google callback/refresh/logout and role-scoped permissions. Provide secure test access for learner, instructor, institutional manager and admin. Never send credentials in this document or Git.
 3. **Catalogue and publishing:** real categories, actual instructor course creation, assets, curriculum, checklist, review submission, admin decision and public publication. Confirm course cards and homepage category links after publishing.
 4. **Enrollment and learning:** genuine free/paid enrollment behavior, lesson access, HLS playback, resource access, saved progress, quiz attempts, assignment submissions and grading.
 5. **Checkout and money:** actual quote/promo validation, idempotent order creation, provider redirect or bank instructions, verified webhooks, enrollment on confirmed payment, order/receipt/refund lifecycle. Browser redirects alone must not mark an order paid.
@@ -83,7 +85,7 @@ Public course pages also need their actual curriculum, reviews and related-cours
 - At mobile and desktop widths, sections remain usable, links work, and reduced-motion users can read all content without animation.
 - Any future homepage CMS/promotion/path endpoint requires an agreed contract and actual frontend wiring. Adding an undocumented route alone cannot populate a component that does not request it.
 
-**Frontend follow-up still exists:** the current category section represents course categories, not a completed curated-path product. A full authoring studio, sensitive admin workflows and other missing editors remain listed in section 7. Backend delivery and frontend implementation are separate acceptance responsibilities.
+**Frontend follow-up still exists:** the current category section represents course categories, not a completed curated-path product. Advanced authoring controls, sensitive admin workflows and other missing editors remain listed in section 7. Backend delivery and frontend implementation are separate acceptance responsibilities.
 
 ## Google personalized sign-in button — additional requested integration
 
@@ -110,7 +112,7 @@ References: [Google button integration](https://developers.google.com/identity/g
 
 1. **Deploy the implementations described by the published OpenAPI contract to the same host that serves the docs.** Check deployed routes, `/v1` prefix, process/build revision, database migrations, reverse-proxy routing and workers. Do not solve 404s by returning sample objects or blanket 200 responses.
 2. **Fix the unexpected responses in section 2.** Public collection endpoints should return their documented list envelopes, including real empty lists. Protected endpoints should return 401 without a token, 403 for a valid token with insufficient permission, and real role/scoped data for an authorized token. A resource 404 must not conceal an unregistered collection route.
-3. **Provide working test identities for learner, instructor and admin through an agreed secure channel.** Do not put passwords, tokens, provider keys or private user records in this file or Git. Ensure the instructor has the necessary explicit permissions. Public sign-up must not grant staff/admin access.
+3. **Provide working test identities for learner, instructor, institutional manager and admin through an agreed secure channel.** Do not put passwords, tokens, provider keys or private user records in this file or Git. Ensure the instructor has the necessary explicit permissions. Public sign-up must not grant staff/admin access.
 4. **Publish real catalogue content through the real admin/instructor workflows.** Categories and published courses currently contain zero records. We need at least one real end-to-end test course with actual lesson media, curriculum, pricing and publication approval—not a frontend fixture or fake production activity count.
 5. **Connect the production services:** transactional email, Google OAuth, object storage, HLS/video processing, payment provider and webhooks, background queue, certificate PDF worker, and a live-class provider if live certification is enabled.
 6. **Replace draft legal documents at the API.** Both legal responses currently contain placeholder/test wording. The website deliberately shows an unavailable state instead of publishing that test content.
@@ -120,49 +122,51 @@ References: [Google button integration](https://developers.google.com/identity/g
 
 ## 2. Observed live responses — fix these before claiming readiness
 
-The latest audit checked **39** routes and found **28 unexpected responses**. `404` on a protected route was observed **without authentication**: it violates the documented anonymous behavior, but it is not a substitute for testing that route with a real authorized identity.
+The latest audit checked **41** routes and found **30 unexpected responses**. `404` on a protected route was observed **without authentication**: it violates the documented anonymous behavior, but it is not a substitute for testing that route with a real authorized identity.
 
 | Route checked with GET | Expected anonymous response | Observed | Required backend outcome |
 | --- | --- | --- | --- |
-| `/v1/admin/attention` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/audit-logs` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/categories` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/admin/certificates` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/courses` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/admin/dashboard` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/integrations` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/invitations` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/payments` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/refunds` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/support/tickets` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/admin/users` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/categories` | 200 | **200**; 0 records | Create/publish actual catalogue records through the platform workflow. |
-| `/v1/config` | 200 | **200** | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/courses` | 200 | **200**; 0 records | Create/publish actual catalogue records through the platform workflow. |
-| `/v1/courses/suggestions` | 200 | **200**; 0 records | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/health/ready` | 200 | **200** | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/help/articles` | 200 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/help/categories` | 200 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/instructor/announcements` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/instructor/courses` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/instructor/dashboard` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/instructor/discussions` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/instructor/live-sessions` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/instructor/students` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/instructor/submissions` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/legal/privacy` | 200 | **200**; test wording | Publish final, approved legal content and version it. |
-| `/v1/legal/terms` | 200 | **200**; test wording | Publish final, approved legal content and version it. |
-| `/v1/me` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
-| `/v1/me/cart` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/me/certificates` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/me/enrollments` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/me/home` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/me/notification-preferences` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/me/orders` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/me/wishlist` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/notifications` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/support/tickets` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
-| `/v1/support/topics` | 200 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/attention` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/audit-logs` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/categories` | 401 | **401** | Preserve this response and test the authenticated/content workflow. |
+| `/v1/admin/certificates` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/cohorts` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/courses` | 401 | **401** | Preserve this response and test the authenticated/content workflow. |
+| `/v1/admin/dashboard` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/integrations` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/invitations` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/payments` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/refunds` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/support/tickets` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/admin/users` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/categories` | 200 | **200**; 0 records | Publish actual catalogue records through the workflow. |
+| `/v1/config` | 200 | **200** | Preserve this response and test the authenticated/content workflow. |
+| `/v1/courses` | 200 | **200**; 0 records | Publish actual catalogue records through the workflow. |
+| `/v1/courses/suggestions` | 200 | **200**; 0 records | Preserve this response and test the authenticated/content workflow. |
+| `/v1/health/ready` | 200 | **200** | Preserve this response and test the authenticated/content workflow. |
+| `/v1/help/articles` | 200 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/help/categories` | 200 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/instructor/announcements` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/instructor/courses` | 401 | **401** | Preserve this response and test the authenticated/content workflow. |
+| `/v1/instructor/dashboard` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/instructor/discussions` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/instructor/live-sessions` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/instructor/students` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/instructor/submissions` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/legal/privacy` | 200 | **200** | The backend legal document is still placeholder/test content. |
+| `/v1/legal/terms` | 200 | **200** | The backend legal document is still placeholder/test content. |
+| `/v1/me` | 401 | **401** | Preserve this response and test the authenticated/content workflow. |
+| `/v1/me/cart` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/certificates` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/enrollments` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/home` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/instructor-profile` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/notification-preferences` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/orders` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/me/wishlist` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/notifications` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/support/tickets` | 401 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
+| `/v1/support/topics` | 200 | **404** | Implement/deploy the documented route; confirm authorization and test with the correct role. |
 
 ## 3. Web routes and API ownership
 
@@ -178,7 +182,7 @@ The latest audit checked **39** routes and found **28 unexpected responses**. `4
 | Instructor | `/instructor`, `/instructor/courses`, `/instructor/courses/{id}`, `/instructor/students`, `/instructor/submissions`, `/instructor/live-sessions`, `/instructor/discussions`, `/instructor/announcements` | instructor-scoped dashboard and records; create/edit course basics, publish checklist, submit for review, grade work |
 | Admin | `/admin`, `/admin/users`, `/admin/courses`, `/admin/categories`, `/admin/invitations`, `/admin/payments`, `/admin/refunds`, `/admin/certificates`, `/admin/support/tickets`, `/admin/integrations`, `/admin/audit-logs` | admin dashboard and managed records; real invites, categories and course review decisions |
 
-**Role routing:** learner → `/dashboard`; instructor → `/instructor`; admin → `/admin`. The API must return the correct role and permissions on login, refresh and `/me`. Frontend visibility is not authorization. An instructor must not read another instructor's private course/student data, and a learner must not call instructor/admin mutations.
+**Role routing:** learner → `/dashboard`; instructor → `/instructor`; manager → `/manager`; admin → `/admin`. The API must return the correct role and permissions on login, refresh and `/me`. Frontend visibility is not authorization. An instructor must not read another instructor's private course/student data, and a learner must not call instructor/admin mutations.
 
 ## 4. Contract rules every implementation must honor
 
@@ -697,10 +701,10 @@ Authorization: `auth@requester`. Idempotency: **optional**. Success: `201 Ticket
 
 ### Implemented in this checkout
 
-- A responsive sidebar/header workspace UI for learner, instructor and admin, with active routes, profile identity, role checks and consistent loading, empty and error states.
+- A responsive sidebar/header workspace UI for learner, instructor, institutional manager and admin, with active routes, profile identity, role checks and consistent loading, empty and error states.
 - Staff authentication redirects to the corresponding **web** dashboard, not a message directing people to mobile apps.
 - Learner API-backed profile, notifications, enrollments, lessons, quizzes, written assignments, wishlist, cart/orders, certificates and support flows.
-- Instructor API-backed overview, courses, learners, grading queue, live-session list, discussions and announcements; course creation/basic editing/submission and submission grading controls.
+- Instructor API-backed overview, course studio, teaching profile, learners, grading queue, live-session list, discussions and announcements; real invitation onboarding and assignment grading controls. See instructor-flow.md for exact implemented versus remaining controls.
 - Admin API-backed overview, people/course/category/invitation/payment/refund/certificate/support/integration/audit views; invitations/category creation and course approval/request-changes controls.
 - No production mock catalogue, identities, progress, grades, notifications, payment confirmations or verified certificates.
 
@@ -708,13 +712,13 @@ Authorization: `auth@requester`. Idempotency: **optional**. Success: `201 Ticket
 
 These are **not backend-only blockers**. Return correct APIs first, then complete/test the corresponding web controls:
 
-- Web invitation-token acceptance and a dedicated manager/cohort workspace are not implemented; learner sign-up must not be mistaken for a staff role grant.
-- Full instructor curriculum authoring/reordering, lesson/media upload and processing UI, thumbnail/resource management, pricing/discount editor, quiz/rubric authoring, certificate logo/signature/template editor and instructor profile/onboarding.
+- Invitation acceptance (`/join/{token}`) and manager/admin cohort UI are implemented against the documented APIs, but authenticated acceptance, scoped import/assignment and production role enforcement remain unverified. Open instructor self-registration/application is not in the contract and remains a product decision.
+- Instructor studio now includes course metadata/category/outcomes, module/lesson creation, module move-up, lesson flags/notes, signed single/multipart media upload, processing check, file attachment, thumbnail, pricing/promo, quiz question/settings and assignment builders, actionable publishing checklist and teaching profile. Remaining: complete reorder/move/delete/rename UX, tag lookup/picker, rich text/audio contract, full rubric/template/signature editor, cross-visit upload resume and public instructor role onboarding.
 - Browser file attachments for assignments and support, upload resume/progress, discussion reply views, announcement creation, live-session creation/booking/attendance/recording controls, and skill-check/sign-off workflows.
-- Full admin user role/suspension/session controls; secure step-up/MFA UI; refund approval/provider reconciliation; integration secret/test-enable forms; ticket moderation/replies; certificate revocation/resend; privacy requests, cohort management, settings, reports/exports and failure/retry controls.
+- Full admin user role/suspension/session controls; secure step-up/MFA UI; refund approval/provider reconciliation; integration secret/test-enable forms; ticket moderation/replies; certificate revocation/resend; privacy requests, advanced cohort management, settings, reports/exports and failure/retry controls.
 - Review/payment-provider retry/refund/receipt management, profile security/password/MFA/session management, and remaining account settings beyond the current profile/notification forms.
 - Pagination/search validation against real multi-page datasets, accessible keyboard behavior, attachment formats and external HLS CDN configuration.
-- Authenticated end-to-end tests for all three web roles. Only read-only, anonymous backend checks and signed-out UI/build checks have been completed without supplied role accounts.
+- Authenticated end-to-end tests for all four web roles. Only read-only, anonymous backend checks and signed-out UI/build checks have been completed without supplied role accounts.
 
 **A backend deployment cannot, on its own, make these absent web editors appear. Do not describe all features as launch-ready until both sides and the acceptance journeys below pass.**
 

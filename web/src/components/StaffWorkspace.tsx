@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
-import {useState} from 'react';
-import {useRouter} from 'next/navigation';
-import {apiRequest, useSession} from '@/lib/session';
-import {useApi, usePagedApi} from '@/lib/use-api';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { apiRequest, useSession } from '@/lib/session';
+import { useApi, usePagedApi } from '@/lib/use-api';
 import type {
   AdminDashboard,
   InstructorDashboard,
@@ -14,8 +14,11 @@ import {
   type StaffArea,
   type StaffSection,
 } from '@/lib/staff-sections';
-import {formatMoney} from '@/lib/courses';
-import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
+import { formatMoney } from '@/lib/courses';
+import { InstructorProfile } from './InstructorProfile';
+import { CohortWorkspace } from './CohortWorkspace';
+import { InstructorStudio } from './InstructorStudio';
+import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
 import s from './Workspace.module.css';
 type Row = Record<string, unknown>;
 function at(row: unknown, path: string): unknown {
@@ -50,7 +53,7 @@ function labelFor(value: unknown): string {
 function Metrics({
   items,
 }: {
-  items: {label: string; value: unknown; detail: string}[];
+  items: { label: string; value: unknown; detail: string }[];
 }) {
   return (
     <div className={s.metricGrid}>
@@ -71,6 +74,10 @@ export function StaffWorkspace({
   area: StaffArea;
   segments?: string[];
 }) {
+  if (area === 'instructor' && segments[0] === 'profile')
+    return <InstructorProfile />;
+  if (area === 'admin' && segments[0] === 'cohorts')
+    return <CohortWorkspace area="admin" id={segments[1]} />;
   const sectionKey =
     segments[0] === 'support' ? 'support/tickets' : segments[0];
   const id = segments[0] === 'support' ? segments[2] : segments[1];
@@ -91,7 +98,7 @@ export function StaffWorkspace({
     <StaffOverview area={area} />
   );
 }
-function StaffOverview({area}: {area: StaffArea}) {
+function StaffOverview({ area }: { area: StaffArea }) {
   const session = useSession();
   const allowed = session?.user.role === area;
   const [range, setRange] = useState('30d');
@@ -200,7 +207,7 @@ function StaffOverview({area}: {area: StaffArea}) {
                   {points.map(point => (
                     <div
                       key={point.date}
-                      style={{height: `${(point.value / max) * 100}%`}}
+                      style={{ height: `${(point.value / max) * 100}%` }}
                       title={`${point.date}: ${point.value}`}
                     />
                   ))}
@@ -251,7 +258,13 @@ function StaffOverview({area}: {area: StaffArea}) {
     </AccountFrame>
   );
 }
-function StaffList({area, config}: {area: StaffArea; config: StaffSection}) {
+function StaffList({
+  area,
+  config,
+}: {
+  area: StaffArea;
+  config: StaffSection;
+}) {
   const session = useSession();
   const q = usePagedApi<Row>(
     session?.user.role === area ? `${config.endpoint}?limit=20` : null,
@@ -377,11 +390,11 @@ function CreateRecord({
         try {
           const body =
             config.create === 'course'
-              ? {title: name.trim()}
+              ? { title: name.trim() }
               : config.create === 'invitation'
-              ? {email: email.trim(), role}
-              : {name: name.trim()};
-          const result = await apiRequest<{id: string}>(config.endpoint, {
+              ? { email: email.trim(), role }
+              : { name: name.trim() };
+          const result = await apiRequest<{ id: string }>(config.endpoint, {
             auth: true,
             method: 'POST',
             body,
@@ -503,7 +516,7 @@ function StaffDetail({
       ) : (
         <>
           {area === 'instructor' && isCourse ? (
-            <InstructorCourseEditor
+            <InstructorStudio
               course={q.data as unknown as InstructorCourse}
               reload={q.reload}
             />
@@ -553,7 +566,7 @@ function StaffDetail({
                 className="support-form"
                 onSubmit={e => {
                   e.preventDefault();
-                  action('/request-changes', {comment: note.trim()});
+                  action('/request-changes', { comment: note.trim() });
                 }}
               >
                 <label>
@@ -579,7 +592,7 @@ function StaffDetail({
                 const form = new FormData(e.currentTarget);
                 action(
                   '/grade',
-                  {score: Number(form.get('score')), feedback: note},
+                  { score: Number(form.get('score')), feedback: note },
                   'PUT',
                 );
               }}
@@ -615,119 +628,5 @@ function StaffDetail({
       )}
       {message && <p role="status">{message}</p>}
     </AccountFrame>
-  );
-}
-function InstructorCourseEditor({
-  course,
-  reload,
-}: {
-  course: InstructorCourse;
-  reload: () => void;
-}) {
-  const [title, setTitle] = useState(course.title);
-  const [subtitle, setSubtitle] = useState(course.subtitle ?? '');
-  const [about, setAbout] = useState(course.about ?? '');
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const checklist = useApi<Row>(
-    `/instructor/courses/${course.id}/publish-checklist`,
-  );
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setMessage('');
-    try {
-      await apiRequest(`/instructor/courses/${course.id}`, {
-        auth: true,
-        method: 'PATCH',
-        body: {
-          title: title.trim(),
-          subtitle: subtitle.trim() || null,
-          about: about.trim() || null,
-        },
-      });
-      reload();
-      setMessage('Course details saved.');
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Unable to save.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <>
-      <form className="support-form" onSubmit={save}>
-        <h2>Course details</h2>
-        <label>
-          Title
-          <input
-            value={title}
-            required
-            minLength={3}
-            maxLength={120}
-            onChange={e => setTitle(e.target.value)}
-          />
-        </label>
-        <label>
-          Subtitle
-          <input
-            value={subtitle}
-            maxLength={160}
-            onChange={e => setSubtitle(e.target.value)}
-          />
-        </label>
-        <label>
-          About this course
-          <textarea
-            rows={6}
-            value={about}
-            maxLength={5000}
-            onChange={e => setAbout(e.target.value)}
-          />
-        </label>
-        <button disabled={busy}>
-          {busy ? 'Saving…' : 'Save course details'}
-        </button>
-      </form>
-      <section className={s.panel}>
-        <h2>Publishing</h2>
-        <p>
-          Current status:{' '}
-          <span className={s.status}>{course.status.replaceAll('_', ' ')}</span>
-        </p>
-        {checklist.error && <ApiState {...checklist} />}
-        <p>
-          The server checks curriculum, pricing, media and course requirements
-          before accepting a review request.
-        </p>
-        <button
-          className="primary"
-          disabled={busy || ['in_review', 'published'].includes(course.status)}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await apiRequest(`/instructor/courses/${course.id}/publish`, {
-                auth: true,
-                method: 'POST',
-              });
-              reload();
-              checklist.reload();
-              setMessage('Course submitted for review.');
-            } catch (e) {
-              setMessage(
-                e instanceof Error
-                  ? e.message
-                  : 'Submission could not be completed.',
-              );
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          Submit for review
-        </button>
-      </section>
-      {message && <p role="status">{message}</p>}
-    </>
   );
 }

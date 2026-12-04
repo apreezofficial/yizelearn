@@ -182,3 +182,6 @@ body { top: 0 !important; }
 .ticket {display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #DCE3EE; border-radius: 12px; background: #fff;}
 .ticket span {color: #5C6472; font-size: 14px;}
 .account-nav{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0 30px;font-size:14px}.account-nav a{color:var(--blue700)}.api-state{padding:36px 24px;border:1px solid var(--sand-line);border-radius:14px;background:var(--surface);margin:24px 0}.api-state button,.account-nav button{cursor:pointer;border:1px solid var(--sand-line);border-radius:8px;padding:8px 14px;background:var(--surface)}.preference-row{display:flex;justify-content:space-between;gap:20px;max-width:600px;padding:14px 0;border-bottom:1px solid var(--line)}progress{width:100%;accent-color:var(--blue700)}
+
+.support-form label:has(> input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+.support-form input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--blue700); }

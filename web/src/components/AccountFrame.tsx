@@ -1,20 +1,22 @@
 'use client';
 import Link from 'next/link';
-import {usePathname, useRouter} from 'next/navigation';
-import {useEffect, useRef, useState} from 'react';
-import {logOut, useSession} from '@/lib/session';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { logOut, useSession } from '@/lib/session';
 import {
   workspaceLinks,
   landingForRole,
   type WorkspaceArea,
 } from '@/lib/workspaces';
-import {Logo} from './Logo';
-import {WorkspaceIcon} from './WorkspaceIcon';
+import { Logo } from './Logo';
+import { WorkspaceIcon } from './WorkspaceIcon';
 import s from './Workspace.module.css';
 const descriptions = {
   learner: 'A little progress today. A new possibility tomorrow.',
   instructor:
     'Create useful learning experiences. Help your learners move forward.',
+  manager:
+    'Keep your institutional cohorts, courses and learner progress together.',
   admin: 'A clear view of your platform, people and priorities.',
 };
 export function AccountFrame({
@@ -95,7 +97,15 @@ export function AccountFrame({
         aria-modal={menu || undefined}
         aria-label={menu ? 'Workspace navigation' : undefined}
       >
-        {menu && <button className={s.closeNav} aria-label="Close menu" onClick={() => setMenu(false)}>×</button>}
+        {menu && (
+          <button
+            className={s.closeNav}
+            aria-label="Close menu"
+            onClick={() => setMenu(false)}
+          >
+            ×
+          </button>
+        )}
         <Link href="/" className={s.brand}>
           <Logo alt="yizelearn home" width={126} height={48} />
         </Link>
@@ -184,6 +194,8 @@ export function AccountFrame({
                 ? 'My learning'
                 : area === 'admin'
                 ? 'Administration'
+                : area === 'manager'
+                ? 'Institution'
                 : 'Teaching'}
             </b>
           </div>
@@ -220,6 +232,8 @@ export function AccountFrame({
                 ? 'Learning workspace'
                 : area === 'instructor'
                 ? 'Instructor workspace'
+                : area === 'manager'
+                ? 'Institution workspace'
                 : 'Admin workspace'}
             </span>
           </div>
