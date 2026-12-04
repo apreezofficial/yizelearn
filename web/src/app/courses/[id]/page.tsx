@@ -5,12 +5,7 @@ import {Suspense} from 'react';
 import {OfferBar, SiteNav} from '@/components/Chrome';
 import {CoursePage} from '@/components/CoursePage';
 import {Footer} from '@/components/Footer';
-import {getCatalog, getCourseView} from '@/lib/catalog';
-
-export async function generateStaticParams() {
-  const {courses} = await getCatalog();
-  return courses.map(c => ({id: c.id}));
-}
+import {getCourseView} from '@/lib/catalog';
 
 export async function generateMetadata({params}: {params: Promise<{id: string}>}): Promise<Metadata> {
   const view = await getCourseView((await params).id);
@@ -20,7 +15,7 @@ export async function generateMetadata({params}: {params: Promise<{id: string}>}
 async function Course({params}: {params: Promise<{id: string}>}) {
   const view = await getCourseView((await params).id);
   if (!view) notFound();
-  return <CoursePage course={view.course} detail={view.detail} more={view.more} sample={view.source === 'sample'} />;
+  return <CoursePage course={view.course} detail={view.detail} more={view.more} />;
 }
 
 export default function Page({params}: {params: Promise<{id: string}>}) {

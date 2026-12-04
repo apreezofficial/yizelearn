@@ -27,25 +27,32 @@ const FRIENDLY: Record<string, string> = {
   weak_password: 'Choose a stronger password with at least 8 characters.',
   mfa_code_invalid: 'That code is not right. Check your authenticator app.',
   mfa_challenge_expired: 'That took too long. Log in again.',
+  not_implemented: 'This feature is not available from the service yet.',
+  not_enrolled: 'You need to enroll in this course first.',
+  already_enrolled: 'You are already enrolled. Open My courses to continue.',
+  lesson_locked: 'Complete the required lessons or assessments to unlock this lesson.',
+  course_not_purchasable: 'This course cannot be purchased right now.',
+  promo_invalid: 'That promo code is not valid.',
+  promo_expired: 'That promo code has expired.',
   validation_failed: 'Please check the highlighted details and try again.',
   oauth_state_mismatch: 'That Google sign-in expired or was already used. Please try again.',
   sso_not_configured: 'Google sign-in is not available yet. Use your email for now.',
   provider_unavailable: 'Google did not respond. Please try again in a moment.',
 };
 
-async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; idempotent?: boolean} = {}): Promise<T> {
+async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
   const headers: Record<string, string> = {Accept: 'application/json'};
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
-  if (init.idempotent) headers['Idempotency-Key'] = crypto.randomUUID();
+  if (init.idempotent || init.idempotencyKey) headers['Idempotency-Key'] = init.idempotencyKey ?? crypto.randomUUID();
   let res: Response;
-  try { res = await fetch(`/yz${path}`, {method: init.method ?? 'POST', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined}); }
-  catch { throw new ApiProblem(0, 'network', 'We could not reach yizelearn. Check your connection and try again.'); }
+  try { res = await fetch(`/yz${path}`, {signal: init.signal ?? AbortSignal.timeout(15000), method: init.method ?? 'POST', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined}); }
+  catch (error) { if (init.signal?.aborted) throw error; throw new ApiProblem(0, 'network', 'We could not reach yizelearn. Check your connection and try again.'); }
   const json = res.headers.get('content-type')?.includes('json') ? await res.json().catch(() => ({})) : {};
   if (!res.ok) {
     const p = json as {code?: string; title?: string; errors?: {field: string; message: string}[]};
     const fields = Object.fromEntries((p.errors ?? []).map(e => [e.field, e.message]));
-    const message = FRIENDLY[p.code ?? ''] ?? (res.status === 429 ? 'Too many tries. Wait a minute and try again.' : 'Something went wrong. Please try again.');
+    const message = FRIENDLY[p.code ?? ''] ?? (res.status === 429 ? 'Too many tries. Wait a minute and try again.' : res.status === 404 ? 'This information is not available from the service.' : res.status === 501 ? 'This feature is not available from the service yet.' : 'Something went wrong. Please try again.');
     throw new ApiProblem(res.status, p.code ?? 'error', message, fields);
   }
   return json as T;
@@ -82,7 +89,7 @@ const finish = (r: {status: string; tokens?: Tokens; mfa?: {challengeToken: stri
 let termsVersion: string | null = null;
 async function currentTermsVersion() {
   if (termsVersion) return termsVersion;
-  try { termsVersion = (await call<{termsVersion: string}>('/config', {method: 'GET'})).termsVersion; } catch { termsVersion = '1.0'; }
+  termsVersion = (await call<{termsVersion: string}>('/config', {method: 'GET'})).termsVersion;
   return termsVersion;
 }
 
@@ -129,3 +136,47 @@ export async function logOut() {
   write(null);
   if (s) { try { await call<void>('/auth/logout', {token: s.accessToken, body: {refreshToken: s.refreshToken}}); } catch { /* already signed out here */ } }
 }
+
+export const getSession = read;
+let refreshing: Promise<Session | null> | null = null;
+async function refreshSession(): Promise<Session | null> {
+  if (refreshing) return refreshing;
+  const initial = read();
+  if (!initial) return null;
+  const rotate = async (): Promise<Session | null> => {
+    const current = read();
+    if (!current) return null;
+    // Another tab may have rotated while this tab was waiting for the lock.
+    if (current.refreshToken !== initial.refreshToken) return current;
+    try {
+      const tokens = await call<Tokens>('/auth/refresh', {body: {refreshToken: current.refreshToken}});
+      if (read()?.refreshToken !== current.refreshToken) return read();
+      keep(tokens);
+      return read();
+    } catch (error) {
+      if (error instanceof ApiProblem && [401, 403].includes(error.status) && read()?.refreshToken === current.refreshToken) write(null);
+      throw error;
+    }
+  };
+  refreshing = (async () => {
+    if (typeof navigator !== 'undefined' && navigator.locks) return await navigator.locks.request('yz-session-refresh', rotate);
+    return await rotate();
+  })().finally(() => {refreshing = null;});
+  return refreshing;
+}
+export async function apiRequest<T>(path: string, init: {method?: string; body?: unknown; auth?: boolean; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
+  let session = read();
+  if (init.auth && !session) throw new ApiProblem(401, 'unauthenticated', 'Please log in to continue.');
+  if (init.auth && session && session.expiresAt <= Date.now() + 30000) session = await refreshSession();
+  const key = init.idempotencyKey ?? (init.idempotent ? crypto.randomUUID() : undefined);
+  const options = {...init, method: init.method ?? 'GET', idempotencyKey: key};
+  try {return await call<T>(path, {...options, token: init.auth ? session?.accessToken : undefined});}
+  catch (error) {
+    if (!(error instanceof ApiProblem) || error.status !== 401 || !init.auth) throw error;
+    const fresh = await refreshSession();
+    if (!fresh) throw error;
+    try {return await call<T>(path, {...options, token: fresh.accessToken});}
+    catch (retryError) {if (retryError instanceof ApiProblem && retryError.status === 401) write(null); throw retryError;}
+  }
+}
+export function updateSessionUser(user: Partial<SessionUser>) {const current = read(); if (current) write({...current, user: {...current.user, ...user}});}

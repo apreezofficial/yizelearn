@@ -7,20 +7,26 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:metadata": "node scripts/check-metadata.mjs"
+    "check:metadata": "node scripts/check-metadata.mjs",
+    "audit:api": "node scripts/audit-api.mjs",
+    "generate:api": "python3 scripts/generate-api-types.py",
+    "check:web-api": "node scripts/check-web-api.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
+    "hls.js": "^1.7.4",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.2",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",

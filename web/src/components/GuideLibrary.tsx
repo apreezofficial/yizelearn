@@ -1,6 +1,8 @@
- 'use client';
+'use client';
 import {useState} from 'react';
 import Link from 'next/link';
+import {useApi,usePagedApi} from '@/lib/use-api';
+import type {HelpArticleSummary, HelpCategoryPage} from '@/lib/api-contract';
+import {ApiState,MoreResults} from './AccountFrame';
 import s from './PublicPages.module.css';
-import {guides} from '@/lib/guide-data';
-export function GuideLibrary(){const[filter,setFilter]=useState('All guides');const[query,setQuery]=useState('');const items=guides.filter(g=>(filter==='All guides'||g.category===filter)&&`${g.title} ${g.description}`.toLowerCase().includes(query.toLowerCase()));return <><div className={s.filters}>{['All guides','Getting started','Certificates','Teaching'].map(t=><button key={t} aria-pressed={filter===t} onClick={()=>setFilter(t)}>{t}</button>)}<input aria-label="Search guides" placeholder="Search guides…" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className={s.grid}>{items.map(g=><Link className={s.card} key={g.slug} href={'/guides/'+g.slug}><span className={s.tag}>{g.category}</span><h2>{g.title}</h2><p>{g.description}</p><span>3 min read · Read guide ↗</span></Link>)}</div>{!items.length&&<p className={s.empty}>No guides found. Try a different search.</p>}</>}
+export function GuideLibrary(){const[query,setQuery]=useState('');const[category,setCategory]=useState('');const cats=useApi<HelpCategoryPage>('/help/categories?limit=100',false);const q=usePagedApi<HelpArticleSummary>(`/help/articles?limit=20${query.trim()?'&q='+encodeURIComponent(query.trim()):''}${category?'&categoryId='+encodeURIComponent(category):''}`,false);return <><div className={s.filters}><button aria-pressed={!category} onClick={()=>setCategory('')}>All guides</button>{cats.data?.data.map(c=><button key={c.id} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)}>{c.name}</button>)}<input aria-label="Search guides" placeholder="Search guides…" value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/></div>{!q.data?<ApiState {...q}/>:<><div className={s.grid}>{q.items.map(g=><Link className={s.card} key={g.id} href={'/guides/'+g.id}><span className={s.tag}>{g.category.name}</span><h2>{g.title}</h2><span>{g.readMinutes} min read · Read guide ↗</span></Link>)}</div>{!q.items.length&&<p className={s.empty}>No guides found.</p>}<MoreResults {...q}/></>}</>}

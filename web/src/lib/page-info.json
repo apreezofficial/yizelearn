@@ -41,11 +41,7 @@
   },
   "/verify": {
     "title": "Look up a yizelearn certificate",
-    "description": "Enter a certificate number to view the learning achievement, recipient and course details. Try the DEMO certificate to explore the experience."
-  },
-  "/verify/DEMO": {
-    "title": "Web design certificate | Sunday Nwachukwu",
-    "description": "View the DEMO Web design certificate for Sunday Nwachukwu, including course details, completion date and download options."
+    "description": "Enter a certificate number to verify the recipient, course and issue details against the yizelearn records."
   },
   "/status": {
     "title": "yizelearn system status | Service availability",

@@ -1,12 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import {useSyncExternalStore} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {AiBrain01Icon, BookOpen01Icon, ComputerSettingsIcon, DatabaseIcon, FavouriteIcon, Megaphone01Icon, SourceCodeIcon, StarIcon} from '@hugeicons/core-free-icons';
-import {type Course} from '@/lib/courses';
-import {preferencesAllowed} from '@/lib/consent';
-import {useMoney} from '@/lib/prefs';
+import {formatMoney, type Course} from '@/lib/courses';
 import s from './CourseCard.module.css';
 
 /** An icon for any category name, including ones the API defines. */
@@ -20,38 +17,19 @@ export function iconFor(category: string) {
   return BookOpen01Icon;
 }
 
-const KEY = 'yz-wish';
-const listeners = new Set<() => void>();
-let memory = '[]'; // this visit's list; written to localStorage only after Preferences cookies are accepted
-const read = (): string => { try { return localStorage.getItem(KEY) ?? memory; } catch { return memory; } };
-const persist = () => { try { if (memory !== '[]' && preferencesAllowed()) localStorage.setItem(KEY, memory); } catch { /* ignore */ } };
-const subscribe = (fn: () => void) => { listeners.add(fn); window.addEventListener('storage', fn); window.addEventListener('yz-consent', persist); return () => { listeners.delete(fn); window.removeEventListener('storage', fn); window.removeEventListener('yz-consent', persist); }; };
-
-/** Saved courses live in this browser only (no account needed). */
-export function useWish(id: string) {
-  const saved = useSyncExternalStore(subscribe, read, () => '[]');
-  const on = (JSON.parse(saved) as string[]).includes(id);
-  const toggle = () => {
-    const list = JSON.parse(read()) as string[];
-    const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
-    memory = JSON.stringify(next);
-    try { if (preferencesAllowed()) localStorage.setItem(KEY, memory); } catch { /* private mode: nothing is kept */ }
-    listeners.forEach(fn => fn());
-  };
-  return [on, toggle] as const;
-}
+export {useWish} from '@/lib/wishlist';
+import {useWish} from '@/lib/wishlist';
 
 export function Heart({id, className}: {id: string; className?: string}) {
-  const [on, toggle] = useWish(id);
-  return <button className={`${s.heart} ${on ? s.hearted : ''} ${className ?? ''}`} aria-label={on ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={on}
+  const [on, toggle, status] = useWish(id);
+  return <button className={`${s.heart} ${on ? s.hearted : ''} ${className ?? ''}`} aria-label={on ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={on} disabled={status.busy} title={status.error || undefined}
     onClick={e => { e.preventDefault(); e.stopPropagation(); toggle(); }}>
-    <HugeiconsIcon icon={FavouriteIcon} size={22} strokeWidth={2} />
+    <HugeiconsIcon icon={FavouriteIcon} size={22} strokeWidth={2} />{status.error && <span role="alert">{status.error}</span>}
   </button>;
 }
 
 /** Udemy home-page card: bordered box, inset picture, bold title, instructor, badge and rating pills, price and a button. */
 export function CourseCard({course: c, wide, href = `/courses/${c.id}`}: {course: Course; wide?: boolean; href?: string}) {
-  const money = useMoney();
   return <Link href={href} className={`${s.card} ${wide ? s.wide : ''}`}>
     <div className={s.art} data-tone={c.tone}>
       {c.thumbnailUrl
@@ -70,7 +48,7 @@ export function CourseCard({course: c, wide, href = `/courses/${c.id}`}: {course
           : <span className={s.pill}>New course</span>}
       </div>
       <div className={s.foot}>
-        <p className={s.meta}><b>{c.price === 0 ? 'Free' : money(c.price)}</b>{c.was && <s>{money(c.was)}</s>}</p>
+        <p className={s.meta}><b>{c.price === 0 ? 'Free' : formatMoney(c.priceMoney)}</b>{c.was && <s>{formatMoney(c.listPriceMoney!)}</s>}</p>
         <span className={s.btn}>View course</span>
       </div>
     </div>
