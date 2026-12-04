@@ -2,8 +2,8 @@
 
 import {useSearchParams} from 'next/navigation';
 import {useRef, useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {ArrowLeft01Icon, ArrowRight01Icon, GridViewIcon, Search01Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {ArrowLeft01Icon, ArrowRight01Icon, GridViewIcon, Search01Icon} from '@/components/SolidIcon';
 import {type Course} from '@/lib/courses';
 import type {CatalogCategory} from '@/lib/catalog';
 import {CourseCard, iconFor} from './CourseCard';
@@ -20,12 +20,12 @@ function Row({title, sub, items, onMore}: {title: string; sub?: string; items: C
   return <section className={s.row}>
     <div className={s.rowHead}>
       <div>
-        <h2>{onMore ? <button onClick={onMore}>{title}<span className={s.go}><HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.4} /></span></button> : title}</h2>
+        <h2>{onMore ? <button onClick={onMore}>{title}<span className={s.go}><SolidIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.4} /></span></button> : title}</h2>
         {sub && <p>{sub}</p>}
       </div>
       <div className={s.arrows}>
-        <button onClick={() => go(-1)} aria-label="Scroll left"><HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2.4} /></button>
-        <button onClick={() => go(1)} aria-label="Scroll right"><HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.4} /></button>
+        <button onClick={() => go(-1)} aria-label="Scroll left"><SolidIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2.4} /></button>
+        <button onClick={() => go(1)} aria-label="Scroll right"><SolidIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.4} /></button>
       </div>
     </div>
     <div ref={rail} className={s.rail}>{items.map(c => <CourseCard key={c.id} course={c} wide />)}</div>
@@ -70,7 +70,7 @@ function CatalogView({courses, categories}: Data) {
     <div className={s.tabsBar}>
       <div className={s.tabs} role="tablist" aria-label="Categories">
         {['All', ...categories.map(c => c.name)].map(t => <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? s.tabOn : s.tab} onClick={() => setTab(t)}>
-          <HugeiconsIcon icon={t === 'All' ? GridViewIcon : iconFor(t)} size={28} strokeWidth={1.6} /><span>{t}</span>
+          <SolidIcon icon={t === 'All' ? GridViewIcon : iconFor(t)} size={28} strokeWidth={1.6} /><span>{t}</span>
         </button>)}
       </div>
     </div>
@@ -79,7 +79,7 @@ function CatalogView({courses, categories}: Data) {
       <label className={s.seg}><span>What</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search skills or topics" aria-label="Search courses" /></label>
       <label className={s.seg}><span>Level</span><select value={level} onChange={e => setLevel(e.target.value)}>{levels.map(l => <option key={l}>{l}</option>)}</select></label>
       <label className={s.seg}><span>Price</span><select value={price} onChange={e => setPrice(Number(e.target.value))}>{prices.map(v => <option key={v} value={v}>{v ? `Up to ${currency ?? ""} ${v.toLocaleString()}` : 'Any price'}</option>)}</select></label>
-      <button className={s.searchBtn} aria-label="Search"><HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={2.4} /></button>
+      <button className={s.searchBtn} aria-label="Search"><SolidIcon icon={Search01Icon} size={20} strokeWidth={2.4} /></button>
     </form>
 
     <div className={s.content}>

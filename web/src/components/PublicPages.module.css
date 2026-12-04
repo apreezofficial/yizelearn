@@ -5,3 +5,5 @@
 .contactIcon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--blue50);color:var(--blue700);border:1px solid var(--blue100)}.art .contactIcon{width:96px;height:96px;background:var(--surface);box-shadow:0 15px 30px #17335a12;transform:rotate(-8deg)}.art .contactIcon svg{width:46px;height:46px}
 
 .certificateOptions{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.certificateOptions label{display:grid;gap:8px;font-size:13px;color:var(--muted);flex:1;min-width:160px}.certificateOptions select{border:1px solid var(--sand-line);border-radius:9px;padding:12px;background:var(--surface);color:var(--ink);cursor:pointer}.wrap{user-select:text}.certificateOptions,.actions{user-select:auto}@media print{.certificateOptions{display:none}}
+.seal svg { width: 40px; height: 40px; }
+.contactIcon svg { width: 24px; height: 24px; }

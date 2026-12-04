@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import {useEffect, useRef} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {ArrowRight01Icon, Award01Icon, BookOpen01Icon, UserGroupIcon, Video01Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {ArrowRight01Icon, Award01Icon, BookOpen01Icon, UserGroupIcon, Video01Icon} from '@/components/SolidIcon';
 
 import s from './Hero.module.css';
 
@@ -70,17 +70,17 @@ export function Hero() {
       <div className={s.copy}>
         <p className={s.live}>Practical learning for your next chapter</p>
         <h1>Practical skills that move{' '}<br />your career <mark>forward, faster</mark></h1>
-        <p className={s.lede}>Short courses from people who do the work. Learn in minutes a day, join live classes, and finish with a certificate you can show. Keep access after you finish.</p>
+        <p className={s.lede}>Explore practical courses, build useful skills and keep your learning in one place. Find your next direction, one lesson at a time.</p>
         <div className={s.ctas}>
-          <Link href="/signup" className={s.primary}>Start learning <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.2} /></Link>
-          <Link href="/courses" className={s.secondary}>Browse courses <HugeiconsIcon icon={ArrowRight01Icon} size={16} /></Link>
+          <Link href="/signup" className={s.primary}>Start learning <SolidIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.2} /></Link>
+          <Link href="/courses" className={s.secondary}>Browse courses <SolidIcon icon={ArrowRight01Icon} size={16} /></Link>
         </div>
       </div>
       <div className={s.statsWrap}>
-        <p className={s.statsTitle}>Learning that people<br />actually finish</p>
+        <p className={s.statsTitle}>Make space for<br />your next chapter</p>
         <div className={s.stats}>
           {stats.map((x, i) => <div key={x.label} className={s.stat} style={{animationDelay: `${500 + i * 90}ms`}}>
-            <span className={s.statIcon}><HugeiconsIcon icon={x.icon} size={16} /></span>
+            <span className={s.statIcon}><SolidIcon icon={x.icon} size={16} /></span>
             <div><b>{x.value} {x.label}</b><span>{x.detail}</span></div>
           </div>)}
         </div>

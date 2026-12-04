@@ -1,8 +1,8 @@
 'use client';
 
 import {useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Add01Icon, ArrowRight01Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {Add01Icon, ArrowRight01Icon} from '@/components/SolidIcon';
 import {faqs, SUPPORT_EMAIL} from '@/lib/faq';
 import {Reveal} from './Live';
 import s from './Faq.module.css';
@@ -14,8 +14,8 @@ export function Faq({page}: {page?: boolean}) {
     <Reveal className={s.head}>
       <p className={s.kicker}>{page ? 'NEED MORE HELP?' : 'FAQ'}</p>
       <h2 id="faq-title">{page ? 'Still have a question?' : 'Questions, answered.'}</h2>
-      <p className={s.sub}>{page ? <>Chat with us in the app, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</> : <>The things people ask before they pay. Don&apos;t see yours? Ask us.</>}</p>
-      <button className={s.ask} onClick={() => window.dispatchEvent(new Event('yz-help-open'))}>Ask in chat <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.2} /></button>
+      <p className={s.sub}>{page ? <>Browse our guides, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</> : <>The things people ask before they pay. Don&apos;t see yours? Ask us.</>}</p>
+      <button className={s.ask} onClick={() => window.dispatchEvent(new Event('yz-help-open'))}>Open help centre <SolidIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.2} /></button>
     </Reveal>
     <ul className={s.list}>
       {faqs.map((f, i) => {
@@ -24,7 +24,7 @@ export function Faq({page}: {page?: boolean}) {
           <h3>
             <button id={`faq-q-${i}`} aria-expanded={on} aria-controls={`faq-a-${i}`} onClick={() => setOpen(on ? -1 : i)}>
               <span>{f.q}</span>
-              <span className={s.plus} aria-hidden><HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} /></span>
+              <span className={s.plus} aria-hidden><SolidIcon icon={Add01Icon} size={18} strokeWidth={2} /></span>
             </button>
           </h3>
           <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={s.panel}><div><p>{f.a}</p></div></div>

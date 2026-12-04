@@ -4,7 +4,86 @@
 
 **API origin:** `https://16-170-53-222.sslip.io`; **base path:** `/v1`; **contract version:** `1.0.0`. Live documentation: [https://16-170-53-222.sslip.io/docs](https://16-170-53-222.sslip.io/docs); machine-readable contract: [https://16-170-53-222.sslip.io/docs/openapi.json](https://16-170-53-222.sslip.io/docs/openapi.json).
 
-**Last evidence:** `2026-12-04T15:09:40.275Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
+**Last evidence:** `2026-12-04T15:53:14.947Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
+
+## 0. Homepage sections: root cause and exact backend delivery brief
+
+### Message to the backend developer
+
+We need the **yizelearn web app**, including its public landing page, learner dashboard, instructor dashboard and admin dashboard, working against real production services. This document is the complete handoff: endpoint inventory, request schemas, permissions, deployment failures, frontend dependencies and acceptance journeys. Do not replace missing implementations with mock responses.
+
+**Confirmed on the latest read-only audit:** `GET /v1/categories?limit=100` returned HTTP 200 with **zero categories**; `GET /v1/courses?limit=100&sort=popular` returned HTTP 200 with **zero courses**. Help articles return 404. The full audit is in section 2 and `web/docs/api-audit.json`. Protected-route findings are anonymous checks; role-based tests are still required.
+
+**There were two different causes of the reduced homepage:**
+
+- The frontend removed the original section composition while removing mock content. This was a frontend regression, not a missing backend endpoint. The scroll narrative, sticky learning journey, category section, FAQ and Learn/Teach closing card have now been reconnected. These sections must remain visible even when the catalogue is empty or unavailable.
+- Real category tabs, course cards, category marquee and category counts require published backend records. The old dummy catalogue, fake learner progress, made-up watching counts, sample certificate identity, fictional discount and invented career-path totals must not return.
+
+### Which homepage content requires which API
+
+| Homepage area | Data source / ownership | Exact delivery requirement | Empty or unavailable behavior |
+| --- | --- | --- | --- |
+| Hero mountain artwork, copy and calls to action | Frontend editorial content | No new endpoint is required. Links must open real web routes. | Always render. |
+| Moving category strip | `GET /v1/categories?limit=100` plus cursor pagination | Real published categories with `id`, `slug`, `name`, nullable `iconKey`, and accurate `courseCount`. | Render the editorial introductory strip rather than fictional categories. |
+| Course-category tabs and course rail | `GET /v1/categories` and `GET /v1/courses?sort=popular` plus cursor pagination | Real courses with matching category references; course detail and media must resolve. Only published/available records should appear publicly. | Keep the section heading and display a distinct empty or temporary-error message. |
+| Sticky learning journey | Frontend editorial content and links to `/courses`, `/dashboard/courses`, `/guides`, `/dashboard`, `/verify` | No public learner-data API required. Actual learner data stays behind authentication. | Always render the editorial cards. Do not use made-up progress screens. |
+| Dark category discovery cards | `GET /v1/categories` | Return real names, stable slugs and accurate published-course counts. Links filter the real course catalogue. | Keep the dark section and useful guide link visible. |
+| FAQ | Frontend general guidance; factual policy content from legal/config and actual checkout | Provide approved terms/privacy, payment methods and certification policy. Do not promise weekly classes, unlimited access, every currency, instant bank settlement or a refund window unless configured and true. | General navigation guidance remains visible. No invented policy claims. |
+| Learn/Teach closing card and background videos | Existing frontend assets and web links | No endpoint required for visual composition. Instructor access is assigned by authorized staff, never by a public role toggle. | Always render. |
+| Footer category links | `GET /v1/categories` | Same published category source as homepage; avoid divergent names/counts. | Core navigation remains visible without category links. |
+| Help panel and guides | `GET /v1/help/categories`, `GET /v1/help/articles`, `GET /v1/help/articles/{id}` | Deploy documented routes and publish approved, non-placeholder help content. The panel is a help centre, not a connected human chat. | Show a support contact link on failure. |
+| Sale ribbon, timed discount, testimonials, platform counters and curated career paths | **Not currently enabled / not wired to a source** | Do not invent responses. If requested later, agree a separate public editorial contract, admin editor, consent, scheduling, currency/promotion validation and frontend integration. | Leave unsupported claims out; keep the rest of the page intact. |
+
+### Required category and course data
+
+Use the existing `Category`, `CategoryRef`, `CourseCard`, `InstructorRef`, `Money` and paginated response schemas in `web/docs/api-contract-schemas.json`. The complete documented operations are listed later in this file. No new `/homepage` endpoint is needed for the restored composition.
+
+For categories, deliver actual content approved by the team, including **Content management**, **Animation**, and suitable nontechnical skill categories such as communication, leadership, customer service or business writing. Do not insert courses that do not exist merely to fill cards. Create the categories through the real admin workflow, then publish genuine courses against their IDs.
+
+For every course card, the existing required contract fields are:
+
+```text
+id: UUID
+title: string
+subtitle: string | null
+instructor: InstructorRef
+ratingAvg: number | null (actual aggregate; null when unrated)
+ratingCount: integer (actual count)
+price: Money { amountMinor: integer, currency: documented ISO currency }
+listPrice: Money | null (actual comparable price only)
+thumbnailUrl: absolute URI | null
+level: documented CourseLevel
+category: CategoryRef
+durationMin: integer | null
+lessonCount: integer
+```
+
+Return `{data: [...], page: PageInfo}` as documented. A successful empty list is valid, but it is not a populated production catalogue. Category counts must match the same publication/visibility rules used by course search. Public list results must not reveal drafts, rejected courses or private instructor records. Avoid broken images, fake reviews, placeholder instructors and mismatched category names. Preserve nullable values and do not manufacture ratings, durations or price reductions for visual completeness.
+
+Public course pages also need their actual curriculum, reviews and related-course routes. Verify the selected course's detail page before marking a card ready. Preview playback must obey preview eligibility; private content still requires enrollment.
+
+### Backend delivery order for a usable web app
+
+1. **Deployment and database:** fix documented route registration, proxy prefix and migrations; provide deployed revision and health evidence. Fix all confirmed public 404s and validate protected routes using real role tokens.
+2. **Identity and roles:** verify signup/email verification/login/Google callback/refresh/logout and role-scoped permissions. Provide secure test access for learner, instructor and admin. Never send credentials in this document or Git.
+3. **Catalogue and publishing:** real categories, actual instructor course creation, assets, curriculum, checklist, review submission, admin decision and public publication. Confirm course cards and homepage category links after publishing.
+4. **Enrollment and learning:** genuine free/paid enrollment behavior, lesson access, HLS playback, resource access, saved progress, quiz attempts, assignment submissions and grading.
+5. **Checkout and money:** actual quote/promo validation, idempotent order creation, provider redirect or bank instructions, verified webhooks, enrollment on confirmed payment, order/receipt/refund lifecycle. Browser redirects alone must not mark an order paid.
+6. **Certification:** real eligibility rules, assessment/live/signoff requirements where enabled, issuance worker, owner PDF download and public verification/revocation. No fabricated demonstration credential.
+7. **Learner workspace and support:** real home feed, enrollments, profile/preferences, wishlist/cart, notifications, certificates, help articles and support ticket replies.
+8. **Instructor workspace:** dashboard aggregates, owned courses, students, grading, sessions, discussions and announcements; validate ownership on every operation.
+9. **Admin workspace:** dashboard/attention, users, categories, invitations, course review, payments/refunds, certificates, support, integrations and audit trails. Require explicit permission and step-up for sensitive actions.
+10. **Launch evidence:** execute section 8 journeys and report every unresolved backend and frontend item separately. Do not call the whole app ready because public GETs or a health route succeed.
+
+### Homepage acceptance checks
+
+- With an empty database, the hero, scroll introduction, learning journey, dark category section, FAQ, closing CTA and footer remain present. Course-dependent areas show a truthful empty state.
+- With a published course, the real category appears in the strip, tabs and discovery cards. The course card opens its real UUID route, with correct price, instructor and curriculum.
+- With a backend outage, editorial sections remain visible and affected data areas show retry/support guidance; no fabricated catalogue is substituted.
+- At mobile and desktop widths, sections remain usable, links work, and reduced-motion users can read all content without animation.
+- Any future homepage CMS/promotion/path endpoint requires an agreed contract and actual frontend wiring. Adding an undocumented route alone cannot populate a component that does not request it.
+
+**Frontend follow-up still exists:** the current category section represents course categories, not a completed curated-path product. A full authoring studio, sensitive admin workflows and other missing editors remain listed in section 7. Backend delivery and frontend implementation are separate acceptance responsibilities.
 
 ## 1. What the backend developer needs to do first
 

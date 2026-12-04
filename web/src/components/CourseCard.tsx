@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {AiBrain01Icon, BookOpen01Icon, ComputerSettingsIcon, DatabaseIcon, FavouriteIcon, Megaphone01Icon, SourceCodeIcon, StarIcon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {AiBrain01Icon, BookOpen01Icon, ComputerSettingsIcon, DatabaseIcon, FavouriteIcon, Megaphone01Icon, SourceCodeIcon, StarIcon} from '@/components/SolidIcon';
 import {formatMoney, type Course} from '@/lib/courses';
 import s from './CourseCard.module.css';
 
@@ -24,7 +24,7 @@ export function Heart({id, className}: {id: string; className?: string}) {
   const [on, toggle, status] = useWish(id);
   return <button className={`${s.heart} ${on ? s.hearted : ''} ${className ?? ''}`} aria-label={on ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={on} disabled={status.busy} title={status.error || undefined}
     onClick={e => { e.preventDefault(); e.stopPropagation(); toggle(); }}>
-    <HugeiconsIcon icon={FavouriteIcon} size={22} strokeWidth={2} />{status.error && <span role="alert">{status.error}</span>}
+    <SolidIcon icon={FavouriteIcon} size={22} strokeWidth={2} />{status.error && <span role="alert">{status.error}</span>}
   </button>;
 }
 
@@ -35,7 +35,7 @@ export function CourseCard({course: c, wide, href = `/courses/${c.id}`}: {course
       {c.thumbnailUrl
         // eslint-disable-next-line @next/next/no-img-element -- thumbnails come from the API's own storage, not a fixed host
         ? <img src={c.thumbnailUrl} alt="" className={s.photo} loading="lazy" />
-        : <><HugeiconsIcon icon={iconFor(c.category)} size={56} strokeWidth={1.4} className={s.glyph} /><span className={s.topic}>{c.topic}</span></>}
+        : <><SolidIcon icon={iconFor(c.category)} size={56} strokeWidth={1.4} className={s.glyph} /><span className={s.topic}>{c.topic}</span></>}
       <Heart id={c.id} />
     </div>
     <div className={s.body}>
@@ -44,7 +44,7 @@ export function CourseCard({course: c, wide, href = `/courses/${c.id}`}: {course
       <div className={s.pills}>
         {c.tag && <span className={s.chip}>{c.tag === 'New' ? 'New' : 'Bestseller'}</span>}
         {c.reviews > 0
-          ? <><span className={s.pill}><HugeiconsIcon icon={StarIcon} size={11} className={s.starOn} /><b>{c.rating.toFixed(1)}</b></span><span className={s.pill}>{c.reviews.toLocaleString()} ratings</span></>
+          ? <><span className={s.pill}><SolidIcon icon={StarIcon} size={11} className={s.starOn} /><b>{c.rating.toFixed(1)}</b></span><span className={s.pill}>{c.reviews.toLocaleString()} ratings</span></>
           : <span className={s.pill}>New course</span>}
       </div>
       <div className={s.foot}>

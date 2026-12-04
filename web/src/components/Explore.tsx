@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import {useRef, useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, StarIcon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, StarIcon} from '@/components/SolidIcon';
 import {formatMoney, type Course} from '@/lib/courses';
 import s from './Explore.module.css';
 
@@ -20,10 +20,10 @@ export function GoalCourses({courses, categoryNames}: {courses: Course[]; catego
     <div className={s.railWrap}>
       <div ref={rail} className={s.rail} key={goal}>
         {shown.map((c, i) => <CourseCard key={c.id} course={c} index={i} />)}
-        <Link href={`/courses?category=${encodeURIComponent(goal)}`} className={s.more} style={{['--i' as string]: shown.length + 1}}>See all {goal} courses <HugeiconsIcon icon={ArrowRight01Icon} size={16} /></Link>
+        <Link href={`/courses?category=${encodeURIComponent(goal)}`} className={s.more} style={{['--i' as string]: shown.length + 1}}>See all {goal} courses <SolidIcon icon={ArrowRight01Icon} size={16} /></Link>
       </div>
-      <button className={`${s.nav} ${s.prev}`} onClick={() => scroll(-1)} aria-label="Previous courses"><HugeiconsIcon icon={ArrowLeft01Icon} size={18} /></button>
-      <button className={`${s.nav} ${s.next}`} onClick={() => scroll(1)} aria-label="More courses"><HugeiconsIcon icon={ArrowRight01Icon} size={18} /></button>
+      <button className={`${s.nav} ${s.prev}`} onClick={() => scroll(-1)} aria-label="Previous courses"><SolidIcon icon={ArrowLeft01Icon} size={18} /></button>
+      <button className={`${s.nav} ${s.next}`} onClick={() => scroll(1)} aria-label="More courses"><SolidIcon icon={ArrowRight01Icon} size={18} /></button>
     </div>
   </div>;
 }
@@ -38,8 +38,8 @@ function CourseCard({course: c, index}: {course: Course; index: number}) {
       <h3>{c.title}</h3>
       <p>{c.instructor}</p>
       <div className={s.meta}>
-        <span className={s.rating}><b>{c.rating.toFixed(1)}</b><HugeiconsIcon icon={StarIcon} size={13} /> ({c.reviews.toLocaleString()})</span>
-        <span><HugeiconsIcon icon={Clock01Icon} size={13} />{c.hours}h · {c.level}</span>
+        <span className={s.rating}><b>{c.rating.toFixed(1)}</b><SolidIcon icon={StarIcon} size={13} /> ({c.reviews.toLocaleString()})</span>
+        <span><SolidIcon icon={Clock01Icon} size={13} />{c.hours}h · {c.level}</span>
       </div>
       <div className={s.price}><b>{formatMoney(c.priceMoney)}</b>{c.was && <s>{formatMoney(c.listPriceMoney!)}</s>}</div>
     </div>

@@ -1,8 +1,8 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Cancel01Icon, CookieIcon, Globe02Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {Cancel01Icon, CookieIcon, Globe02Icon} from '@/components/SolidIcon';
 import {findLang, more, popular} from '@/lib/languages';
 import {setPrefs, usePrefs} from '@/lib/prefs';
 import s from './FooterPrefs.module.css';
@@ -19,8 +19,8 @@ export function FooterPrefs() {
   const prefs = usePrefs();
   const lang = findLang(prefs.language);
   return <div className={s.row}>
-    <button className={s.pill} onClick={() => openPrefs('language')}><HugeiconsIcon icon={Globe02Icon} size={16} strokeWidth={1.8} /><span translate="no">{lang.name}</span></button>
-    <button className={s.cookieBtn} aria-label="Cookie settings" title="Cookie settings" onClick={() => window.dispatchEvent(new Event('yz-cookies-open'))}><HugeiconsIcon icon={CookieIcon} size={18} strokeWidth={1.8} /></button>
+    <button className={s.pill} onClick={() => openPrefs('language')}><SolidIcon icon={Globe02Icon} size={16} strokeWidth={1.8} /><span translate="no">{lang.name}</span></button>
+    <button className={s.cookieBtn} aria-label="Cookie settings" title="Cookie settings" onClick={() => window.dispatchEvent(new Event('yz-cookies-open'))}><SolidIcon icon={CookieIcon} size={18} strokeWidth={1.8} /></button>
   </div>;
 }
 
@@ -56,7 +56,7 @@ function Popup({start, onClose}: {start: Tab; onClose: () => void}) {
 
   return <div className={s.scrim} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div className={s.box} role="dialog" aria-modal="true" aria-labelledby="prefs-title" tabIndex={-1} ref={box}>
-      <div className={s.head}><h2 id="prefs-title">Choose your language</h2><button aria-label="Close" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={2} /></button></div>
+      <div className={s.head}><h2 id="prefs-title">Choose your language</h2><button aria-label="Close" onClick={onClose}><SolidIcon icon={Cancel01Icon} size={20} strokeWidth={2} /></button></div>
       <div className={s.tabs} role="tablist">
         {(['language'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? s.tabOn : s.tab} onClick={() => setTab(t)}>{t === 'language' ? 'Language' : 'Currency'}</button>)}
       </div>
