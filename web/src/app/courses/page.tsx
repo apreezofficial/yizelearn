@@ -1,3 +1,4 @@
+import {PageSchema} from '@/components/StructuredData';
 import {pageMetadata} from '@/lib/metadata';
 import {Suspense} from 'react';
 import {OfferBar, SiteNav} from '@/components/Chrome';
@@ -16,7 +17,7 @@ async function Courses() {
 export default function CoursesPage() {
   return <>
     <OfferBar />
-    <SiteNav />
+    <PageSchema path="/courses"/><SiteNav />
     <Suspense fallback={<div style={{minHeight: '70vh'}} />}><Courses /></Suspense>
     <Footer />
   </>;

@@ -14,5 +14,9 @@ async function Detail({params}:{params:Promise<{code:string}>}) {
  if(!result.data)return <><h1>{result.error instanceof ApiError&&result.error.status===404?'Certificate not found':'Verification is unavailable'}</h1><p>{result.error instanceof ApiError&&result.error.status===404?'No certificate matches this number. Check the number and try again.':'We could not check this certificate right now. Please try again shortly.'}</p><Link href="/verify">Try another certificate →</Link></>;
  return <CertificatePublic certificate={result.data}/>;
 }
-export const metadata=pageMetadata('/verify',{title:'Certificate verification',description:'Check the status, recipient and course details of a yizelearn certificate.',noindex:true});
+export async function generateMetadata({params}: {params: Promise<{code:string}>}) {
+ const {code}=await params;
+ const safe=code.toUpperCase().slice(0,100);
+ return pageMetadata(`/verify/${encodeURIComponent(safe)}`,{title:`Certificate verification · ${safe}`,description:'Check the status, recipient and course details of a yizelearn certificate.',noindex:true});
+}
 export default function Page({params}:{params:Promise<{code:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<p>Verifying certificate…</p>}><Detail params={params}/></Suspense></main><Footer/></>}

@@ -1,5 +1,10 @@
 import type {MetadataRoute} from 'next';
-import {siteUrl} from '@/lib/metadata';
+import {absoluteUrl} from '@/lib/metadata';
 export default function robots(): MetadataRoute.Robots {
-  return {rules: {userAgent: '*', allow: '/', disallow: ['/dashboard/', '/instructor/', '/admin/']}, sitemap: new URL('/sitemap.xml', siteUrl).href};
+  return {
+    rules: {userAgent: '*', allow: '/', disallow: ['/api/', '/yz/']},
+    // Private pages are crawlable so robots can see their noindex directive.
+    // Authentication and API authorization protect their data, not robots.txt.
+    sitemap: absoluteUrl('/sitemap.xml'),
+  };
 }

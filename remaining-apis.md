@@ -85,6 +85,27 @@ Public course pages also need their actual curriculum, reviews and related-cours
 
 **Frontend follow-up still exists:** the current category section represents course categories, not a completed curated-path product. A full authoring studio, sensitive admin workflows and other missing editors remain listed in section 7. Backend delivery and frontend implementation are separate acceptance responsibilities.
 
+## Google personalized sign-in button — additional requested integration
+
+**Requested experience:** a full-width Google button above the email form, with Google's own account avatar and “Continue as [name]” when Google recognizes an eligible returning visitor.
+
+**Current frontend:** placement/spacing corrected; official-color Google logo; “Continue with Google”; existing authorization-code + PKCE flow through `POST /v1/auth/federated/start` and `/exchange`. No fabricated account name/avatar and no identity inferred from the email input.
+
+**Current blocker:** the published contract supports authorization-code exchange only. `/v1/config` does not expose a Google web client ID or a Google ID-token login capability. A GIS credential is an ID token, not the authorization code accepted by `/auth/federated/exchange`. Do not pass it into the `code` field.
+
+Required delivery, coordinated with frontend:
+
+1. Provide the public **Google OAuth web client ID**, with authorized JavaScript origin `https://yizelearn.com` and explicitly approved development origins. Keep client secrets server-only. Preserve `https://yizelearn.com/auth/callback` for the existing redirect flow.
+2. Add/document an ID-token authentication route, or version the existing exchange contract to explicitly support that credential type. **Suggested new route** `POST /v1/auth/google/credential` is a proposal, not an existing implemented or frontend-wired endpoint. Agree the exact request/response before activation.
+3. Define CSRF/nonce binding for the chosen GIS integration. For a Google-hosted POST redirect, validate the documented double-submit CSRF token. For a JavaScript credential callback, define an equivalent server-issued challenge/nonce binding, strict origin handling and replay protection. Do not accept a bare unchecked JWT.
+4. Verify Google's signature, allowed audience/client ID, issuer, expiry and required nonce binding with an established Google/JWT library. Use the stable Google `sub` for identity. Apply email verification, account linking, suspension and MFA policy. Do not auto-link arbitrary accounts solely on a matching email address.
+5. Return the existing `AuthResult` and token/session shape, including real role and MFA challenge where needed. Public social sign-up must create a learner, not grant instructor/admin privileges. Return a useful documented problem response for rejection.
+6. Add an explicit capability/configuration contract so the frontend enables GIS only once the client ID, deployed credential route and origin configuration are ready. Keep existing PKCE sign-in available during migration and if Google scripts are blocked.
+7. Frontend follow-up: render Google's actual `google.accounts.id.renderButton` with standard/large/outline/continue_with settings in the full-width slot. Google controls whether a personalized button appears; do not recreate account identity or promise a name/photo for every visitor. Do not load a nonfunctional GIS button against the code-only exchange.
+8. Test a new visitor, an eligible returning Google visitor, another account, cancellation, blocked Google script, invalid/expired/replayed token, wrong audience and suspended/MFA accounts. Confirm role-based redirects to the learner/instructor/admin web workspace.
+
+References: [Google button integration](https://developers.google.com/identity/gsi/web/guides/display-button), [personalized-button conditions](https://developers.google.com/identity/gsi/web/guides/personalized-button), [server-side verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+
 ## 1. What the backend developer needs to do first
 
 1. **Deploy the implementations described by the published OpenAPI contract to the same host that serves the docs.** Check deployed routes, `/v1` prefix, process/build revision, database migrations, reverse-proxy routing and workers. Do not solve 404s by returning sample objects or blanket 200 responses.

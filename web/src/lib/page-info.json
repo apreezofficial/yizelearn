@@ -1,10 +1,10 @@
 {
   "/": {
-    "title": "Learn practical skills. Build your next chapter.",
-    "description": "Learn programming, AI, animation, content management and career skills with practical online courses, live classes and certificates on yizelearn."
+    "title": "Practical online courses for your next chapter",
+    "description": "Build practical skills in tech, creativity and business. Explore online courses, track your learning and discover your next direction with yizelearn."
   },
   "/about": {
-    "title": "About yizelearn | Practical learning for busy lives",
+    "title": "Our story and approach to practical learning",
     "description": "Discover how yizelearn helps learners build useful skills through short courses, hands-on practice and teaching from people who do the work."
   },
   "/business": {
@@ -24,7 +24,7 @@
     "description": "Turn your experience into a practical online course. Explore teaching on yizelearn and help learners build skills they can use."
   },
   "/contact": {
-    "title": "Contact yizelearn | Learning and teaching support",
+    "title": "Contact our learning and teaching support team",
     "description": "Need help with a course, account, payment or certificate? Find the right way to contact the yizelearn support team."
   },
   "/contact/form": {
@@ -44,7 +44,7 @@
     "description": "Enter a certificate number to verify the recipient, course and issue details against the yizelearn records."
   },
   "/status": {
-    "title": "yizelearn system status | Service availability",
+    "title": "System status and service availability",
     "description": "Check current availability of the yizelearn website, API, storage and background services, plus maintenance and incident updates."
   },
   "/privacy": {
@@ -60,12 +60,12 @@
     "description": "Sign in to continue your courses, manage your account and return to your learning on yizelearn."
   },
   "/signup": {
-    "title": "Start learning or teaching on yizelearn",
-    "description": "Create your yizelearn account to explore practical courses, build new skills or share your experience as an instructor."
+    "title": "Create your learning account",
+    "description": "Create a yizelearn account to explore practical courses and keep your learning in one place."
   },
   "/certificates/preview": {
-    "title": "Certificate template preview",
-    "description": "Preview yizelearn certificate designs and explore the gold and yellow ribbon templates."
+    "title": "About your course certificate",
+    "description": "Find issued course certificates in your yizelearn account and check their verification details."
   },
   "/dashboard": {
     "title": "Your learning dashboard",
@@ -86,5 +86,117 @@
   "/dashboard/support": {
     "title": "Your support tickets",
     "description": "Open and follow support requests about your yizelearn account, courses and payments."
+  },
+  "/checkout": {
+    "title": "Your cart and secure checkout",
+    "description": "Review your selected courses, order total and available payment methods."
+  },
+  "/dashboard/wishlist": {
+    "title": "Your saved courses",
+    "description": "Find the courses you have saved to your yizelearn wishlist."
+  },
+  "/dashboard/orders": {
+    "title": "Your orders and payment history",
+    "description": "Review course purchases, payment status and order details in your account."
+  },
+  "/dashboard/certificates": {
+    "title": "Your earned certificates",
+    "description": "Find and download certificates issued for your completed learning."
+  },
+  "/dashboard/courses/[id]": {
+    "title": "Your course learning plan",
+    "description": "Continue your enrolled course and review its lessons and activities."
+  },
+  "/dashboard/lessons/[id]": {
+    "title": "Your course lesson",
+    "description": "Continue your lesson, open course resources and save your progress."
+  },
+  "/dashboard/quizzes/[id]": {
+    "title": "Your course quiz",
+    "description": "Complete your course quiz and review your submitted answers and results."
+  },
+  "/dashboard/assignments/[id]": {
+    "title": "Your course assignment",
+    "description": "Submit your course work and review grading and instructor feedback."
+  },
+  "/lessons/[id]": {
+    "title": "Course lesson preview",
+    "description": "Watch an available course preview before choosing your next course."
+  },
+  "/auth/callback": {
+    "title": "Completing your sign-in",
+    "description": "Securely complete your yizelearn account sign-in."
+  },
+  "/instructor": {
+    "title": "Instructor dashboard",
+    "description": "Manage your teaching, courses and learners in your instructor workspace."
+  },
+  "/admin": {
+    "title": "Administration dashboard",
+    "description": "Manage platform activity, course reviews and service operations."
+  },
+  "/instructor/courses": {
+    "title": "Course studio | Instructor",
+    "description": "Manage course studio in the yizelearn instructor workspace."
+  },
+  "/instructor/students": {
+    "title": "Learner roster | Instructor",
+    "description": "Manage learner roster in the yizelearn instructor workspace."
+  },
+  "/instructor/submissions": {
+    "title": "Assignment grading queue | Instructor",
+    "description": "Manage assignment grading queue in the yizelearn instructor workspace."
+  },
+  "/instructor/live-sessions": {
+    "title": "Live class schedule | Instructor",
+    "description": "Manage live class schedule in the yizelearn instructor workspace."
+  },
+  "/instructor/discussions": {
+    "title": "Course discussions | Instructor",
+    "description": "Manage course discussions in the yizelearn instructor workspace."
+  },
+  "/instructor/announcements": {
+    "title": "Course announcements | Instructor",
+    "description": "Manage course announcements in the yizelearn instructor workspace."
+  },
+  "/admin/users": {
+    "title": "People and account management | Admin",
+    "description": "Manage people and account management in the yizelearn admin workspace."
+  },
+  "/admin/courses": {
+    "title": "Course publication reviews | Admin",
+    "description": "Manage course publication reviews in the yizelearn admin workspace."
+  },
+  "/admin/categories": {
+    "title": "Catalogue category management | Admin",
+    "description": "Manage catalogue category management in the yizelearn admin workspace."
+  },
+  "/admin/invitations": {
+    "title": "Staff invitations | Admin",
+    "description": "Manage staff invitations in the yizelearn admin workspace."
+  },
+  "/admin/payments": {
+    "title": "Payment administration | Admin",
+    "description": "Manage payment administration in the yizelearn admin workspace."
+  },
+  "/admin/refunds": {
+    "title": "Refund administration | Admin",
+    "description": "Manage refund administration in the yizelearn admin workspace."
+  },
+  "/admin/certificates": {
+    "title": "Certificate administration | Admin",
+    "description": "Manage certificate administration in the yizelearn admin workspace."
+  },
+  "/admin/support/tickets": {
+    "title": "Support inbox | Admin",
+    "description": "Manage support inbox in the yizelearn admin workspace."
+  },
+  "/admin/integrations": {
+    "title": "Service integrations | Admin",
+    "description": "Manage service integrations in the yizelearn admin workspace."
+  },
+  "/admin/audit-logs": {
+    "title": "Platform audit trail | Admin",
+    "description": "Manage platform audit trail in the yizelearn admin workspace."
   }
 }

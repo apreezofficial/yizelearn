@@ -8,6 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache';
   cacheLife('hours');
   const [{courses}, guides] = await Promise.all([getCatalog(), apiGetAll<HelpArticleSummary>('/help/articles').catch(() => [])]);
-  const paths = ['/', '/courses', '/about', '/business', '/teach', '/contact', '/guides', '/faq', '/verify', '/status', '/brand', '/terms', '/privacy', ...guides.map(g => `/guides/${g.id}`), ...courses.map(c => `/courses/${c.id}`)];
-  return paths.map(path => ({url: new URL(path, siteUrl).href}));
+  const paths = ['/', '/courses', '/about', '/business', '/teach', '/contact', '/contact/form', '/guides', '/faq', '/verify', '/status', '/brand', '/terms', '/privacy', ...guides.map(g => `/guides/${g.id}`), ...courses.map(c => `/courses/${c.id}`)];
+  return [...new Set(paths)].map(path => ({url: new URL(path, siteUrl).href}));
 }

@@ -1,3 +1,4 @@
+import {PageSchema} from '@/components/StructuredData';
 import {pageMetadata} from '@/lib/metadata';
 import {OfferBar, SiteNav} from '@/components/Chrome';
 import {Footer} from '@/components/Footer';
@@ -8,7 +9,7 @@ export const metadata = pageMetadata("/contact/form");
 export default function ContactFormPage() {
   return <>
     <OfferBar />
-    <SiteNav />
+    <PageSchema path="/contact/form"/><SiteNav />
     <main className="contact">
       <section className="contact-hero compact">
         <div>

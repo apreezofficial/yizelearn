@@ -1,3 +1,4 @@
+import {PageSchema} from '@/components/StructuredData';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/metadata';
@@ -141,7 +142,7 @@ async function Categories() {
 export default function Home() {
   return (
     <div className={s.page}>
-      <SiteNav />
+      <PageSchema path="/"/><SiteNav />
       <Hero />
       <main>
         <Suspense
