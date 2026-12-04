@@ -36,7 +36,7 @@ const FRIENDLY: Record<string, string> = {
   promo_expired: 'That promo code has expired.',
   validation_failed: 'Please check the highlighted details and try again.',
   oauth_state_mismatch: 'That provider sign-in expired or was already used. Please try again.',
-  sso_not_configured: 'This sign-in provider is not configured yet. Use your email for now.',
+  sso_not_configured: 'Google sign-in is currently unavailable. Please try again later or sign in with email.',
   provider_unavailable: 'The sign-in provider did not respond. Please try again in a moment.',
 };
 
@@ -121,7 +121,6 @@ export async function startFederated(provider: 'google' | 'microsoft' = 'google'
 }
 
 export const startGoogle = () => startFederated('google');
-export const startMicrosoft = () => startFederated('microsoft');
 export async function acceptInvitation(token: string, input: {fullName: string; password?: string}) {
   return finish(await call(`/auth/invitations/${encodeURIComponent(token)}/accept`, {body: {...input, termsAccepted: true, termsVersion: await currentTermsVersion()}}));
 }

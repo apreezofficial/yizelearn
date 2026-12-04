@@ -5,7 +5,7 @@
 ## Entry points
 
 - Visitor: **Teach → Start teaching** (`/teach/start`). The page explains setup and the course-building steps.
-- Existing authorized instructor: sign in using email/password or a configured Google/Microsoft provider, then land in `/instructor`.
+- Existing authorized instructor: sign in using email/password or configured Google sign-in, then land in `/instructor`.
 - Invited instructor: secure email link `/join/{token}` → actual invitation preview → name/password or configured SSO mode → explicit terms acceptance → real `AuthResult` → correct role workspace. Invalid/expired/revoked/accepted tokens must display backend rejection; there is no role bypass.
 - New public visitor without an invitation: regular signup still creates a learner. The setup page explicitly explains that teaching enrollment is not available yet. **Do not present this as successful instructor registration.**
 
@@ -14,7 +14,7 @@
 Choose either (a) self-service instructor account/workspace, with separate course publication review, or (b) an instructor application/approval flow. The stakeholder previously deferred this decision. The contract currently provides neither public pathway. Required before enabling it:
 
 - Approved request/response schema for account intent or applications.
-- Existing learner upgrade behavior, Google/Microsoft new accounts and verified email handling.
+- Existing learner upgrade behavior, Google new accounts (Microsoft is not currently offered in the web UI) and verified email handling.
 - Actual not-started/submitted/pending/approved/rejected states if applications are chosen.
 - Server-created role and explicit instructor permissions; refresh existing sessions after grant/revocation.
 - User-facing notification and next action. Do not require ordinary visitors to discover an administrator's internal workflow.

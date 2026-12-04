@@ -4,9 +4,31 @@
 
 **API origin:** `https://16-170-53-222.sslip.io`; **base path:** `/v1`; **contract version:** `1.0.0`. Live documentation: [https://16-170-53-222.sslip.io/docs](https://16-170-53-222.sslip.io/docs); machine-readable contract: [https://16-170-53-222.sslip.io/docs/openapi.json](https://16-170-53-222.sslip.io/docs/openapi.json).
 
-**Last evidence:** `2026-12-04T18:30:05.197Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
+**Last evidence:** `2026-12-04T18:37:39.854Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
 
 **Requirements coverage:** [requirements-status.md](requirements-status.md) maps every supplied requirement to implementation, blockers and acceptance evidence. [instructor-flow.md](instructor-flow.md) specifies onboarding, studio and publication review, including the unresolved self-registration policy.
+
+## Current delivery brief — send this complete file
+
+**Public website:** `https://yizelearn.com`. This file is self-contained: the full requirement-by-requirement coverage and instructor flow are included in appendices A and B. Separate source files remain in the repository for maintenance, but they are not required attachments when sending this handoff.
+
+**Current sign-in scope:** email/password and Google. **Microsoft has been removed from the web login/signup UI at stakeholder request.** Do not make launch depend on configuring Microsoft or re-enable its button implicitly. The published generic federated API can retain provider support for future agreed work.
+
+The stakeholder reported a provider-not-configured error. Identify which provider/request produced it from server logs; this message alone does not establish that Google is configured or broken. Independently verify Google OAuth credentials, production redirect URI `https://yizelearn.com/auth/callback`, PKCE/state exchange, callback error handling, account creation/linking and role landing. An unconfigured provider must return the documented structured problem, never a mock successful login. The web now uses a clearer Google-specific unavailable message while preserving honest error handling.
+
+**Google Search verification:** the approved frontend tag is `<meta name="google-site-verification" content="rZ8kn-cU8OiNG5_NVnxjCfj-v9o-UZqEcqaV39YpGzc" />`. This is a public site-ownership tag, **not** an OAuth client ID or secret. Do not use it as an authentication credential. The frontend change still requires deployment; Search Console verification and OAuth configuration are separate tasks.
+
+### Backend delivery priorities
+
+1. Deploy the documented routes to the same host/version as the OpenAPI, with correct database migrations, proxy routing and worker processes. Return actual role-scoped data and proper error statuses.
+2. Prove email/password and Google sign-in, refresh/logout/MFA and invitation acceptance with real test accounts. Provide learner, instructor, manager and admin accounts via a secure channel.
+3. Publish real course categories and courses; verify public detail/curriculum/reviews and preview access. Empty catalogue responses are not a populated production catalogue.
+4. Make the instructor pipeline work: invitation/profile → draft → basics/category/tags → modules/lessons → signed uploads/media processing → quiz/assignment/pricing → checklist → review submission → admin decision → published catalogue.
+5. Make institutional cohort ownership, CSV validation/commit, bulk enrollment, assigned course access and release schedules work for manager and admin roles. Required idempotency and permission checks must be enforced server-side.
+6. Complete provider-backed checkout/webhooks/enrollment/receipts/refunds, actual assessment grading, certification eligibility/sign-off/PDF issuance and public verification.
+7. Deploy help/support/feedback, communications, analytics/exports, audit logs, privacy workflows and operational integrations with explicit failure/retry states.
+8. Publish missing contracts identified in the requirement matrix: instructor self-registration/application (after policy decision), instructor tag discovery, prerequisites, audio lessons, badge awarding, SCORM/xAPI and any SMS capability. Do not invent undocumented fields or silently accept role escalation.
+9. Return the acceptance evidence and unresolved owners listed in this file. Many web controls remain unfinished; backend completion alone does not establish full WCAG/privacy/security/performance compliance or make absent frontend screens appear.
 
 ## 0. Homepage sections: root cause and exact backend delivery brief
 
@@ -1161,3 +1183,146 @@ Remaining frontend dependencies:
 
 The web team should re-run `npm --prefix web run audit:api`, the production build and authenticated browser journeys after receiving this reply. Do not close this handoff only because the API documentation page opens successfully.
 
+
+
+---
+
+## Appendix A — complete requirements coverage
+
+This is the implementation checklist for the supplied platform requirements. **It is not a declaration that the platform meets all requirements.** The repository contains the web client and other application code; we do not have the backend repository, production infrastructure or authorized test identities for the four roles.
+
+Read alongside [remaining-apis.md](remaining-apis.md) for endpoint/payload details and [instructor-flow.md](instructor-flow.md) for instructor onboarding and publishing. The public website is **https://yizelearn.com**. All examples and status statements below refer to the **web app**.
+
+### Status meanings
+
+- **Web implemented; E2E pending:** a real API-backed web path exists. It is not verified as working with real authenticated records or production providers yet.
+- **Partial:** some screens or operations exist; named functionality is still missing.
+- **Missing / contract gap:** there is no complete web feature and/or no adequate documented backend contract.
+- **Infrastructure / assurance:** source inspection and a successful build cannot establish this requirement. An accountable service owner must provide test evidence.
+
+### Functional requirements
+
+| ID | Supplied requirement | Current web position | Remaining delivery / acceptance evidence |
+| --- | --- | --- | --- |
+| UM-01 | Register by email or third-party providers including Google and Microsoft | Web implemented; E2E pending for email verification, provider redirect + PKCE, reset and MFA. Google uses the documented federated start/exchange. Microsoft sign-in has been removed from the web UI at stakeholder request; its documented API capability is not currently offered. | Deploy and configure Google; enable any additional provider only when explicitly requested and configured, allow production origin/callback, test verification, cancellation, state mismatch, replay and role landing. Personalized Google button is a separate GIS credential contract gap documented in the handoff. |
+| UM-02 | Student, Instructor, Administrator, Institutional Manager roles | Web implemented role routing: `learner → /dashboard`, `instructor → /instructor`, `admin → /admin`, `manager → /manager`. Invitation acceptance handles the backend-issued role. | Backend enforcement for every operation. Student is the user-facing name for API role `learner`. Instructor self-registration versus approval remains a product decision; public signup must not silently grant a role. |
+| UM-03 | Edit profiles and personal information | Partial: learner account editor and instructor teaching profile editor. | Validate persistence, identity refresh, avatar upload/removal, profile links, notification preferences and security/session controls. |
+| CM-01 | Create, edit and publish rich courses with video, audio, files and assignments | Partial: course studio supports basics, categories, learning outcomes, modules, lessons, video/document/resource uploads, quiz and assignment builders, pricing and review submission. | Test real media processing and publication. Audio lesson type is **absent** from documented LessonType (`video`, `document`, `quiz`, `assignment`); agree contract and player/editor behavior. Complete rename/remove/reorder/move controls, archive/unpublish handling and rich text if required. |
+| CM-02 | Categories and tags for discovery | Partial: categories and search are API-backed; course basics can select real categories. Existing tags are contract data. | Instructor-accessible tag lookup is missing; only admin tag endpoints are documented. Deliver permitted taxonomy lookup and tag picker/editor; populate approved content management, animation and nontechnical categories with real content. |
+| CM-03 | Prerequisites and drip scheduling | Partial: cohort course release can be all-at-once or one-module-a-week. Backend also documents custom module-date schedules. | Complete custom-date editor. Course prerequisites and general per-enrollment drip rules need explicit schemas, eligibility validation, unlock/error states and authoring UI; do not confuse cohort release with all prerequisite requirements. |
+| EA-01 | Browse and enroll in free and paid courses | Partial: real catalogue, cart/order flow and enrolled-learning views exist. | Execute free-enrollment and paid checkout journeys. Test unavailable course, already enrolled, pending/failed payment and webhook-driven enrollment. Confirm free-course acquisition in production. |
+| EA-02 | Restrict materials to enrolled learners | Web implemented guards; enforcement unverified. | Backend must protect lessons, manifests/segments, documents, resources, assessments and signed download links. Public previews must be explicitly eligible, not a general bypass. |
+| EA-03 | Administrator bulk enrollment for institutional cohorts | Partial: admin/manager cohort workspace, course assignment, CSV upload, import preview/status and all-valid-row commit. | Test validation/commit atomicity, errors, ownership and duplicate records. Complete correction/resume, template download and valid-only import UX; add bulk admin enrollment outside cohorts. |
+| LE-01 | Video, interactive quizzes and assignments | Partial: learner video/HLS and assessments, plus instructor content/assessment setup. | Test real media, cookies/CDN behavior, timed quiz attempts, auto/manual answer types, submission attachments and attempts. File attachments in learner assignments still need full web integration. |
+| LE-02 | Track and visually display progress | Web implemented; E2E pending. | Verify lesson completion and server-derived totals, resume position and cohort/course progress against persisted records. No invented streaks or percentages. |
+| LE-03 | Discussion forums and in-course messages | Partial: instructor question listing exists; conversation/message endpoints are documented. | Complete learner/instructor thread views, replies, read state, attachments, pagination and scoped recipients. Listings alone do not meet this requirement. |
+| AG-01 | Automatic quiz grading and manual assignment grading | Partial: quiz settings/questions and learner attempts/results; assignment grading score/feedback. | Verify scoring for all question types, short-answer/manual grading, retakes, max-score and rubric constraints. Complete rubric editing and short-answer grading UI. |
+| AG-02 | Instructor grades and feedback | Web implemented for assignment score/feedback; E2E pending. | Test author ownership, role permission, grade visibility and grade correction policy. |
+| AG-03 | Plagiarism detection | Partial: assignment builder can save plagiarismCheck. | Configure provider, jobs and failure/retry states; show similarity results and instructor review. Saving a checkbox does not prove detection was performed. |
+| MD-01 | Searchable/filterable course catalogue | Web implemented; E2E pending with populated data. | Test search, taxonomy, prices, levels, sort and cursor pagination on real datasets; keep empty/error distinct. |
+| MD-02 | Course previews and wishlists | Web implemented; E2E pending. | Test signed-out eligible preview and authenticated wishlist add/remove across tabs. |
+| MD-03 | Learner course ratings and reviews | Partial: actual ratings/reviews are displayed. | Add authoring/edit/delete controls using own-review endpoints, enrollment eligibility, moderation and aggregate recomputation. |
+| CO-01 | Course and platform announcements | Partial: instructor announcement listing, notifications and documented admin announcement endpoints. | Complete send/schedule/edit/audience UI, platform announcements, delivery workers, unread/read and retry behavior. |
+| CO-02 | Student–instructor messaging | Missing complete web conversation flow. | Implement real conversation and message views/mutations, ownership and recipient scope, pagination, moderation and attachment flow. |
+| CE-01 | Customizable completion certificates | Partial: actual verification, owner PDF download and branded certificate view. | Complete template editor, permitted logos/signatures/style inputs, actual issuance/PDF worker, backend eligibility and instructor sign-off. Templates cannot bypass certification rules. |
+| CE-02 | Badges and shareable certificates | Partial: certificate verification/sharing URLs; admin badges list exists in contract. | Define achievement earning rules, learner badge response/display and sharing. Admin list alone does not implement badge awarding. |
+| PA-01 | Third-party paid-course gateway | Web implemented redirect/bank instructions and order status; E2E pending. | Prove provider credentials, verified webhooks, idempotency, order/enrollment consistency, failure recovery and reconciliation. |
+| PA-02 | Promo codes and receipts | Partial: checkout promo validation, instructor pricing/promo editor and documented receipt endpoints. | Test eligibility/expiry/currency, max-use race conditions and actual receipt generation/download; complete receipt UI. |
+| RA-01 | Admin/instructor engagement, grades and completion analytics | Partial: actual dashboard metrics/charts and cohort completion. | Complete filters, grade/engagement reports, export jobs/download/retry; test row-level scope and aggregation accuracy. |
+| AD-01 | Admin user/course management with bulk actions | Partial: lists/detail views, invitations/categories, course review actions and cohorts. | Full user role/suspend/session tools, safe bulk operations, pagination, validation and partial failures. Requires configured permissions and sensitive-action step-up. |
+| AD-02 | Role-based permissions | Web role gates implemented; backend authorization unverified. | Test every x-permissions rule, ownership and cohort scope; stale/revoked roles must not retain access. Hidden UI is not a security control. |
+| AD-03 | Audit critical system actions | Partial: admin audit list/detail UI and contract. | Backend must create immutable attributable audit entries for actual mutations; verify actor, timestamp, request correlation, redaction and retention. |
+
+### Nonfunctional requirements
+
+| ID | Supplied requirement | Current position | Required measurable acceptance |
+| --- | --- | --- | --- |
+| NF-01 | Responsive desktop/mobile | Responsive public pages and workspace shells; E2E pending on content-rich screens. | Test agreed device/viewport/browser matrix, long translations/names, keyboard opening, file picker, media and payment returns. No horizontal overflow or inaccessible clipped actions. |
+| NF-02 | WCAG accessibility | Accessibility work exists; **no conformance claim**. | Agree WCAG version and level (proposed target: WCAG 2.2 AA), perform automated and manual keyboard/screen-reader/contrast/zoom/reduced-motion audits, fix and document exceptions. Automated checks alone are insufficient. |
+| NF-03 | HTTPS/SSL | Canonical site and API origins use HTTPS; upload helper rejects nonlocal insecure destinations. | Verify valid certs/redirects, HSTS decision, no mixed content across media/webhooks/providers and correct secure session/cookie configuration. |
+| NF-04 | GDPR/CCPA privacy compliance | Privacy/legal/support API integration exists; **compliance is not established**. | Responsible owner/legal review: applicability, approved notices, consent behavior, data inventory, processors, access/export/deletion, retention, breach response, DSAR authorization and audit evidence. Complete account/admin privacy screens. |
+| NF-05 | Scale to X concurrent users | **X is unspecified and no load test evidence exists.** | Stakeholder must approve peak concurrent learners, active video streams, request mix, file size, bandwidth/regions, p95 latency/error budgets, recovery objectives and test duration. Set pass/fail thresholds before testing; do not substitute an invented capacity number. |
+
+### Integration requirements
+
+| ID | Supplied requirement | Current position | Remaining work |
+| --- | --- | --- | --- |
+| IN-01 | Institutional SSO APIs | Generic federated provider `sso` and SSO configuration contracts exist. | Complete institution/domain discovery and web sign-in UX, SAML/OIDC configuration, claim/role mapping, revocation, invitation and scope tests. |
+| IN-02 | SCORM/xAPI import/export | **No matching complete contract found in current OpenAPI. Not implemented.** | Define supported SCORM versions/packaging, xAPI statements/LRS, import validation/jobs, sandboxed content hosting, launch/runtime completion mapping, export permissions and failure/retry UI. Security review required before rendering uploaded packages. |
+| IN-03 | Email, SMS and live tools such as Zoom | Partial: email verification/reset workflows and live provider/session APIs exist. | Configure email delivery, SMS provider/notifications contract where needed, live provider credentials, schedule/join/attendance/recording/webhooks and accessible web controls. No claim of SMS integration merely because email works. |
+
+### Maintenance and support
+
+| ID | Supplied requirement | Current position | Remaining work |
+| --- | --- | --- | --- |
+| MS-01 | Help centre and ticketing | API-backed guide/help search and learner tickets/replies. | Deploy help routes, publish approved articles, test tickets and attachments, complete admin moderation/replies and retention. |
+| MS-02 | Feature requests and bug feedback | Web feedback form at `/dashboard/feedback`, using `POST /feedback`. | Test server persistence, consent-to-contact and triage; implement admin feedback review workflow if required. |
+
+### Technical environment and operational assurance
+
+| ID | Supplied requirement | Current evidence | Required delivery |
+| --- | --- | --- | --- |
+| TE-01 | Modular monolith, later microservice migration possible | Web client is modular; backend source is unavailable. **Backend architecture cannot be verified.** | Backend owner supplies module boundaries, dependency rules, service interfaces, transaction/job ownership and deployment diagram. Do not split into microservices solely to satisfy this note. |
+| TE-02 | PostgreSQL/MySQL and cloud media storage | API describes persistent records, uploads and media workers. **This is not database/storage evidence.** | Confirm actual relational database, migrations, constraints/indexes, backups/restore, object permissions, signed URLs, retention and worker operation. |
+| TE-03 | Deployable on virtual servers or containers | Next.js web production build works; live deployment uses Vercel. Backend runtime unknown. | Provide production start/runbook, env/secrets inventory, deployment artifacts/container if required, health/readiness, worker startup, migrations, rollback, logs/metrics and backup recovery evidence. |
+
+### Instructor flow and unresolved policy
+
+The requested role requirements establish that Instructor exists; **they do not specify how a new public visitor obtains that role**. The published API supports staff invitations and learner public signup; it does not document self-service instructor registration or applications. The earlier product question (immediate instructor workspace versus approval) remains unresolved. The web must not send an undocumented `role` to signup or grant teaching access based on a URL/localStorage flag.
+
+The new `/teach/start` explains setup and routes actual instructors to their profile/studio. Invited instructors use `/join/{token}`. If public instructor onboarding is approved, the backend must publish a compatible account-intent/application contract and the frontend must implement its real states. Publication review remains separate from role onboarding.
+
+### Release evidence required
+
+1. Four real test identities through a secure channel; never commit passwords/tokens.
+2. Unauthorized, wrong-role, cross-instructor and cross-cohort denial tests.
+3. Instructor invite → profile → draft → media/assessment/pricing → checklist → review → admin decision → public course.
+4. Learner discovery → free/paid enrollment → protected playback → quiz/assignment → grade → certification → PDF/verification.
+5. Manager scoped cohort → validated bulk learners → assigned course/release schedule → real progress/report.
+6. Provider and failure journeys, mobile/accessibility audit and approved load/privacy/operations evidence.
+7. Each remaining row assigned to backend, frontend, infrastructure or product owner with a concrete acceptance result. Passing build/lint does not close these rows.
+
+
+---
+
+## Appendix B — instructor onboarding and publication flow
+
+**Current authority:** live OpenAPI contract, version 1.0.0. See [requirements-status.md](requirements-status.md) and [remaining-apis.md](remaining-apis.md). The role-acquisition policy is not decided by the existence of an Instructor role in the requirements.
+
+### Entry points
+
+- Visitor: **Teach → Start teaching** (`/teach/start`). The page explains setup and the course-building steps.
+- Existing authorized instructor: sign in using email/password or configured Google sign-in, then land in `/instructor`.
+- Invited instructor: secure email link `/join/{token}` → actual invitation preview → name/password or configured SSO mode → explicit terms acceptance → real `AuthResult` → correct role workspace. Invalid/expired/revoked/accepted tokens must display backend rejection; there is no role bypass.
+- New public visitor without an invitation: regular signup still creates a learner. The setup page explicitly explains that teaching enrollment is not available yet. **Do not present this as successful instructor registration.**
+
+### Decision still required
+
+Choose either (a) self-service instructor account/workspace, with separate course publication review, or (b) an instructor application/approval flow. The stakeholder previously deferred this decision. The contract currently provides neither public pathway. Required before enabling it:
+
+- Approved request/response schema for account intent or applications.
+- Existing learner upgrade behavior, Google new accounts (Microsoft is not currently offered in the web UI) and verified email handling.
+- Actual not-started/submitted/pending/approved/rejected states if applications are chosen.
+- Server-created role and explicit instructor permissions; refresh existing sessions after grant/revocation.
+- User-facing notification and next action. Do not require ordinary visitors to discover an administrator's internal workflow.
+
+### Build a course
+
+1. **Teaching profile:** `/instructor/profile` → `GET/PUT /me/instructor-profile`; full name, headline, biography and website. Existing profile links are preserved.
+2. **Create draft:** `/instructor/courses` → `POST /instructor/courses` → new course UUID route.
+3. **Basics:** title, subtitle, summary, about, level, public category, language and learning outcomes → `PATCH /instructor/courses/{id}`. Instructor tag lookup/picker remains a contract/UI gap; do not call admin-only taxonomy APIs as an instructor.
+4. **Curriculum:** add modules and lessons; move a module up using documented reorder; save lesson title, preview/publication flags and board notes. Full lesson/module rename/delete/move/reorder controls still need expansion.
+5. **Media and resources:** authorized upload session → real signed single/multipart transfer → complete → check processing → attach uploaded video/document/resource or course thumbnail. Do not attach failed/pending processing as ready. Cloud storage must permit upload CORS and expose multipart ETags. Cancelled/orphan uploads need expiry/cleanup policy; cross-visit resume is not implemented.
+6. **Quiz:** settings (pass mark, time/attempt limit, shuffle); create/edit multiple-choice, true/false and short-answer questions, correct answers, points and explanations. Empty accepted short-answer set means manual grading. Reordering/deletion and manual short-answer grading UI still need expansion.
+7. **Assignment:** instructions, local due date/time serialized to ISO, maximum score/attempts and plagiarism-check setting. Provider processing/results and full rubric editing remain pending.
+8. **Pricing:** free price `0` or real currency/amount; optional real list price and promo percentage/code. Values are sent in the documented minor units. Full expiry/use-limit editor remains pending; existing limits are preserved when saving other fields.
+9. **Publish checklist:** show every backend checklist item and readiness count. Fix buttons open the proper studio tab. Submission is disabled until the server says `canPublish` and while already in review/published.
+10. **Submit:** `POST /instructor/courses/{id}/publish` requests review, not unconditional public publication. Backend checks ownership, explicit create_courses permission and course readiness.
+11. **Admin review:** request changes with reason or approve. Instructor sees `reviewNote` and course status; approved public course appears in catalogue. Test the actual full round trip.
+12. **Teaching operations:** learners/grading/announcements/discussions/live-session lists use real scoped APIs. Assignment grading controls exist. Full announcements, messages, live-session/attendance, report exports, skill-check sign-off and certificate-template editor are still required.
+
+### Permissions and tests
+
+Every resource mutation must enforce instructor role, documented explicit permission and ownership on the backend. A frontend sidebar is not authorization. Never accept another instructor's course/module/lesson ID merely because a user can edit the URL. Test learners, anonymous users, wrong instructors, revoked permission and changed course states.
+
+No role accounts or backend source were provided during this work. The new screens compile and can show real service failures, but their transactional production behavior is **not verified** until the acceptance journeys run with real accounts and services.
