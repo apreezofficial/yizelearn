@@ -8,8 +8,8 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {createPortal} from 'react-dom';
 import {useEffect, useRef, useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {ArrowDown01Icon, ArrowRight01Icon, Cancel01Icon, Globe02Icon, Menu01Icon, Search01Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {ArrowDown01Icon, ArrowRight01Icon, Cancel01Icon, Globe02Icon, Menu01Icon, Search01Icon} from '@/components/SolidIcon';
 import {useCategories, useSuggestions} from '@/lib/catalog-client';
 import {findLang} from '@/lib/languages';
 import {usePrefs} from '@/lib/prefs';
@@ -76,16 +76,16 @@ export function SiteNav() {
 
   const suggestions = <div className={s.suggest} role="listbox" aria-label="Suggestions">
     {q ? (results.length ? results.map(c => <button key={c.key} role="option" aria-selected={false} onMouseDown={e => e.preventDefault()} onClick={() => go(c.href)}>
-      <span className={s.sIcon}><HugeiconsIcon icon={Search01Icon} size={16} /></span>
+      <span className={s.sIcon}><SolidIcon icon={Search01Icon} size={16} /></span>
       <span className={s.sText}><b>{c.title}</b>{c.sub && <i>{c.sub}</i>}</span>
     </button>) : <p className={s.none}>No courses match &ldquo;{query}&rdquo; yet. Try Python, SQL or SEO.</p>)
       : <div className={s.popular}><p>Popular right now</p><div>{topics.map(t => <button key={t} onMouseDown={e => e.preventDefault()} onClick={() => { setQuery(t); (phoneSearch ? phoneInput : input).current?.focus(); }}>{t}</button>)}</div></div>}
   </div>;
 
   const searchBox = (ref: React.RefObject<HTMLInputElement | null>, id: string) => <form className={s.search} onSubmit={submit} role="search">
-    <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={2} className={s.sMag} />
+    <SolidIcon icon={Search01Icon} size={18} strokeWidth={2} className={s.sMag} />
     <input ref={ref} id={id} value={query} onChange={e => setQuery(e.target.value)} onFocus={() => { setFocus(true); setExplore(false); }} placeholder="Search for anything" aria-label="Search courses" autoComplete="off" />
-    {query ? <button type="button" className={s.clear} aria-label="Clear search" onClick={() => { setQuery(''); ref.current?.focus(); }}><HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2.4} /></button> : <kbd className={s.kbd} aria-hidden>/</kbd>}
+    {query ? <button type="button" className={s.clear} aria-label="Clear search" onClick={() => { setQuery(''); ref.current?.focus(); }}><SolidIcon icon={Cancel01Icon} size={14} strokeWidth={2.4} /></button> : <kbd className={s.kbd} aria-hidden>/</kbd>}
     {focus && suggestions}
   </form>;
 
@@ -94,13 +94,13 @@ export function SiteNav() {
       <Link href="/" className={s.brand}><Logo alt="yizelearn home" width={104} height={40} priority /></Link>
 
       <button className={`${s.exploreBtn} ${explore ? s.exploreOn : ''}`} aria-expanded={explore} aria-haspopup="true" onClick={() => { setExplore(v => !v); setFocus(false); }}>
-        Explore <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2.2} className={s.caret} />
+        Explore <SolidIcon icon={ArrowDown01Icon} size={16} strokeWidth={2.2} className={s.caret} />
       </button>
 
       <div className={s.searchWrap}>{searchBox(input, 'nav-search')}</div>
 
       <nav className={s.links} aria-label="Main">{links.map(l => <Link key={l.label} href={l.href}>{l.label}</Link>)}</nav>
-      <button className={s.lang} onClick={() => openPrefs('language')} aria-label={`Language: ${lang.name}. Change language`}><HugeiconsIcon icon={Globe02Icon} size={18} strokeWidth={1.8} /><span translate="no">{short}</span></button>
+      <button className={s.lang} onClick={() => openPrefs('language')} aria-label={`Language: ${lang.name}. Change language`}><SolidIcon icon={Globe02Icon} size={18} strokeWidth={1.8} /><span translate="no">{short}</span></button>
       <div className={s.actions}>
         {session ? <>
           <button className={s.login} onClick={() => logOut()}>Log out</button>
@@ -113,9 +113,9 @@ export function SiteNav() {
 
       {/* Phones */}
       <div className={s.phone}>
-        <button className={s.iconBtn} aria-label="Search" aria-expanded={phoneSearch} onClick={() => { setPhoneSearch(v => !v); setTimeout(() => phoneInput.current?.focus(), 60); }}><HugeiconsIcon icon={phoneSearch ? Cancel01Icon : Search01Icon} size={22} strokeWidth={2} /></button>
+        <button className={s.iconBtn} aria-label="Search" aria-expanded={phoneSearch} onClick={() => { setPhoneSearch(v => !v); setTimeout(() => phoneInput.current?.focus(), 60); }}><SolidIcon icon={phoneSearch ? Cancel01Icon : Search01Icon} size={22} strokeWidth={2} /></button>
         {session ? <Link href={home} className={s.signup}>{home === '/dashboard' ? 'My learning' : `Hi, ${first}`}</Link> : <Link href="/signup" className={s.signup}>Sign up</Link>}
-        <button className={s.iconBtn} aria-label="Open menu" onClick={() => setDrawer(true)}><HugeiconsIcon icon={Menu01Icon} size={24} strokeWidth={2} /></button>
+        <button className={s.iconBtn} aria-label="Open menu" onClick={() => setDrawer(true)}><SolidIcon icon={Menu01Icon} size={24} strokeWidth={2} /></button>
       </div>
     </div>
 
@@ -125,12 +125,12 @@ export function SiteNav() {
       <div className={s.megaInner}>
         <div>
           <p className={s.megaHead}>Categories</p>
-          {categories.map(g => <button key={g.name} className={s.goal} onClick={() => go(`/courses?category=${encodeURIComponent(g.name)}`)}><span><b>{g.name}</b><i>{g.topics.length ? `${g.topics.slice(0, 4).join(', ')} and more` : 'Browse courses'}</i></span><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>)}
+          {categories.map(g => <button key={g.name} className={s.goal} onClick={() => go(`/courses?category=${encodeURIComponent(g.name)}`)}><span><b>{g.name}</b><i>{g.topics.length ? `${g.topics.slice(0, 4).join(', ')} and more` : 'Browse courses'}</i></span><SolidIcon icon={ArrowRight01Icon} size={16} /></button>)}
         </div>
         <div>
           <p className={s.megaHead}>Popular topics</p>
           <div className={s.chips}>{topics.map(t => <button key={t} onClick={() => go(`/courses?q=${encodeURIComponent(t)}`)}>{t}</button>)}</div>
-          <Link href="/courses" className={s.all} onClick={() => setExplore(false)}>Browse all courses <HugeiconsIcon icon={ArrowRight01Icon} size={16} /></Link>
+          <Link href="/courses" className={s.all} onClick={() => setExplore(false)}>Browse all courses <SolidIcon icon={ArrowRight01Icon} size={16} /></Link>
         </div>
       </div>
     </div>}
@@ -139,13 +139,13 @@ export function SiteNav() {
     {drawer && createPortal(<div className={s.drawerWrap} role="dialog" aria-modal aria-label="Menu">
       <button className={s.scrim} aria-label="Close menu" onClick={() => setDrawer(false)} />
       <div className={s.drawer}>
-        <div className={s.drawerHead}><Logo alt="yizelearn" width={96} height={37} /><button className={s.iconBtn} aria-label="Close menu" onClick={() => setDrawer(false)}><HugeiconsIcon icon={Cancel01Icon} size={22} strokeWidth={2} /></button></div>
+        <div className={s.drawerHead}><Logo alt="yizelearn" width={96} height={37} /><button className={s.iconBtn} aria-label="Close menu" onClick={() => setDrawer(false)}><SolidIcon icon={Cancel01Icon} size={22} strokeWidth={2} /></button></div>
         <nav aria-label="Menu">
-          {links.map(l => <Link key={l.label} href={l.href} onClick={() => setDrawer(false)}>{l.label}<HugeiconsIcon icon={ArrowRight01Icon} size={16} /></Link>)}
+          {links.map(l => <Link key={l.label} href={l.href} onClick={() => setDrawer(false)}>{l.label}<SolidIcon icon={ArrowRight01Icon} size={16} /></Link>)}
         </nav>
         <p className={s.megaHead}>Categories</p>
         <div className={s.chips}>{categories.map(g => <button key={g.name} onClick={() => go(`/courses?category=${encodeURIComponent(g.name)}`)}>{g.name}</button>)}</div>
-        <button className={s.drawerLang} onClick={() => { setDrawer(false); openPrefs('language'); }}><HugeiconsIcon icon={Globe02Icon} size={20} strokeWidth={1.8} /><span translate="no">{lang.name}</span><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+        <button className={s.drawerLang} onClick={() => { setDrawer(false); openPrefs('language'); }}><SolidIcon icon={Globe02Icon} size={20} strokeWidth={1.8} /><span translate="no">{lang.name}</span><SolidIcon icon={ArrowRight01Icon} size={16} /></button>
         <div className={s.drawerActions}>
           {session ? <>
             <button className={s.login} onClick={() => { setDrawer(false); logOut(); }}>Log out</button>

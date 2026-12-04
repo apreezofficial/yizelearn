@@ -1,8 +1,8 @@
 'use client';
 
 import {useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Copy01Icon, Tick02Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {Copy01Icon, Tick02Icon} from '@/components/SolidIcon';
 import s from '@/app/brand/brand.module.css';
 
 export type Swatch = {name: string; hex: string; note: string; light?: boolean};
@@ -19,7 +19,7 @@ export function Swatches({items}: {items: Swatch[]}) {
     {items.map(c => <li key={c.hex}>
       <button onClick={() => copy(c.hex)} aria-label={`Copy ${c.name} ${c.hex}`}>
         <span className={s.chip} style={{background: c.hex, color: c.light ? '#17335A' : '#fff'}}>
-          <HugeiconsIcon icon={copied === c.hex ? Tick02Icon : Copy01Icon} size={16} strokeWidth={2} />
+          <SolidIcon icon={copied === c.hex ? Tick02Icon : Copy01Icon} size={16} strokeWidth={2} />
           <i>{copied === c.hex ? 'Copied' : 'Copy'}</i>
         </span>
         <b>{c.name}</b><code>{c.hex}</code><span>{c.note}</span>

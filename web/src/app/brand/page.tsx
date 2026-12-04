@@ -1,8 +1,8 @@
 import {pageMetadata} from '@/lib/metadata';
 import Image from 'next/image';
 import Link from 'next/link';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Download01Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {Download01Icon} from '@/components/SolidIcon';
 import {OfferBar, SiteNav} from '@/components/Chrome';
 import {Footer} from '@/components/Footer';
 import {Swatches, type Swatch} from '@/components/Swatches';
@@ -42,7 +42,7 @@ export default function BrandPage() {
       <section>
         <div className={s.headRow}>
           <h2>Logo</h2>
-          <a className={s.download} href="/logo.png" download="yizelearn-logo.png"><HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={2} />Download assets</a>
+          <a className={s.download} href="/logo.png" download="yizelearn-logo.png"><SolidIcon icon={Download01Icon} size={16} strokeWidth={2} />Download assets</a>
         </div>
         <p>The yizelearn logo is the name written by hand, with a leaf over the &ldquo;i&rdquo; and a swoosh under &ldquo;ze&rdquo;. &ldquo;Yize&rdquo; is in sky blue and &ldquo;learn&rdquo; in soft yellow, set on a deep navy plate.</p>
         <p>It is how we sign our work across the app, the web and print. Use the artwork from this page and keep its geometry intact.</p>

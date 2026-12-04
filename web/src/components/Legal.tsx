@@ -1,8 +1,8 @@
 'use client';
 
 import {useEffect, useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Link01Icon, Tick02Icon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {Link01Icon, Tick02Icon} from '@/components/SolidIcon';
 import type {LegalDoc} from '@/lib/legal';
 import s from './Legal.module.css';
 
@@ -69,7 +69,7 @@ export function LegalPage({doc}: {doc: LegalDoc}) {
         {doc.sections.map((sec, i) => <section key={sec.id} id={sec.id} className={s.section}>
           <h2><span className={s.num}>{String(i + 1).padStart(2, '0')}</span>{sec.title}
             <button className={s.copy} onClick={() => copy(sec.id)} aria-label={`Copy link to ${sec.title}`}>
-              <HugeiconsIcon icon={copied === sec.id ? Tick02Icon : Link01Icon} size={14} strokeWidth={2} />{copied === sec.id ? 'Copied' : 'Copy link'}
+              <SolidIcon icon={copied === sec.id ? Tick02Icon : Link01Icon} size={14} strokeWidth={2} />{copied === sec.id ? 'Copied' : 'Copy link'}
             </button>
           </h2>
           {sec.body.map((b, j) => typeof b === 'string' ? <p key={j}>{b}</p> : <ul key={j}>{b.map(li => <li key={li}>{li}</li>)}</ul>)}

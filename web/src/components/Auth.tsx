@@ -5,8 +5,8 @@ import {landingForRole} from '@/lib/workspaces';
 import Link from 'next/link';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@hugeicons/core-free-icons';
+import {SolidIcon} from '@/components/SolidIcon';
+import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@/components/SolidIcon';
 import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
 import {GoogleMark} from './SocialIcons';
 import s from './Auth.module.css';
@@ -107,7 +107,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
 
   const digits = (v: string, after: (d: string) => void) => { const d = v.replace(/\D/g, '').slice(0, 6); setCode(d); if (d.length === 6) after(d); };
   return <main className={s.page}>
-    <Link href="/" className={s.back} aria-label="Back to home"><HugeiconsIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} /></Link>
+    <Link href="/" className={s.back} aria-label="Back to home"><SolidIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} /></Link>
     <div className={s.card} key={step}>
       <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
 
@@ -127,7 +127,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
           <label htmlFor="password">Password</label>
           <div className={s.pw}>
             <input id="password" type={show ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'At least 8 characters' : 'Your password'} value={password} className={fields.password ? s.bad : undefined} onChange={e => { setPassword(e.target.value); setError(''); }} />
-            <button type="button" className={s.eye} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}><HugeiconsIcon icon={show ? ViewOffSlashIcon : ViewIcon} size={20} /></button>
+            <button type="button" className={s.eye} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}><SolidIcon icon={show ? ViewOffSlashIcon : ViewIcon} size={20} /></button>
           </div>
           {fields.password && <p className={s.fieldError}>{fields.password}</p>}
           {signup && password && !pwOk && <p className={s.fieldError}>Use at least 8 characters, and not your email address.</p>}
@@ -182,7 +182,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         <CodeBoxes code={code} label="6-digit code from your email" onChange={v => digits(v, () => {})} />
         <div className={s.field}><label htmlFor="npw">New password</label>
           <div className={s.pw}><input id="npw" type={show ? 'text' : 'password'} autoComplete="new-password" placeholder="At least 8 characters" value={newPassword} onChange={e => setNewPassword(e.target.value)} />
-            <button type="button" className={s.eye} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}><HugeiconsIcon icon={show ? ViewOffSlashIcon : ViewIcon} size={20} /></button></div></div>
+            <button type="button" className={s.eye} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'}><SolidIcon icon={show ? ViewOffSlashIcon : ViewIcon} size={20} /></button></div></div>
         <button className={s.primary} disabled={code.length !== 6 || newPassword.length < 8 || busy}>{busy ? <span className={s.spin} aria-label="Saving" /> : 'Change password'}</button>
         <div className={s.row}>
           <button type="button" className={s.link} onClick={() => go('form')}>Back to log in</button>
@@ -198,7 +198,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
 /** A signed-in confirmation links to the user's web workspace. */
 function SignedIn({who}: {who: SessionUser | null}) {
   return <div className={s.done}>
-    <span className={s.check}><HugeiconsIcon icon={CheckmarkCircle02Icon} size={34} /></span>
+    <span className={s.check}><SolidIcon icon={CheckmarkCircle02Icon} size={34} /></span>
     <h1>You&apos;re signed in{who ? `, ${who.fullName.split(' ')[0]}` : ''}</h1>
     <p className={s.sub}>Your web workspace is ready.</p>
     <Link href={landingForRole(who?.role??'learner')} className={s.primary}>Open your workspace</Link>

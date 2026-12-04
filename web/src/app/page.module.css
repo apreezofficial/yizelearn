@@ -143,3 +143,20 @@ a:hover .arrow { transform: translateX(3px); }
       .certStage { flex-direction: column; align-items: stretch; }
   .share { flex-direction: row; flex-wrap: wrap; align-items: center; }
 }
+
+/* Editorial sections stay visible independently of catalogue availability. */
+.topicIntro { text-align: center; margin: 0; padding: 0 24px; color: var(--muted); font-size: 18px; }
+.featurePanel { min-height: 340px; padding: 40px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; background: radial-gradient(ellipse at top right, var(--blue50), transparent 75%), var(--surface); border: 1px solid var(--sand-line); border-radius: 18px; color: var(--ink); }
+.featureIcon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--blue50); color: var(--blue700); }
+.featureIcon svg { width: 32px; height: 32px; }
+.featurePanel small { letter-spacing: .14em; text-transform: uppercase; color: var(--blue700); }
+.featurePanel h3 { font-size: clamp(26px, 3vw, 38px); line-height: 1.15; letter-spacing: -.035em; margin: 0; }
+.featurePanel p { max-width: 440px; line-height: 1.7; margin: 0; color: var(--muted); }
+.featurePanel a, .categoryEmpty a { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+.featurePanel a svg, .categoryEmpty a svg, .pathFoot svg { width: 18px; height: 18px; }
+.path > svg { width: 32px; height: 32px; margin-bottom: 12px; }
+.categoryEmpty { border: 1px solid #ffffff30; border-radius: 20px; padding: 36px; max-width: 720px; background: #ffffff08; color: #fff; }
+.categoryEmpty > svg { width: 40px; height: 40px; color: #F0B74A; }
+.categoryEmpty h3 { font-size: 28px; margin: 20px 0 12px; }
+.categoryEmpty p { line-height: 1.7; opacity: .8; }
+@media(max-width:760px) { .featurePanel { padding: 26px; min-height: 320px; } .categoryEmpty { padding: 24px; } }

@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import type * as T from 'three';
+import {WorkspaceIcon} from './WorkspaceIcon';
 import s from './Man3D.module.css';
 
 export type Ev = {id: number; kind: 'eat' | 'drop'};
@@ -213,5 +214,5 @@ export function Man3D({fed, chew, burp, events}: Live) {
     return () => { dead = true; stop(); };
   }, []);
 
-  return <div className={s.box} ref={box} role="img" aria-label={`Cookie mascot with ${fed} of 3 cookies eaten`}>{failed && <span className={s.fallback} style={{transform: `scale(${1 + fed * 0.25})`}}>🍪</span>}</div>;
+  return <div className={s.box} ref={box} role="img" aria-label={`Cookie mascot with ${fed} of 3 cookies eaten`}>{failed && <span className={s.fallback} style={{transform: `scale(${1 + fed * 0.25})`}}><WorkspaceIcon kind="cookie"/></span>}</div>;
 }
