@@ -46,6 +46,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [wait, setWait] = useState(0);
   const [who] = useState<SessionUser | null>(null);
 
@@ -114,12 +115,22 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
       {step === 'form' && <form onSubmit={submit} noValidate>
         <h1>{signup ? (teach ? 'Create your account' : 'Create your account') : 'Welcome back'}</h1>
         <p className={s.sub}>{signup ? (teach ? 'Contact our team after signing up to request instructor access' : 'Short courses that fit around your day') : 'Log in to keep learning'}</p>
+        <div className={s.social}>
+          <button type="button" className={s.google} disabled={busy} aria-busy={googleBusy} onClick={() => run(async () => {
+            setGoogleBusy(true);
+            try { await startGoogle(); } finally { setGoogleBusy(false); }
+          })}>
+            <span className={s.googleMark}><GoogleMark size={20}/></span>
+            <span>{googleBusy ? 'Connecting to Google…' : 'Continue with Google'}</span>
+          </button>
+        </div>
+        <div className={s.divider}><span>or use your email</span></div>
         {error && <p className={s.error} role="alert">{error}</p>}
         {notice && <p className={s.notice} role="status">{notice}</p>}
-        {signup && <div className={s.field}><label htmlFor="name">Full name</label><input id="name" autoComplete="name" autoFocus placeholder="Your full name" value={name} className={fields.fullName ? s.bad : undefined} onChange={e => setName(e.target.value)} />{fields.fullName && <p className={s.fieldError}>{fields.fullName}</p>}</div>}
+        {signup && <div className={s.field}><label htmlFor="name">Full name</label><input id="name" autoComplete="name" placeholder="Your full name" value={name} className={fields.fullName ? s.bad : undefined} onChange={e => setName(e.target.value)} />{fields.fullName && <p className={s.fieldError}>{fields.fullName}</p>}</div>}
         <div className={s.field}>
           <label htmlFor="email">Email</label>
-          <input id="email" type="email" autoComplete="email" autoFocus={!signup} placeholder="ap@example.com" value={email} className={emailError || fields.email ? s.bad : undefined}
+          <input id="email" type="email" autoComplete="email" placeholder="ap@example.com" value={email} className={emailError || fields.email ? s.bad : undefined}
             onChange={e => { setEmail(e.target.value); setError(''); }} onBlur={() => setTouched(true)} aria-invalid={!!emailError} aria-describedby={emailError ? 'email-err' : undefined} />
           {(emailError || fields.email) && <p id="email-err" className={s.fieldError}>{emailError || fields.email}</p>}
         </div>
@@ -136,10 +147,6 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         <button className={s.primary} disabled={!ready || busy}>{busy ? <span className={s.spin} aria-label="Please wait" /> : signup ? 'Create account' : 'Log in'}</button>
         {!signup && <p className={s.forgot}><button type="button" className={s.link} onClick={() => go('forgot')}>Forgot password?</button></p>}
 
-        <div className={s.divider}><span>{signup ? 'or sign up with' : 'or continue with'}</span></div>
-        <div className={s.social}>
-          <button type="button" disabled={busy} onClick={() => run(startGoogle)}><GoogleMark />Google</button>
-        </div>
         <p className={s.foot}>{signup ? <>Already have an account? <Link href="/login">Log in</Link></> : <>New here? <Link href="/signup">Create an account</Link></>}</p>
       </form>}
 

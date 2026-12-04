@@ -1,3 +1,4 @@
+import {PageSchema} from '@/components/StructuredData';
 import {pageMetadata} from '@/lib/metadata';
 import {OfferBar, SiteNav} from '@/components/Chrome';
 import {Footer} from '@/components/Footer';
@@ -17,7 +18,7 @@ const panels: Panel[] = [
 export default function AboutPage() {
   return <div className={s.page}>
     <OfferBar />
-    <SiteNav />
+    <PageSchema path="/about"/><SiteNav />
     <section className={s.intro}>
       <p className={s.kicker}>Company</p>
       <h1>yizelearn is a learning company building short, practical courses for people with busy lives.</h1>

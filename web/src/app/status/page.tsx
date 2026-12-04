@@ -1,3 +1,4 @@
+import {PageSchema} from '@/components/StructuredData';
 import {pageMetadata} from '@/lib/metadata';
 import {Suspense} from 'react';
 import {StatusDashboard, type HealthSnapshot} from './StatusDashboard';
@@ -12,4 +13,4 @@ async function LiveStatus() {
   } catch { /* Failed checks must never appear operational. */ }
   return <StatusDashboard health={health} checkedAt={new Date().toISOString()} />;
 }
-export default function StatusPage() {return <Suspense fallback={<StatusDashboard health={null} checkedAt={null} />}><LiveStatus /></Suspense>;}
+export default function StatusPage() {return <><PageSchema path="/status"/><Suspense fallback={<StatusDashboard health={null} checkedAt={null} />}><LiveStatus /></Suspense></>;}

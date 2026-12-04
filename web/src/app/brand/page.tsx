@@ -1,3 +1,4 @@
+import {PageSchema} from '@/components/StructuredData';
 import {pageMetadata} from '@/lib/metadata';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -28,7 +29,7 @@ const donts = ['Don\'t stretch, rotate or rearrange it.', 'Don\'t recolour it or
 export default function BrandPage() {
   return <div className={s.page}>
     <OfferBar />
-    <SiteNav />
+    <PageSchema path="/brand"/><SiteNav />
     <main className={s.main}>
       <h1 className={s.title}>Brand System</h1>
 
