@@ -18,6 +18,12 @@ export const metadata: Metadata = {
   title: {default: 'Learn practical skills. Build your next chapter. · yizelearn', template: '%s · yizelearn'},
   description: 'Build useful skills with practical online courses in tech, creativity and business on yizelearn.',
   applicationName: 'yizelearn',
+  icons: {
+    icon: [{url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png'}, {url: '/favicon.svg', type: 'image/svg+xml'}],
+    shortcut: '/favicon.ico',
+    apple: [{url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png'}],
+  },
+  manifest: '/manifest.webmanifest',
   referrer: 'strict-origin-when-cross-origin',
 };
 

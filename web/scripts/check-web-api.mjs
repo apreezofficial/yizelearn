@@ -5,7 +5,7 @@ const courses=await text('/courses');
 assert(!/sample-content-strategy|Tunde Bello|Mercy Ibe|sample-2d-animation/.test(courses),'Catalogue must not expose sample courses.');
 const home=await text('/');
 assert(!/Lessons finished today|12K\+|48,213|Mercy Ibe/.test(home),'Homepage must not expose invented activity or identity.');
-for(const path of ['/dashboard','/dashboard/account','/dashboard/courses','/dashboard/notifications','/dashboard/certificates','/dashboard/wishlist','/checkout','/instructor','/instructor/courses','/instructor/students','/instructor/submissions','/admin','/admin/users','/admin/courses','/admin/support/tickets','/admin/integrations']){
+for(const path of ['/dashboard','/dashboard/account','/dashboard/courses','/dashboard/notifications','/dashboard/certificates','/dashboard/wishlist','/checkout','/instructor','/instructor/courses','/instructor/students','/instructor/submissions','/manager','/admin/cohorts','/dashboard/feedback','/instructor/profile','/admin','/admin/users','/admin/courses','/admin/support/tickets','/admin/integrations']){
  const html=await text(path);assert(html.includes('Log in to access your account.'),`${path} must require login`);assert(!/mercy@example.com|Mercy Ibe|5-day learning streak/.test(html),`${path} must not expose sample account data`);
 }
 const certificate=await text('/verify/DEMO');assert(!certificate.includes('Sunday Nwachukwu'),'DEMO must not resolve to a fabricated credential.');

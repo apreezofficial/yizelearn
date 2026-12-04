@@ -198,5 +198,21 @@
   "/admin/audit-logs": {
     "title": "Platform audit trail | Admin",
     "description": "Manage platform audit trail in the yizelearn admin workspace."
+  },
+  "/manager": {
+    "title": "Institutional manager workspace",
+    "description": "Manage your institutional cohorts, course assignments and learner progress on yizelearn."
+  },
+  "/instructor/profile": {
+    "title": "Your teaching profile",
+    "description": "Introduce yourself to learners with your instructor biography and teaching experience."
+  },
+  "/admin/cohorts": {
+    "title": "Institutional cohort administration",
+    "description": "Manage learning cohorts, course release schedules and institutional enrollments."
+  },
+  "/dashboard/feedback": {
+    "title": "Share feedback about yizelearn",
+    "description": "Report a problem, suggest a feature or share feedback with the yizelearn team."
   }
 }

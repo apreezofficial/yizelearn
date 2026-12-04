@@ -17,3 +17,5 @@
 @media(max-width:760px){.sidebar{visibility:hidden}.sidebar[data-open=true]{visibility:visible}}
 
 .closeNav{position:absolute;right:15px;top:23px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:22px;cursor:pointer}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}

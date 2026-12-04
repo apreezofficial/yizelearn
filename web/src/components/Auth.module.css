@@ -62,3 +62,5 @@
 .terms input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--blue700); cursor: pointer; }
 .terms a { color: var(--blue700); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .forgot { margin: 14px 0 0; text-align: center; }
+
+.social { display: grid; gap: 12px; }

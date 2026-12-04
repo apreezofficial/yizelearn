@@ -1,0 +1,892 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { apiRequest } from '@/lib/session';
+import { useApi, usePagedApi } from '@/lib/use-api';
+import { uploadFile } from '@/lib/uploads';
+import type {
+  InstructorCourse,
+  InstructorCoursePatchRequest,
+  CurriculumAuthoring,
+  LessonAuthoring,
+  LessonType,
+  PublishChecklist,
+  Pricing,
+  Upload,
+  UploadPurpose,
+  Category,
+  AppConfig,
+} from '@/lib/api-contract';
+import { ApiState, MoreResults } from './AccountFrame';
+import { WorkspaceIcon } from './WorkspaceIcon';
+import { QuizEditor, AssignmentEditor } from './InstructorAssessments';
+import s from './InstructorStudio.module.css';
+
+type Tab = 'basics' | 'curriculum' | 'thumbnail' | 'pricing' | 'publish';
+export function InstructorStudio({
+  course,
+  reload,
+}: {
+  course: InstructorCourse;
+  reload: () => void;
+}) {
+  const [tab, setTab] = useState<Tab>('basics');
+  return (
+    <>
+      <section className={s.intro}>
+        <h2>Your course studio</h2>
+        <p>
+          Build your course, check it is ready, then submit it for publication
+          review.
+        </p>
+        <p>
+          Status: <strong>{course.status.replaceAll('_', ' ')}</strong>
+        </p>
+        {course.reviewNote && (
+          <p role="status">Review feedback: {course.reviewNote}</p>
+        )}
+      </section>
+      <nav className={s.tabs} aria-label="Course setup">
+        {(
+          ['basics', 'curriculum', 'thumbnail', 'pricing', 'publish'] as Tab[]
+        ).map((t, i) => (
+          <button
+            key={t}
+            aria-current={tab === t ? 'page' : undefined}
+            onClick={() => setTab(t)}
+          >
+            {i + 1}. {t[0].toUpperCase() + t.slice(1)}
+          </button>
+        ))}
+      </nav>
+      {tab === 'basics' ? (
+        <Basics key={course.updatedAt} course={course} reload={reload} />
+      ) : tab === 'curriculum' ? (
+        <Curriculum courseId={course.id} />
+      ) : tab === 'thumbnail' ? (
+        <section>
+          <h2>Course thumbnail</h2>
+          {course.thumbnailUrl && (
+            <p>A thumbnail is attached to this course.</p>
+          )}
+          <UploadControl
+            purpose="course_thumbnail"
+            resourceId={course.id}
+            onAttach={async id => {
+              await apiRequest(`/instructor/courses/${course.id}/thumbnail`, {
+                auth: true,
+                method: 'PUT',
+                body: { uploadId: id },
+              });
+              reload();
+            }}
+          />
+        </section>
+      ) : tab === 'pricing' ? (
+        <PricingPanel courseId={course.id} />
+      ) : (
+        <Publishing course={course} reload={reload} go={setTab} />
+      )}
+    </>
+  );
+}
+function Basics({
+  course,
+  reload,
+}: {
+  course: InstructorCourse;
+  reload: () => void;
+}) {
+  const cats = usePagedApi<Category>('/categories?limit=100', false);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="support-form"
+      onSubmit={async e => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        setBusy(true);
+        setMessage('');
+        try {
+          const body: InstructorCoursePatchRequest = {
+            title: String(f.get('title')).trim(),
+            subtitle: String(f.get('subtitle')).trim() || null,
+            summary: String(f.get('summary')).trim() || null,
+            about: String(f.get('about')).trim() || null,
+            language: String(f.get('language')),
+            learnPoints: String(f.get('points'))
+              .split('\n')
+              .map(x => x.trim())
+              .filter(Boolean),
+          };
+          if (
+            body.learnPoints!.length > 8 ||
+            body.learnPoints!.some(x => x.length < 3 || x.length > 120)
+          )
+            throw new Error(
+              'Add up to 8 learning outcomes, each between 3 and 120 characters.',
+            );
+          const level = String(f.get('level'));
+          if (level)
+            body.level = level as InstructorCoursePatchRequest['level'];
+          const category = String(f.get('category'));
+          if (category) body.categoryId = category;
+          await apiRequest(`/instructor/courses/${course.id}`, {
+            auth: true,
+            method: 'PATCH',
+            body,
+          });
+          reload();
+          setMessage('Course details saved.');
+        } catch (e) {
+          setMessage(
+            e instanceof Error ? e.message : 'Could not save course details.',
+          );
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h2>Introduce your course</h2>
+      <label>
+        Course title
+        <input
+          name="title"
+          required
+          minLength={3}
+          maxLength={120}
+          defaultValue={course.title}
+        />
+      </label>
+      <label>
+        Subtitle
+        <input
+          name="subtitle"
+          maxLength={160}
+          defaultValue={course.subtitle ?? ''}
+        />
+      </label>
+      <label>
+        Short summary
+        <textarea
+          name="summary"
+          maxLength={300}
+          defaultValue={course.summary ?? ''}
+        />
+      </label>
+      <label>
+        About this course
+        <textarea
+          name="about"
+          rows={6}
+          maxLength={5000}
+          defaultValue={course.about ?? ''}
+        />
+      </label>
+      <div className={s.two}>
+        <label>
+          Level
+          <select name="level" defaultValue={course.level ?? ''}>
+            <option value="">Choose a level</option>
+            {['beginner', 'intermediate', 'advanced'].map(x => (
+              <option key={x} value={x}>
+                {x.replaceAll('_', ' ')}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Language code
+          <input
+            name="language"
+            required
+            pattern="[a-z]{2}(-[A-Z]{2})?"
+            placeholder="en"
+            defaultValue={course.language}
+          />
+        </label>
+      </div>
+      <label>
+        Category
+        <select name="category" defaultValue={course.category?.id ?? ''}>
+          <option value="">Choose a category</option>
+          {course.category &&
+            !cats.items.some(c => c.id === course.category?.id) && (
+              <option value={course.category.id}>{course.category.name}</option>
+            )}
+          {cats.items.map(c => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {cats.error && <ApiState {...cats} />}
+      <MoreResults {...cats} />
+      <label>
+        Learning outcomes · one per line
+        <textarea
+          name="points"
+          rows={5}
+          defaultValue={course.learnPoints.join('\n')}
+        />
+      </label>
+      <p className={s.hint}>
+        Up to 8 outcomes, between 3 and 120 characters each.
+      </p>
+      <button disabled={busy}>
+        {busy ? 'Saving…' : 'Save course details'}
+      </button>
+      {message && <p role="status">{message}</p>}
+    </form>
+  );
+}
+function Curriculum({ courseId }: { courseId: string }) {
+  const q = useApi<CurriculumAuthoring>(
+    `/instructor/courses/${courseId}/curriculum`,
+  );
+  const [open, setOpen] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function run(job: () => Promise<unknown>) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await job();
+      q.reload();
+      setMessage('Curriculum updated.');
+    } catch (e) {
+      setMessage(
+        e instanceof Error ? e.message : 'Could not update curriculum.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section>
+      <h2>Build your curriculum</h2>
+      <p>
+        Organize modules, add lessons and prepare their content before
+        publishing.
+      </p>
+      {!q.data ? (
+        <ApiState {...q} />
+      ) : (
+        <>
+          {!q.data.modules.length && (
+            <p>Your course has no modules yet. Add your first module below.</p>
+          )}
+          {q.data.modules.map((m, index) => (
+            <div key={m.id} className={s.module}>
+              <div className={s.moduleHead}>
+                <h3>
+                  {index + 1}. {m.title}
+                </h3>
+                <div className={s.actions}>
+                  {index > 0 && (
+                    <button
+                      className={s.quiet}
+                      disabled={busy}
+                      onClick={() =>
+                        run(() => {
+                          const ids = q.data!.modules.map(x => x.id);
+                          [ids[index - 1], ids[index]] = [
+                            ids[index],
+                            ids[index - 1],
+                          ];
+                          return apiRequest(
+                            `/instructor/courses/${courseId}/modules/order`,
+                            {
+                              auth: true,
+                              method: 'PUT',
+                              body: { moduleIds: ids },
+                            },
+                          );
+                        })
+                      }
+                    >
+                      Move up
+                    </button>
+                  )}
+                </div>
+              </div>
+              <ul className={s.lessons}>
+                {m.lessons.map(l => (
+                  <li key={l.id}>
+                    <div className={s.lesson}>
+                      <span>
+                        <strong>{l.title}</strong>
+                        <small>
+                          {l.type} ·{' '}
+                          {l.isPublished ? 'Published lesson' : 'Draft'}
+                          {l.isPreview ? ' · Public preview' : ''}
+                        </small>
+                      </span>
+                      <button
+                        className={s.quiet}
+                        aria-expanded={open === l.id}
+                        onClick={() => setOpen(open === l.id ? '' : l.id)}
+                      >
+                        {open === l.id ? 'Close' : 'Edit lesson'}
+                      </button>
+                    </div>
+                    {open === l.id && (
+                      <div className={s.editor}>
+                        <LessonEditor lesson={l} reload={q.reload} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <form
+                className="support-form"
+                style={{ padding: 18 }}
+                onSubmit={e => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  const form = e.currentTarget;
+                  run(async () => {
+                    await apiRequest(`/instructor/modules/${m.id}/lessons`, {
+                      auth: true,
+                      method: 'POST',
+                      body: {
+                        type: f.get('type'),
+                        title: String(f.get('title')).trim(),
+                      },
+                    });
+                    form.reset();
+                  });
+                }}
+              >
+                <div className={s.two}>
+                  <label>
+                    Lesson title
+                    <input name="title" required maxLength={160} />
+                  </label>
+                  <label>
+                    Lesson type
+                    <select name="type">
+                      {(
+                        [
+                          'video',
+                          'document',
+                          'quiz',
+                          'assignment',
+                        ] as LessonType[]
+                      ).map(t => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <button disabled={busy}>Add lesson</button>
+              </form>
+            </div>
+          ))}
+        </>
+      )}
+      <form
+        className="support-form"
+        onSubmit={e => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const title = String(new FormData(form).get('title')).trim();
+          run(async () => {
+            await apiRequest(`/instructor/courses/${courseId}/modules`, {
+              auth: true,
+              method: 'POST',
+              body: { title },
+            });
+            form.reset();
+          });
+        }}
+      >
+        <label>
+          New module title
+          <input name="title" required maxLength={120} />
+        </label>
+        <button disabled={busy}>Add module</button>
+      </form>
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+}
+function LessonEditor({
+  lesson,
+  reload,
+}: {
+  lesson: LessonAuthoring;
+  reload: () => void;
+}) {
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <form
+        className="support-form"
+        onSubmit={async e => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          setBusy(true);
+          setMessage('');
+          try {
+            await apiRequest(`/instructor/lessons/${lesson.id}`, {
+              auth: true,
+              method: 'PATCH',
+              body: {
+                title: String(f.get('title')).trim(),
+                isPreview: f.get('preview') === 'on',
+                isPublished: f.get('published') === 'on',
+                boardNotes: String(f.get('notes'))
+                  .split('\n')
+                  .map(x => x.trim())
+                  .filter(Boolean),
+              },
+            });
+            reload();
+            setMessage('Lesson saved.');
+          } catch (e) {
+            setMessage(
+              e instanceof Error ? e.message : 'Could not save lesson.',
+            );
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label>
+          Lesson title
+          <input
+            name="title"
+            required
+            maxLength={160}
+            defaultValue={lesson.title}
+          />
+        </label>
+        <label>
+          <input
+            name="preview"
+            type="checkbox"
+            defaultChecked={lesson.isPreview}
+          />{' '}
+          Allow public preview
+        </label>
+        <label>
+          <input
+            name="published"
+            type="checkbox"
+            defaultChecked={lesson.isPublished}
+          />{' '}
+          Include this lesson in the published curriculum
+        </label>
+        <label>
+          Board notes · one per line
+          <textarea
+            name="notes"
+            defaultValue={lesson.boardNotes.join('\n')}
+            maxLength={1205}
+          />
+        </label>
+        <p className={s.hint}>Up to 6 notes, each at most 200 characters.</p>
+        <button disabled={busy}>Save lesson</button>
+        {message && <p role="status">{message}</p>}
+      </form>
+      {['video', 'document'].includes(lesson.type) && (
+        <UploadControl
+          purpose={lesson.type === 'video' ? 'lesson_video' : 'lesson_document'}
+          resourceId={lesson.id}
+          onAttach={async id => {
+            await apiRequest(
+              `/instructor/lessons/${lesson.id}/${lesson.type}`,
+              { auth: true, method: 'PUT', body: { uploadId: id } },
+            );
+            reload();
+          }}
+        />
+      )}
+      <UploadControl
+        purpose="lesson_resource"
+        resourceId={lesson.id}
+        onAttach={async id => {
+          await apiRequest(`/instructor/lessons/${lesson.id}/resources`, {
+            auth: true,
+            method: 'POST',
+            body: { uploadId: id },
+          });
+          reload();
+        }}
+      />
+      {lesson.quizId && <QuizEditor id={lesson.quizId} />}{' '}
+      {lesson.assessmentId && <AssignmentEditor id={lesson.assessmentId} />}
+    </>
+  );
+}
+export function UploadControl({
+  purpose,
+  resourceId,
+  onAttach,
+}: {
+  purpose: UploadPurpose;
+  resourceId: string;
+  onAttach: (id: string) => Promise<void>;
+}) {
+  const config = useApi<AppConfig>('/config', false);
+  const [upload, setUpload] = useState<Upload | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [message, setMessage] = useState('');
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  async function attach(value: Upload) {
+    setUpload(value);
+    if (value.processing?.status === 'failed')
+      throw new Error(value.processing.error || 'Media processing failed.');
+    if (value.processing && !['ready'].includes(value.processing.status)) {
+      setMessage(
+        'Your file is uploaded. Processing is still running. Check again before attaching it.',
+      );
+      return;
+    }
+    if (!['uploaded', 'ready'].includes(value.status))
+      throw new Error('The file has not finished uploading.');
+    await onAttach(value.id);
+    setUpload(null);
+    setMessage('File attached successfully.');
+  }
+  return (
+    <section className={s.upload}>
+      <h3>
+        {purpose === 'csv_import'
+          ? 'Import cohort learners'
+          : purpose === 'course_thumbnail'
+          ? 'Course image'
+          : purpose === 'lesson_video'
+          ? 'Lesson video'
+          : purpose === 'lesson_document'
+          ? 'Lesson document'
+          : 'Downloadable resource'}
+      </h3>
+      <p className={s.hint}>
+        Files are stored and processed by the media service. Processing must
+        finish before the file can be attached.
+      </p>
+      <input
+        type="file"
+        aria-label={`Choose ${purpose.replaceAll('_', ' ')}`}
+        disabled={busy}
+        accept={
+          purpose === 'csv_import'
+            ? '.csv,text/csv'
+            : purpose === 'course_thumbnail'
+            ? 'image/*'
+            : purpose === 'lesson_video'
+            ? 'video/*'
+            : undefined
+        }
+        onChange={async e => {
+          const file = e.currentTarget.files?.[0];
+          if (!file) return;
+          const limits = config.data?.limits;
+          const max =
+            purpose === 'lesson_video'
+              ? limits?.videoBytes
+              : purpose === 'course_thumbnail'
+              ? limits?.imageBytes
+              : undefined;
+          if (max && file.size > max) {
+            setMessage('This file exceeds the allowed upload size.');
+            return;
+          }
+          setBusy(true);
+          setMessage('');
+          setProgress(0);
+          controller.current?.abort();
+          controller.current = new AbortController();
+          try {
+            await attach(
+              await uploadFile(
+                file,
+                purpose,
+                resourceId,
+                controller.current.signal,
+                setProgress,
+              ),
+            );
+          } catch (e) {
+            setMessage(e instanceof Error ? e.message : 'Upload failed.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+      {busy && (
+        <>
+          <progress max={100} value={progress} aria-label="Upload progress" />
+          <button
+            className={s.quiet}
+            onClick={() => controller.current?.abort()}
+          >
+            Cancel upload
+          </button>
+        </>
+      )}
+      {upload && !busy && (
+        <button
+          className={s.quiet}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await attach(
+                await apiRequest<Upload>(`/uploads/${upload.id}`, {
+                  auth: true,
+                }),
+              );
+            } catch (e) {
+              setMessage(
+                e instanceof Error ? e.message : 'Could not check processing.',
+              );
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Check processing and attach
+        </button>
+      )}
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+}
+function PricingPanel({ courseId }: { courseId: string }) {
+  const q = useApi<Pricing>(`/instructor/courses/${courseId}/pricing`);
+  return (
+    <section>
+      <h2>Pricing and promotions</h2>
+      {!q.data ? (
+        <ApiState {...q} />
+      ) : (
+        <PricingForm
+          key={JSON.stringify(q.data)}
+          pricing={q.data}
+          courseId={courseId}
+          reload={q.reload}
+        />
+      )}
+    </section>
+  );
+}
+function PricingForm({
+  pricing,
+  courseId,
+  reload,
+}: {
+  pricing: Pricing;
+  courseId: string;
+  reload: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const config = useApi<AppConfig>('/config', false);
+  return (
+    <form
+      className="support-form"
+      onSubmit={async e => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const currency = String(f.get('currency')).toUpperCase();
+        const amountMinor = Math.round(Number(f.get('price')) * 100);
+        const listed = String(f.get('listPrice'));
+        const enabled = f.get('discount') === 'on';
+        setBusy(true);
+        setMessage('');
+        try {
+          if (!Number.isSafeInteger(amountMinor))
+            throw new Error('Enter a valid price.');
+          await apiRequest(`/instructor/courses/${courseId}/pricing`, {
+            auth: true,
+            method: 'PUT',
+            body: {
+              price: { amountMinor, currency },
+              listPrice: listed
+                ? { amountMinor: Math.round(Number(listed) * 100), currency }
+                : null,
+              discount: enabled
+                ? {
+                    enabled: true,
+                    promoCode: String(f.get('promo')).trim().toUpperCase(),
+                    percent: Number(f.get('percent')),
+                    ...(pricing.discount?.validUntil
+                      ? { validUntil: pricing.discount.validUntil }
+                      : {}),
+                    ...(pricing.discount?.maxUses
+                      ? { maxUses: pricing.discount.maxUses }
+                      : {}),
+                  }
+                : { enabled: false },
+            },
+          });
+          reload();
+          setMessage('Pricing saved.');
+        } catch (e) {
+          setMessage(
+            e instanceof Error ? e.message : 'Could not save pricing.',
+          );
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div className={s.two}>
+        <label>
+          Price · 0 for a free course
+          <input
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            defaultValue={(pricing.price?.amountMinor ?? 0) / 100}
+          />
+        </label>
+        <label>
+          Currency
+          <input
+            name="currency"
+            required
+            minLength={3}
+            maxLength={3}
+            pattern="[A-Za-z]{3}"
+            placeholder={config.data?.currency ?? 'ISO currency'}
+            defaultValue={
+              pricing.price?.currency ?? config.data?.currency ?? ''
+            }
+          />
+        </label>
+      </div>
+      <label>
+        Original price · optional
+        <input
+          name="listPrice"
+          type="number"
+          min="0"
+          step="0.01"
+          defaultValue={
+            pricing.listPrice ? pricing.listPrice.amountMinor / 100 : ''
+          }
+        />
+      </label>
+      <label>
+        <input
+          name="discount"
+          type="checkbox"
+          defaultChecked={pricing.discount?.enabled}
+        />{' '}
+        Enable promo code
+      </label>
+      <div className={s.two}>
+        <label>
+          Promo code
+          <input
+            name="promo"
+            pattern="[A-Za-z0-9]{3,24}"
+            defaultValue={pricing.discount?.promoCode ?? ''}
+          />
+        </label>
+        <label>
+          Discount percent
+          <input
+            name="percent"
+            type="number"
+            min="1"
+            max="100"
+            defaultValue={pricing.discount?.percent ?? ''}
+          />
+        </label>
+      </div>
+      <button disabled={busy}>Save pricing</button>
+      {message && <p role="status">{message}</p>}
+    </form>
+  );
+}
+function Publishing({
+  course,
+  reload,
+  go,
+}: {
+  course: InstructorCourse;
+  reload: () => void;
+  go: (tab: Tab) => void;
+}) {
+  const q = useApi<PublishChecklist>(
+    `/instructor/courses/${course.id}/publish-checklist`,
+  );
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  return (
+    <section>
+      <h2>Ready for review?</h2>
+      <p>
+        Your course must pass these checks before it can be submitted.
+        Publication is confirmed by the review service.
+      </p>
+      {!q.data ? (
+        <ApiState {...q} />
+      ) : (
+        <>
+          <p>
+            {q.data.ready} of {q.data.total} checks complete
+          </p>
+          <ul className={s.checks}>
+            {q.data.items.map(item => (
+              <li key={item.key}>
+                <span>
+                  <WorkspaceIcon kind={item.ok ? 'check' : 'alert'} />
+                  {item.label}
+                </span>
+                {!item.ok && item.fixTarget && (
+                  <button
+                    className={s.quiet}
+                    onClick={() => go(item.fixTarget as Tab)}
+                  >
+                    Complete this step
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          <button
+            className="primary"
+            disabled={
+              busy ||
+              !q.data.canPublish ||
+              ['in_review', 'published'].includes(course.status)
+            }
+            onClick={async () => {
+              setBusy(true);
+              setMessage('');
+              try {
+                await apiRequest(`/instructor/courses/${course.id}/publish`, {
+                  auth: true,
+                  method: 'POST',
+                });
+                reload();
+                q.reload();
+                setMessage('Course submitted for publication review.');
+              } catch (e) {
+                setMessage(
+                  e instanceof Error ? e.message : 'Could not submit course.',
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Submit for review
+          </button>
+        </>
+      )}
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+}
