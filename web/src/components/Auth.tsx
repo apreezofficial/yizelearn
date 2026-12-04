@@ -6,7 +6,7 @@ import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@hugeicons/core-free-icons';
-import {ApiProblem, EMAIL, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
+import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
 import {AppleMark, GoogleMark} from './SocialIcons';
 import s from './Auth.module.css';
 
@@ -139,7 +139,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
 
         <div className={s.divider}><span>{signup ? 'or sign up with' : 'or continue with'}</span></div>
         <div className={s.social}>
-          <button type="button" onClick={() => social('Google')}><GoogleMark />Google</button>
+          <button type="button" disabled={busy} onClick={() => run(startGoogle)}><GoogleMark />Google</button>
           <button type="button" onClick={() => social('Apple')}><AppleMark />Apple</button>
         </div>
         <p className={s.foot}>{signup ? <>Already have an account? <Link href="/login">Log in</Link></> : <>New here? <Link href="/signup">Create an account</Link></>}</p>
@@ -192,12 +192,44 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         </div>
       </form>}
 
-      {step === 'done' && <div className={s.done}>
-        <span className={s.check}><HugeiconsIcon icon={CheckmarkCircle02Icon} size={34} /></span>
-        <h1>You&apos;re signed in{who ? `, ${who.fullName.split(' ')[0]}` : ''}</h1>
-        <p className={s.sub}>{who?.role === 'admin' || who?.role === 'manager' ? 'Admin tools are in the yizelearn admin app.' : 'Your instructor tools are in the yizelearn instructor app.'}</p>
-        <Link href="/" className={s.primary}>Back to home</Link>
-      </div>}
+      {step === 'done' && <SignedIn who={who} />}
+    </div>
+  </main>;
+}
+
+/** Staff sign in here too, but their tools live in the yizelearn apps. */
+function SignedIn({who}: {who: SessionUser | null}) {
+  return <div className={s.done}>
+    <span className={s.check}><HugeiconsIcon icon={CheckmarkCircle02Icon} size={34} /></span>
+    <h1>You&apos;re signed in{who ? `, ${who.fullName.split(' ')[0]}` : ''}</h1>
+    <p className={s.sub}>{who?.role === 'admin' || who?.role === 'manager' ? 'Admin tools are in the yizelearn admin app.' : 'Your instructor tools are in the yizelearn instructor app.'}</p>
+    <Link href="/" className={s.primary}>Back to home</Link>
+  </div>;
+}
+
+/** /auth/callback: Google sends the visitor back here with ?code&state, or ?error when they cancel. */
+export function GoogleCallback() {
+  const router = useRouter();
+  const [error, setError] = useState('');
+  const [who, setWho] = useState<SessionUser | null>(null);
+  const ran = useRef(false);
+  useEffect(() => {
+    if (ran.current) return; // the code works once: never trade it twice (React runs effects twice in development)
+    ran.current = true;
+    finishGoogle(new URLSearchParams(window.location.search))
+      .then(r => {
+        if (r.status !== 'authenticated') setError('Please log in with your email and password to finish.');
+        else if (r.user.landing === 'learner_home') router.replace('/dashboard');
+        else setWho(r.user);
+      })
+      .catch((e: ApiProblem) => setError(e.message || 'Something went wrong. Please try again.'));
+  }, [router]);
+  return <main className={s.page}>
+    <div className={s.card}>
+      <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
+      {error ? <><h1>Sign-in did not finish</h1><p className={s.error} role="alert">{error}</p><Link href="/login" className={s.primary}>Back to log in</Link></>
+        : who ? <SignedIn who={who} />
+        : <><h1>Signing you in…</h1><p className={s.sub} role="status">One moment while we finish with Google.</p></>}
     </div>
   </main>;
 }
