@@ -1,0 +1,48 @@
+export type WorkspaceArea = 'learner' | 'instructor' | 'admin';
+export const workspaceLinks: Record<
+  WorkspaceArea,
+  {href: string; label: string; icon: string}[]
+> = {
+  learner: [
+    ['/dashboard', 'Overview', 'grid'],
+    ['/dashboard/courses', 'My courses', 'book'],
+    ['/dashboard/wishlist', 'Wishlist', 'heart'],
+    ['/checkout', 'Cart & checkout', 'cart'],
+    ['/dashboard/orders', 'Orders', 'chart'],
+    ['/dashboard/certificates', 'Certificates', 'award'],
+    ['/dashboard/notifications', 'Notifications', 'bell'],
+    ['/dashboard/account', 'My profile', 'profile'],
+    ['/dashboard/support', 'Help & support', 'message'],
+  ].map(([href, label, icon]) => ({href, label, icon})),
+  instructor: [
+    ['/instructor', 'Overview', 'grid'],
+    ['/instructor/courses', 'My courses', 'book'],
+    ['/instructor/students', 'Learners', 'users'],
+    ['/instructor/submissions', 'Grading queue', 'check'],
+    ['/instructor/live-sessions', 'Live classes', 'chart'],
+    ['/instructor/discussions', 'Discussions', 'message'],
+    ['/instructor/announcements', 'Announcements', 'bell'],
+  ].map(([href, label, icon]) => ({href, label, icon})),
+  admin: [
+    ['/admin', 'Overview', 'grid'],
+    ['/admin/users', 'People', 'users'],
+    ['/admin/courses', 'Course reviews', 'book'],
+    ['/admin/categories', 'Categories', 'grid'],
+    ['/admin/invitations', 'Invitations', 'message'],
+    ['/admin/payments', 'Payments', 'cart'],
+    ['/admin/refunds', 'Refunds', 'chart'],
+    ['/admin/certificates', 'Certificates', 'award'],
+    ['/admin/support/tickets', 'Support inbox', 'message'],
+    ['/admin/integrations', 'Integrations', 'settings'],
+    ['/admin/audit-logs', 'Audit trail', 'shield'],
+  ].map(([href, label, icon]) => ({href, label, icon})),
+};
+export function landingForRole(role: string) {
+  return role === 'admin'
+    ? '/admin'
+    : role === 'instructor'
+    ? '/instructor'
+    : role === 'manager'
+    ? '/dashboard'
+    : '/dashboard';
+}

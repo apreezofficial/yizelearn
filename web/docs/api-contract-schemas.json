@@ -1,0 +1,4490 @@
+{
+  "AdminCourseRow": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "instructor",
+      "status",
+      "featured",
+      "featuredPosition",
+      "submittedAt",
+      "waitingDays",
+      "enrollmentCount",
+      "price",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "instructor": {
+        "$ref": "#/components/schemas/InstructorRef"
+      },
+      "status": {
+        "$ref": "#/components/schemas/CourseStatus"
+      },
+      "featured": {
+        "type": "boolean"
+      },
+      "featuredPosition": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "submittedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "waitingDays": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Oldest waiting 2 days"
+      },
+      "enrollmentCount": {
+        "type": "integer"
+      },
+      "price": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Money"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "AdminDashboard": {
+    "type": "object",
+    "required": [
+      "totalUsers",
+      "newUsers7d",
+      "courses",
+      "tickets",
+      "signups",
+      "attention",
+      "serverTime"
+    ],
+    "properties": {
+      "totalUsers": {
+        "type": "integer"
+      },
+      "newUsers7d": {
+        "type": "integer"
+      },
+      "courses": {
+        "$ref": "#/components/schemas/CourseCounts"
+      },
+      "tickets": {
+        "$ref": "#/components/schemas/TicketCounts"
+      },
+      "signups": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SeriesPoint"
+        },
+        "description": "last 7 days"
+      },
+      "attention": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AttentionItem"
+        }
+      },
+      "serverTime": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "AdminUserRow": {
+    "type": "object",
+    "required": [
+      "id",
+      "fullName",
+      "initials",
+      "email",
+      "role",
+      "status",
+      "avatarUrl",
+      "lastActiveAt",
+      "cohorts"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "fullName": {
+        "type": "string"
+      },
+      "initials": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "maxLength": 254
+      },
+      "role": {
+        "$ref": "#/components/schemas/UserRole"
+      },
+      "status": {
+        "$ref": "#/components/schemas/UserStatus"
+      },
+      "avatarUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "lastActiveAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "cohorts": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CohortRef"
+        }
+      }
+    }
+  },
+  "AnswerRecord": {
+    "type": "object",
+    "required": [
+      "questionId",
+      "optionId",
+      "text",
+      "answeredAt"
+    ],
+    "properties": {
+      "questionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "optionId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "answeredAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "AppConfig": {
+    "type": "object",
+    "description": "Public client bootstrap config. Never contains secrets.",
+    "required": [
+      "serverTime",
+      "minAppVersion",
+      "termsVersion",
+      "privacyVersion",
+      "defaultTimezone",
+      "currency",
+      "liveProviders",
+      "defaultLiveProvider",
+      "support",
+      "limits",
+      "certification",
+      "features"
+    ],
+    "properties": {
+      "serverTime": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "minAppVersion": {
+        "type": "string"
+      },
+      "termsVersion": {
+        "type": "string"
+      },
+      "privacyVersion": {
+        "type": "string"
+      },
+      "defaultTimezone": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "IANA time zone, e.g. Africa/Lagos"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "liveProviders": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LiveProviderState"
+        }
+      },
+      "defaultLiveProvider": {
+        "$ref": "#/components/schemas/LiveProvider"
+      },
+      "support": {
+        "$ref": "#/components/schemas/SupportInfo"
+      },
+      "limits": {
+        "$ref": "#/components/schemas/UploadLimits"
+      },
+      "certification": {
+        "$ref": "#/components/schemas/CertificationRules"
+      },
+      "features": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "Assignment": {
+    "type": "object",
+    "required": [
+      "id",
+      "courseId",
+      "lessonId",
+      "title",
+      "brief",
+      "dueAt",
+      "maxFileBytes",
+      "allowedExtensions",
+      "maxAttempts",
+      "attemptsUsed",
+      "maxScore",
+      "mySubmissions"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "lessonId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "brief": {
+        "type": "string"
+      },
+      "dueAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "maxFileBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "allowedExtensions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "maxAttempts": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "attemptsUsed": {
+        "type": "integer"
+      },
+      "maxScore": {
+        "type": "number"
+      },
+      "mySubmissions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SubmissionLearner"
+        }
+      }
+    }
+  },
+  "AssignmentSubmitRequest": {
+    "type": "object",
+    "required": [
+      "uploadIds"
+    ],
+    "properties": {
+      "uploadIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "minItems": 0,
+        "maxItems": 10,
+        "description": "finished uploads with purpose assignment_submission"
+      },
+      "note": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 5000,
+        "description": "may carry a link"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AttentionItem": {
+    "type": "object",
+    "required": [
+      "type",
+      "title",
+      "subtitle",
+      "severity",
+      "count",
+      "target"
+    ],
+    "properties": {
+      "type": {
+        "$ref": "#/components/schemas/AttentionType"
+      },
+      "title": {
+        "type": "string"
+      },
+      "subtitle": {
+        "type": "string"
+      },
+      "severity": {
+        "$ref": "#/components/schemas/AttentionSeverity"
+      },
+      "count": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "target": {
+        "$ref": "#/components/schemas/AttentionTarget"
+      }
+    }
+  },
+  "AttentionItemPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AttentionItem"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "AttentionSeverity": {
+    "type": "string",
+    "enum": [
+      "info",
+      "warning",
+      "critical"
+    ]
+  },
+  "AttentionTarget": {
+    "type": "object",
+    "required": [
+      "kind",
+      "filter"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "courses",
+          "payments",
+          "integrations",
+          "refunds",
+          "privacy",
+          "tickets"
+        ]
+      },
+      "filter": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "query to apply on the target list, e.g. status=in_review"
+      }
+    }
+  },
+  "AttentionType": {
+    "type": "string",
+    "enum": [
+      "courses_in_review",
+      "payment_gateway_warning",
+      "integration_error",
+      "refund_requests",
+      "privacy_due",
+      "tickets_urgent"
+    ]
+  },
+  "AuthMethod": {
+    "type": "string",
+    "enum": [
+      "email_password",
+      "google",
+      "apple",
+      "microsoft",
+      "sso"
+    ]
+  },
+  "BankTransferDetails": {
+    "type": "object",
+    "required": [
+      "bankName",
+      "accountNumber",
+      "accountName",
+      "reference",
+      "amount",
+      "expiresAt"
+    ],
+    "properties": {
+      "bankName": {
+        "type": "string"
+      },
+      "accountNumber": {
+        "type": "string"
+      },
+      "accountName": {
+        "type": "string"
+      },
+      "reference": {
+        "type": "string"
+      },
+      "amount": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "CalloutTone": {
+    "type": "string",
+    "enum": [
+      "info",
+      "warning",
+      "success"
+    ]
+  },
+  "Cart": {
+    "type": "object",
+    "description": "All totals are computed server-side from current prices; never trust client numbers (decisions section 3).",
+    "required": [
+      "id",
+      "items",
+      "savedForLater",
+      "promo",
+      "subtotal",
+      "discount",
+      "total",
+      "itemCount",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CartLine"
+        }
+      },
+      "savedForLater": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CartLine"
+        }
+      },
+      "promo": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CartPromo"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "subtotal": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "discount": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "total": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "itemCount": {
+        "type": "integer"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "CartLine": {
+    "type": "object",
+    "required": [
+      "course",
+      "price",
+      "listPrice",
+      "addedAt",
+      "available"
+    ],
+    "properties": {
+      "course": {
+        "$ref": "#/components/schemas/CourseCard"
+      },
+      "price": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "listPrice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Money"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "addedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "available": {
+        "type": "boolean",
+        "description": "false when the course was unpublished after it was added"
+      }
+    }
+  },
+  "CartPromo": {
+    "type": "object",
+    "required": [
+      "code",
+      "percent",
+      "scope",
+      "valid",
+      "discount"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]{3,24}$"
+      },
+      "percent": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "scope": {
+        "$ref": "#/components/schemas/PromoScope"
+      },
+      "valid": {
+        "type": "boolean"
+      },
+      "discount": {
+        "$ref": "#/components/schemas/Money"
+      }
+    }
+  },
+  "Category": {
+    "type": "object",
+    "required": [
+      "id",
+      "slug",
+      "name",
+      "iconKey",
+      "courseCount"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "slug": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 80
+      },
+      "name": {
+        "type": "string"
+      },
+      "iconKey": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "courseCount": {
+        "type": "integer"
+      }
+    }
+  },
+  "CategoryRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "slug",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "slug": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 80
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "Certificate": {
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "courseId",
+      "courseTitle",
+      "learnerName",
+      "scorePct",
+      "issuedAt",
+      "style",
+      "status",
+      "instructorName",
+      "pdfReady"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^CERT-[0-9]{4,}$"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseTitle": {
+        "type": "string"
+      },
+      "learnerName": {
+        "type": "string"
+      },
+      "scorePct": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 100
+      },
+      "issuedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "style": {
+        "$ref": "#/components/schemas/CertificateStyle"
+      },
+      "status": {
+        "$ref": "#/components/schemas/CertificateStatus"
+      },
+      "instructorName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pdfReady": {
+        "type": "boolean"
+      }
+    }
+  },
+  "CertificateDownload": {
+    "type": "object",
+    "required": [
+      "downloadUrl",
+      "expiresAt"
+    ],
+    "properties": {
+      "downloadUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "CertificatePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Certificate"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "CertificateRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "code"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^CERT-[0-9]{4,}$"
+      }
+    }
+  },
+  "CertificateStatus": {
+    "type": "string",
+    "enum": [
+      "valid",
+      "revoked"
+    ]
+  },
+  "CertificateStyle": {
+    "type": "string",
+    "enum": [
+      "classic",
+      "modern",
+      "minimal"
+    ]
+  },
+  "CertificateVerification": {
+    "type": "object",
+    "required": [
+      "code",
+      "valid",
+      "status",
+      "learnerName",
+      "courseTitle",
+      "issuedAt",
+      "issuer"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^CERT-[0-9]{4,}$"
+      },
+      "valid": {
+        "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/components/schemas/CertificateStatus"
+      },
+      "learnerName": {
+        "type": "string"
+      },
+      "courseTitle": {
+        "type": "string"
+      },
+      "issuedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "issuer": {
+        "type": "string"
+      }
+    }
+  },
+  "CertificationProgress": {
+    "type": "object",
+    "description": "Learn + revision class + required skill-check passes + instructor sign-off -> certificate (D-A1).",
+    "required": [
+      "enrollmentId",
+      "courseId",
+      "steps",
+      "lessonsCompletedAt",
+      "liveClassAttended",
+      "assessmentsPassed",
+      "assessmentsRequired",
+      "signedOff",
+      "signedOffAt",
+      "certificate",
+      "rules"
+    ],
+    "properties": {
+      "enrollmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CertificationStep"
+        }
+      },
+      "lessonsCompletedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "liveClassAttended": {
+        "type": "boolean"
+      },
+      "assessmentsPassed": {
+        "type": "integer"
+      },
+      "assessmentsRequired": {
+        "type": "integer"
+      },
+      "signedOff": {
+        "type": "boolean"
+      },
+      "signedOffAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "certificate": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CertificateRef"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rules": {
+        "$ref": "#/components/schemas/CertificationRules"
+      }
+    }
+  },
+  "CertificationRules": {
+    "type": "object",
+    "required": [
+      "classSizeMin",
+      "classSizeMax",
+      "assessmentsRequired",
+      "signoffRequired",
+      "attendancePct",
+      "joinOpensMinutesBefore",
+      "freeCancelHours",
+      "refundWindowDays",
+      "refundMaxWatchedPct"
+    ],
+    "properties": {
+      "classSizeMin": {
+        "type": "integer"
+      },
+      "classSizeMax": {
+        "type": "integer"
+      },
+      "assessmentsRequired": {
+        "type": "integer"
+      },
+      "signoffRequired": {
+        "type": "boolean"
+      },
+      "attendancePct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "joinOpensMinutesBefore": {
+        "type": "integer"
+      },
+      "freeCancelHours": {
+        "type": "integer"
+      },
+      "refundWindowDays": {
+        "type": "integer"
+      },
+      "refundMaxWatchedPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      }
+    }
+  },
+  "CertificationStep": {
+    "type": "object",
+    "required": [
+      "key",
+      "status",
+      "detail"
+    ],
+    "properties": {
+      "key": {
+        "$ref": "#/components/schemas/CertificationStepKey"
+      },
+      "status": {
+        "$ref": "#/components/schemas/CertificationStepStatus"
+      },
+      "detail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "CertificationStepKey": {
+    "type": "string",
+    "enum": [
+      "learn",
+      "revision_class",
+      "assessments",
+      "certificate"
+    ]
+  },
+  "CertificationStepStatus": {
+    "type": "string",
+    "enum": [
+      "done",
+      "current",
+      "pending"
+    ]
+  },
+  "CohortRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "CompleteResult": {
+    "type": "object",
+    "required": [
+      "lessonId",
+      "state",
+      "courseProgressPct",
+      "completedLessons",
+      "totalLessons",
+      "nextLessonId",
+      "moduleQuizUnlocked",
+      "courseCompleted",
+      "certification"
+    ],
+    "properties": {
+      "lessonId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "state": {
+        "$ref": "#/components/schemas/LessonState"
+      },
+      "courseProgressPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "completedLessons": {
+        "type": "integer"
+      },
+      "totalLessons": {
+        "type": "integer"
+      },
+      "nextLessonId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "moduleQuizUnlocked": {
+        "type": "boolean"
+      },
+      "courseCompleted": {
+        "type": "boolean"
+      },
+      "certification": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CertificationProgress"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "ContinueLearning": {
+    "type": "object",
+    "required": [
+      "enrollmentId",
+      "courseId",
+      "courseTitle",
+      "displayTitle",
+      "lessonId",
+      "lessonNumber",
+      "lessonTotal",
+      "lessonTitle",
+      "progressPct",
+      "thumbnailUrl"
+    ],
+    "properties": {
+      "enrollmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseTitle": {
+        "type": "string"
+      },
+      "displayTitle": {
+        "type": "string"
+      },
+      "lessonId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "lessonNumber": {
+        "type": "integer"
+      },
+      "lessonTotal": {
+        "type": "integer"
+      },
+      "lessonTitle": {
+        "type": "string"
+      },
+      "progressPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      }
+    }
+  },
+  "CourseAvailability": {
+    "type": "string",
+    "enum": [
+      "available",
+      "unpublished"
+    ]
+  },
+  "CourseCard": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "subtitle",
+      "instructor",
+      "ratingAvg",
+      "ratingCount",
+      "price",
+      "listPrice",
+      "thumbnailUrl",
+      "level",
+      "category",
+      "durationMin",
+      "lessonCount"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "subtitle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "instructor": {
+        "$ref": "#/components/schemas/InstructorRef"
+      },
+      "ratingAvg": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 5
+      },
+      "ratingCount": {
+        "type": "integer"
+      },
+      "price": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "listPrice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Money"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "strike-through price (D-A8)"
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "level": {
+        "$ref": "#/components/schemas/CourseLevel"
+      },
+      "category": {
+        "$ref": "#/components/schemas/CategoryRef"
+      },
+      "durationMin": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "lessonCount": {
+        "type": "integer"
+      },
+      "isWishlisted": {
+        "type": "boolean",
+        "description": "only when authenticated"
+      },
+      "availability": {
+        "$ref": "#/components/schemas/CourseAvailability"
+      }
+    },
+    "examples": [
+      {
+        "id": "6f1b1c1e-8a3a-4c43-9f34-0d4a3c6a9a10",
+        "title": "Data analysis in Excel: from formulas to dashboards",
+        "subtitle": null,
+        "ratingAvg": 4.7,
+        "ratingCount": 2184,
+        "price": {
+          "amountMinor": 1500000,
+          "currency": "NGN"
+        },
+        "level": "beginner"
+      }
+    ]
+  },
+  "CourseCardPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CourseCard"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "CourseCounts": {
+    "type": "object",
+    "required": [
+      "total",
+      "inReview"
+    ],
+    "properties": {
+      "total": {
+        "type": "integer"
+      },
+      "inReview": {
+        "type": "integer"
+      }
+    }
+  },
+  "CourseDetail": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CourseCard"
+      },
+      {
+        "type": "object",
+        "required": [
+          "about",
+          "learnPoints",
+          "moduleCount",
+          "tags",
+          "language",
+          "publishedAt",
+          "enrollment",
+          "inCart",
+          "hasCertificate",
+          "previewLessonIds"
+        ],
+        "properties": {
+          "about": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "learnPoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "moduleCount": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+            "description": "BCP 47 language tag, e.g. en-NG"
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "enrollment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inCart": {
+            "type": "boolean"
+          },
+          "hasCertificate": {
+            "type": "boolean"
+          },
+          "previewLessonIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    ],
+    "description": "`availability` is `unpublished` for an enrolled learner after unpublish (200); anyone else gets 404 (D-A3)."
+  },
+  "CourseLevel": {
+    "type": "string",
+    "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+    ]
+  },
+  "CourseRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "title"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      }
+    }
+  },
+  "CourseStatus": {
+    "type": "string",
+    "enum": [
+      "draft",
+      "in_review",
+      "changes_requested",
+      "published",
+      "unpublished"
+    ]
+  },
+  "Enrollment": {
+    "type": "object",
+    "required": [
+      "id",
+      "course",
+      "status",
+      "source",
+      "progressPct",
+      "completedLessons",
+      "totalLessons",
+      "lastLessonId",
+      "lastAccessedAt",
+      "enrolledAt",
+      "completedAt",
+      "lessonsCompletedAt",
+      "availability",
+      "certificate"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "course": {
+        "$ref": "#/components/schemas/CourseCard"
+      },
+      "status": {
+        "$ref": "#/components/schemas/EnrollmentStatus"
+      },
+      "source": {
+        "$ref": "#/components/schemas/EnrollmentSource"
+      },
+      "progressPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "round(100 * completed / total published lessons), D-A2"
+      },
+      "completedLessons": {
+        "type": "integer"
+      },
+      "totalLessons": {
+        "type": "integer"
+      },
+      "lastLessonId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "lastAccessedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "enrolledAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "completedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "lessonsCompletedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "availability": {
+        "$ref": "#/components/schemas/CourseAvailability"
+      },
+      "certificate": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CertificateRef"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "EnrollmentPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Enrollment"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "EnrollmentSource": {
+    "type": "string",
+    "enum": [
+      "purchase",
+      "admin_bulk",
+      "cohort",
+      "free"
+    ]
+  },
+  "EnrollmentStatus": {
+    "type": "string",
+    "enum": [
+      "not_started",
+      "in_progress",
+      "completed"
+    ]
+  },
+  "EnrollmentSummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "status",
+      "progressPct",
+      "lastLessonId"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "status": {
+        "$ref": "#/components/schemas/EnrollmentStatus"
+      },
+      "progressPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "lastLessonId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      }
+    }
+  },
+  "FileRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "fileName",
+      "sizeBytes",
+      "contentType"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "upload id"
+      },
+      "fileName": {
+        "type": "string"
+      },
+      "sizeBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "downloadUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048,
+        "description": "short-lived signed URL"
+      }
+    }
+  },
+  "GradingItemType": {
+    "type": "string",
+    "enum": [
+      "assignment",
+      "quiz",
+      "skill_check"
+    ]
+  },
+  "GradingQueueItem": {
+    "type": "object",
+    "required": [
+      "id",
+      "type",
+      "learner",
+      "courseId",
+      "courseTitle",
+      "title",
+      "submittedAt",
+      "dueAt",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "submission id, quiz attempt id or assessment attempt id depending on type"
+      },
+      "type": {
+        "$ref": "#/components/schemas/GradingItemType"
+      },
+      "learner": {
+        "$ref": "#/components/schemas/UserRef"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseTitle": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "submittedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "dueAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "status": {
+        "$ref": "#/components/schemas/SubmissionStatus"
+      }
+    }
+  },
+  "HelpArticle": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "category",
+      "readMinutes",
+      "lead",
+      "blocks",
+      "shareUrl",
+      "audience",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "category": {
+        "$ref": "#/components/schemas/CategoryRef"
+      },
+      "readMinutes": {
+        "type": "integer"
+      },
+      "lead": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "blocks": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/HelpBlock"
+        },
+        "description": "paragraph, heading, steps, callout"
+      },
+      "shareUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "audience": {
+        "$ref": "#/components/schemas/HelpAudience"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "HelpArticleSummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "category",
+      "readMinutes",
+      "popular"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "category": {
+        "$ref": "#/components/schemas/CategoryRef"
+      },
+      "readMinutes": {
+        "type": "integer"
+      },
+      "popular": {
+        "type": "boolean"
+      }
+    }
+  },
+  "HelpArticleSummaryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/HelpArticleSummary"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "HelpAudience": {
+    "type": "string",
+    "enum": [
+      "learner",
+      "instructor",
+      "admin"
+    ]
+  },
+  "HelpBlock": {
+    "type": "object",
+    "required": [
+      "type"
+    ],
+    "properties": {
+      "type": {
+        "$ref": "#/components/schemas/HelpBlockType"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "ordered steps"
+      },
+      "tone": {
+        "$ref": "#/components/schemas/CalloutTone"
+      }
+    }
+  },
+  "HelpBlockType": {
+    "type": "string",
+    "enum": [
+      "paragraph",
+      "heading",
+      "steps",
+      "callout"
+    ]
+  },
+  "HelpCategory": {
+    "type": "object",
+    "required": [
+      "id",
+      "slug",
+      "name",
+      "iconKey",
+      "articleCount",
+      "audience"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "slug": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 80
+      },
+      "name": {
+        "type": "string"
+      },
+      "iconKey": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "articleCount": {
+        "type": "integer"
+      },
+      "audience": {
+        "$ref": "#/components/schemas/HelpAudience"
+      }
+    }
+  },
+  "HelpCategoryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/HelpCategory"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "HomeFeed": {
+    "type": "object",
+    "required": [
+      "greetingName",
+      "continueLearning",
+      "recommended",
+      "categories",
+      "unreadNotifications",
+      "hasUnread"
+    ],
+    "properties": {
+      "greetingName": {
+        "type": "string"
+      },
+      "continueLearning": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ContinueLearning"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "recommended": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CourseCard"
+        }
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Category"
+        }
+      },
+      "unreadNotifications": {
+        "type": "integer"
+      },
+      "hasUnread": {
+        "type": "boolean"
+      }
+    }
+  },
+  "InstructorCourse": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "subtitle",
+      "summary",
+      "about",
+      "level",
+      "category",
+      "tags",
+      "learnPoints",
+      "language",
+      "thumbnailUrl",
+      "status",
+      "moduleCount",
+      "lessonCount",
+      "durationMin",
+      "price",
+      "listPrice",
+      "reviewNote",
+      "submittedAt",
+      "publishedAt",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "subtitle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "summary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "about": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "level": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CourseLevel"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "category": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Tag"
+        }
+      },
+      "learnPoints": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+        "description": "BCP 47 language tag, e.g. en-NG"
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "status": {
+        "$ref": "#/components/schemas/CourseStatus"
+      },
+      "moduleCount": {
+        "type": "integer"
+      },
+      "lessonCount": {
+        "type": "integer"
+      },
+      "durationMin": {
+        "type": "integer"
+      },
+      "price": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Money"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "listPrice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Money"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reviewNote": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "admin comment when changes_requested"
+      },
+      "submittedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "InstructorCourseRow": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "lessonCount",
+      "status",
+      "thumbnailUrl",
+      "learnersCount",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "lessonCount": {
+        "type": "integer"
+      },
+      "status": {
+        "$ref": "#/components/schemas/CourseStatus"
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "learnersCount": {
+        "type": "integer"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "InstructorDashboard": {
+    "type": "object",
+    "description": "activeLearners = distinct learners with lesson activity in the range (verify definition, C27); engagement = lessons played per day.",
+    "required": [
+      "range",
+      "activeLearners",
+      "completion",
+      "toGrade",
+      "engagement",
+      "toGradePreview"
+    ],
+    "properties": {
+      "range": {
+        "type": "string",
+        "enum": [
+          "7d",
+          "30d"
+        ]
+      },
+      "activeLearners": {
+        "$ref": "#/components/schemas/Metric"
+      },
+      "completion": {
+        "$ref": "#/components/schemas/Metric"
+      },
+      "toGrade": {
+        "$ref": "#/components/schemas/ToGrade"
+      },
+      "engagement": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SeriesPoint"
+        }
+      },
+      "toGradePreview": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GradingQueueItem"
+        }
+      }
+    }
+  },
+  "InstructorPermission": {
+    "type": "string",
+    "enum": [
+      "create_courses",
+      "grade_submissions",
+      "view_all_users",
+      "manage_payments",
+      "send_announcements",
+      "export_reports"
+    ]
+  },
+  "InstructorRef": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/UserRef"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "Invitation": {
+    "type": "object",
+    "required": [
+      "id",
+      "email",
+      "role",
+      "message",
+      "status",
+      "invitedBy",
+      "expiresAt",
+      "createdAt",
+      "acceptedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "maxLength": 254
+      },
+      "role": {
+        "$ref": "#/components/schemas/UserRole"
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "$ref": "#/components/schemas/InvitationStatus"
+      },
+      "invitedBy": {
+        "$ref": "#/components/schemas/UserRef"
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "acceptedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    }
+  },
+  "InvitationPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Invitation"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "InvitationStatus": {
+    "type": "string",
+    "enum": [
+      "pending",
+      "accepted",
+      "expired",
+      "revoked"
+    ]
+  },
+  "LegalDocument": {
+    "type": "object",
+    "required": [
+      "document",
+      "version",
+      "title",
+      "effectiveAt",
+      "html"
+    ],
+    "properties": {
+      "document": {
+        "type": "string",
+        "enum": [
+          "terms",
+          "privacy"
+        ]
+      },
+      "version": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "html": {
+        "type": "string",
+        "description": "sanitised HTML"
+      }
+    }
+  },
+  "Lesson": {
+    "type": "object",
+    "required": [
+      "id",
+      "courseId",
+      "module",
+      "position",
+      "of",
+      "title",
+      "type",
+      "durationSec",
+      "state",
+      "boardNotes",
+      "resumePositionSec",
+      "isPreview",
+      "quizId",
+      "assignmentId",
+      "nextLessonId",
+      "hasResources",
+      "siblings"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "module": {
+        "$ref": "#/components/schemas/ModuleRef"
+      },
+      "position": {
+        "type": "integer",
+        "description": "lesson 3 ..."
+      },
+      "of": {
+        "type": "integer",
+        "description": "... of 6 in the module"
+      },
+      "title": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/components/schemas/LessonType"
+      },
+      "durationSec": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "state": {
+        "$ref": "#/components/schemas/LessonState"
+      },
+      "boardNotes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "On the board"
+      },
+      "resumePositionSec": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "isPreview": {
+        "type": "boolean"
+      },
+      "quizId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "assignmentId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "nextLessonId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "hasResources": {
+        "type": "boolean"
+      },
+      "siblings": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LessonOutline"
+        }
+      }
+    }
+  },
+  "LessonOutline": {
+    "type": "object",
+    "required": [
+      "id",
+      "position",
+      "title",
+      "type",
+      "durationMin",
+      "questionCount",
+      "isPreview",
+      "locked"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "position": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/components/schemas/LessonType"
+      },
+      "durationMin": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "questionCount": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "isPreview": {
+        "type": "boolean"
+      },
+      "locked": {
+        "type": "boolean"
+      },
+      "state": {
+        "$ref": "#/components/schemas/LessonState",
+        "description": "only for enrolled learners"
+      }
+    }
+  },
+  "LessonResource": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "fileName",
+      "sizeBytes",
+      "contentType",
+      "downloadUrl",
+      "position"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "fileName": {
+        "type": "string"
+      },
+      "sizeBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "downloadUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "position": {
+        "type": "integer"
+      }
+    }
+  },
+  "LessonResourcePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LessonResource"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "LessonState": {
+    "type": "string",
+    "enum": [
+      "locked",
+      "not_started",
+      "current",
+      "completed"
+    ]
+  },
+  "LessonType": {
+    "type": "string",
+    "enum": [
+      "video",
+      "document",
+      "quiz",
+      "assignment"
+    ]
+  },
+  "LiveProvider": {
+    "type": "string",
+    "enum": [
+      "zoom",
+      "bbb"
+    ]
+  },
+  "LiveProviderState": {
+    "type": "object",
+    "required": [
+      "provider",
+      "connected"
+    ],
+    "properties": {
+      "provider": {
+        "$ref": "#/components/schemas/LiveProvider"
+      },
+      "connected": {
+        "type": "boolean"
+      }
+    }
+  },
+  "Me": {
+    "type": "object",
+    "description": "Own account. `email` is read-only for SSO-managed users (I2: Managed by your organisation).",
+    "required": [
+      "id",
+      "fullName",
+      "firstName",
+      "initials",
+      "email",
+      "role",
+      "permissions",
+      "status",
+      "avatarUrl",
+      "phone",
+      "timezone",
+      "locale",
+      "emailVerified",
+      "mfaEnabled",
+      "hasPassword",
+      "authMethods",
+      "passwordChangedAt",
+      "createdAt",
+      "termsVersion",
+      "interestCategoryIds"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "fullName": {
+        "type": "string"
+      },
+      "firstName": {
+        "type": "string"
+      },
+      "initials": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "maxLength": 254
+      },
+      "role": {
+        "$ref": "#/components/schemas/UserRole"
+      },
+      "permissions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InstructorPermission"
+        }
+      },
+      "status": {
+        "$ref": "#/components/schemas/UserStatus"
+      },
+      "avatarUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^\\+[1-9][0-9]{7,14}$"
+      },
+      "timezone": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "IANA time zone, e.g. Africa/Lagos"
+      },
+      "locale": {
+        "type": "string",
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+        "description": "BCP 47 language tag, e.g. en-NG"
+      },
+      "emailVerified": {
+        "type": "boolean"
+      },
+      "mfaEnabled": {
+        "type": "boolean"
+      },
+      "hasPassword": {
+        "type": "boolean"
+      },
+      "authMethods": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AuthMethod"
+        }
+      },
+      "passwordChangedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "termsVersion": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "interestCategoryIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  },
+  "MeNotificationPreferencesPutRequest": {
+    "type": "object",
+    "required": [
+      "items"
+    ],
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/NotificationPreferenceInput"
+        },
+        "minItems": 1,
+        "maxItems": 30
+      }
+    },
+    "additionalProperties": false
+  },
+  "MePatchRequest": {
+    "type": "object",
+    "properties": {
+      "fullName": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^\\+[1-9][0-9]{7,14}$"
+      },
+      "timezone": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "IANA time zone, e.g. Africa/Lagos"
+      },
+      "locale": {
+        "type": "string",
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+        "description": "BCP 47 language tag, e.g. en-NG"
+      }
+    },
+    "additionalProperties": false
+  },
+  "Metric": {
+    "type": "object",
+    "required": [
+      "value",
+      "changePct",
+      "changePts"
+    ],
+    "properties": {
+      "value": {
+        "type": "number"
+      },
+      "changePct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "changePts": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    }
+  },
+  "MissedQuestion": {
+    "type": "object",
+    "required": [
+      "position",
+      "topic"
+    ],
+    "properties": {
+      "position": {
+        "type": "integer"
+      },
+      "topic": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "ModuleRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "position",
+      "title"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "position": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string"
+      }
+    }
+  },
+  "Money": {
+    "type": "object",
+    "description": "Money is always an object, never a float. Display formatting is the client job.",
+    "required": [
+      "amountMinor",
+      "currency"
+    ],
+    "properties": {
+      "amountMinor": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "description": "integer minor units (kobo for NGN)"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$",
+        "default": "NGN"
+      }
+    },
+    "examples": [
+      {
+        "amountMinor": 1500000,
+        "currency": "NGN"
+      }
+    ]
+  },
+  "Notification": {
+    "type": "object",
+    "required": [
+      "id",
+      "type",
+      "category",
+      "title",
+      "body",
+      "createdAt",
+      "read",
+      "target"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": {
+        "$ref": "#/components/schemas/NotificationType"
+      },
+      "category": {
+        "$ref": "#/components/schemas/NotificationCategory"
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "read": {
+        "type": "boolean"
+      },
+      "target": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NotificationTarget"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "deep link"
+      }
+    }
+  },
+  "NotificationCategory": {
+    "type": "string",
+    "enum": [
+      "all",
+      "learning",
+      "messages"
+    ]
+  },
+  "NotificationChannel": {
+    "type": "string",
+    "enum": [
+      "in_app",
+      "push",
+      "email",
+      "sms"
+    ]
+  },
+  "NotificationPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Notification"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "NotificationPreference": {
+    "type": "object",
+    "required": [
+      "type",
+      "enabled",
+      "channels",
+      "mandatory"
+    ],
+    "properties": {
+      "type": {
+        "$ref": "#/components/schemas/NotificationType"
+      },
+      "enabled": {
+        "type": "boolean"
+      },
+      "channels": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/NotificationChannel"
+        }
+      },
+      "mandatory": {
+        "type": "boolean",
+        "description": "true = in_app cannot be turned off (transactional)"
+      }
+    }
+  },
+  "NotificationPreferenceInput": {
+    "type": "object",
+    "required": [
+      "type",
+      "enabled"
+    ],
+    "properties": {
+      "type": {
+        "$ref": "#/components/schemas/NotificationType"
+      },
+      "enabled": {
+        "type": "boolean"
+      },
+      "channels": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/NotificationChannel"
+        },
+        "description": "omit to keep the type default"
+      }
+    },
+    "additionalProperties": false
+  },
+  "NotificationPreferences": {
+    "type": "object",
+    "required": [
+      "items"
+    ],
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/NotificationPreference"
+        }
+      }
+    }
+  },
+  "NotificationTarget": {
+    "type": "object",
+    "required": [
+      "kind",
+      "id"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "course",
+          "lesson",
+          "assignment",
+          "submission",
+          "order",
+          "certificate",
+          "conversation",
+          "thread",
+          "ticket",
+          "booking",
+          "session",
+          "cohort",
+          "export",
+          "announcement",
+          "review",
+          "refund"
+        ]
+      },
+      "id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      }
+    }
+  },
+  "NotificationType": {
+    "type": "string",
+    "enum": [
+      "assignment_graded",
+      "new_lesson",
+      "reply_to_question",
+      "certificate_ready",
+      "payment_received",
+      "class_reminder",
+      "announcement",
+      "ticket_reply",
+      "cohort_reminder",
+      "course_review_result",
+      "new_enrolment",
+      "work_to_grade",
+      "learner_question",
+      "new_message",
+      "refund_update",
+      "class_update",
+      "export_ready",
+      "waitlist_promoted"
+    ]
+  },
+  "Order": {
+    "type": "object",
+    "required": [
+      "id",
+      "number",
+      "status",
+      "items",
+      "subtotal",
+      "discount",
+      "total",
+      "promoCode",
+      "paymentMethod",
+      "payment",
+      "createdAt",
+      "paidAt",
+      "expiresAt",
+      "receiptAvailable",
+      "serverTime"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "number": {
+        "type": "integer",
+        "description": "shown as #10482"
+      },
+      "status": {
+        "$ref": "#/components/schemas/OrderStatus"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OrderItem"
+        }
+      },
+      "subtotal": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "discount": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "total": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "promoCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "paymentMethod": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PaymentMethodType"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "payment": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Payment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "latest attempt"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "paidAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "expiresAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "description": "pending orders expire after 30 minutes"
+      },
+      "receiptAvailable": {
+        "type": "boolean"
+      },
+      "serverTime": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "OrderItem": {
+    "type": "object",
+    "required": [
+      "id",
+      "courseId",
+      "title",
+      "instructorName",
+      "thumbnailUrl",
+      "unitPrice",
+      "discount",
+      "total",
+      "enrollmentId",
+      "refundStatus"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string",
+        "description": "snapshot"
+      },
+      "instructorName": {
+        "type": "string"
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "unitPrice": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "discount": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "total": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "enrollmentId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "refundStatus": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OrderStatus": {
+    "type": "string",
+    "enum": [
+      "pending",
+      "paid",
+      "failed",
+      "cancelled",
+      "refunded",
+      "partially_refunded"
+    ]
+  },
+  "OrderSummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "number",
+      "status",
+      "itemCount",
+      "titles",
+      "total",
+      "paymentMethod",
+      "cardLast4",
+      "createdAt",
+      "receiptAvailable"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "number": {
+        "type": "integer"
+      },
+      "status": {
+        "$ref": "#/components/schemas/OrderStatus"
+      },
+      "itemCount": {
+        "type": "integer"
+      },
+      "titles": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "total": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "paymentMethod": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PaymentMethodType"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cardLast4": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "receiptAvailable": {
+        "type": "boolean"
+      }
+    }
+  },
+  "OrderSummaryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OrderSummary"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "PageInfo": {
+    "type": "object",
+    "description": "Cursor pagination envelope part.",
+    "required": [
+      "nextCursor",
+      "hasMore"
+    ],
+    "properties": {
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 512
+      },
+      "hasMore": {
+        "type": "boolean"
+      },
+      "total": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "description": "present only when includeTotal=true"
+      }
+    }
+  },
+  "Payment": {
+    "type": "object",
+    "required": [
+      "id",
+      "status",
+      "method",
+      "amount",
+      "failureReason",
+      "failureMessage",
+      "cardBrand",
+      "cardLast4",
+      "provider",
+      "providerReference",
+      "createdAt",
+      "paidAt",
+      "next"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "status": {
+        "$ref": "#/components/schemas/PaymentStatus"
+      },
+      "method": {
+        "$ref": "#/components/schemas/PaymentMethodType"
+      },
+      "amount": {
+        "$ref": "#/components/schemas/Money"
+      },
+      "failureReason": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PaymentFailureReason"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "failureMessage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cardBrand": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cardLast4": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "provider": {
+        "type": "string"
+      },
+      "providerReference": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "paidAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "next": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PaymentAction"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "PaymentAction": {
+    "type": "object",
+    "description": "What the client does next. Card data is entered only in the PSP SDK/hosted page (D12).",
+    "required": [
+      "type",
+      "provider",
+      "reference",
+      "accessCode",
+      "authorizationUrl",
+      "bankTransfer"
+    ],
+    "properties": {
+      "type": {
+        "$ref": "#/components/schemas/PaymentNextActionType"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "paystack"
+        ]
+      },
+      "reference": {
+        "type": "string"
+      },
+      "accessCode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "for the Paystack mobile SDK"
+      },
+      "authorizationUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048,
+        "description": "hosted page (SAQ A)"
+      },
+      "bankTransfer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BankTransferDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "PaymentFailureReason": {
+    "type": "string",
+    "enum": [
+      "card_declined",
+      "insufficient_funds",
+      "expired_card",
+      "authentication_failed",
+      "bank_transfer_timeout",
+      "provider_error",
+      "unknown"
+    ]
+  },
+  "PaymentMethodType": {
+    "type": "string",
+    "enum": [
+      "card",
+      "bank_transfer"
+    ]
+  },
+  "PaymentNextActionType": {
+    "type": "string",
+    "enum": [
+      "sdk",
+      "redirect",
+      "bank_transfer",
+      "none"
+    ]
+  },
+  "PaymentStatus": {
+    "type": "string",
+    "enum": [
+      "initiated",
+      "pending",
+      "succeeded",
+      "failed",
+      "refunded"
+    ]
+  },
+  "Playback": {
+    "type": "object",
+    "required": [
+      "lessonId",
+      "hlsUrl",
+      "expiresAt",
+      "durationSec",
+      "resumePositionSec",
+      "cookies"
+    ],
+    "properties": {
+      "lessonId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "hlsUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "description": "Signed manifest URL (HMAC), short TTL"
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "durationSec": {
+        "type": "integer"
+      },
+      "resumePositionSec": {
+        "type": "integer"
+      },
+      "cookies": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SignedCookie"
+        },
+        "description": "Signed cookies scoped to the media path, for the HLS segments (D09)"
+      }
+    }
+  },
+  "PromoScope": {
+    "type": "string",
+    "enum": [
+      "global",
+      "course"
+    ]
+  },
+  "QuestionType": {
+    "type": "string",
+    "enum": [
+      "multiple_choice",
+      "true_false",
+      "short_answer"
+    ]
+  },
+  "QuizAttempt": {
+    "type": "object",
+    "required": [
+      "id",
+      "quizId",
+      "title",
+      "status",
+      "resumed",
+      "startedAt",
+      "deadlineAt",
+      "submittedAt",
+      "currentPosition",
+      "questionCount",
+      "questions",
+      "answers",
+      "result",
+      "serverTime"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "quizId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/components/schemas/QuizAttemptStatus"
+      },
+      "resumed": {
+        "type": "boolean"
+      },
+      "startedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "deadlineAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "submittedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "currentPosition": {
+        "type": "integer"
+      },
+      "questionCount": {
+        "type": "integer"
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/QuizQuestionPublic"
+        }
+      },
+      "answers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AnswerRecord"
+        }
+      },
+      "result": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuizResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "serverTime": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "QuizAttemptStatus": {
+    "type": "string",
+    "enum": [
+      "in_progress",
+      "submitted",
+      "passed",
+      "failed"
+    ]
+  },
+  "QuizInfo": {
+    "type": "object",
+    "required": [
+      "id",
+      "courseId",
+      "moduleId",
+      "lessonId",
+      "title",
+      "questionCount",
+      "passMarkPct",
+      "timeLimitMinutes",
+      "maxAttempts",
+      "attemptsUsed",
+      "unlocked",
+      "lockedReason",
+      "bestScorePct",
+      "passed",
+      "inProgressAttemptId"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "moduleId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "lessonId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string"
+      },
+      "questionCount": {
+        "type": "integer"
+      },
+      "passMarkPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "timeLimitMinutes": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "maxAttempts": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "attemptsUsed": {
+        "type": "integer"
+      },
+      "unlocked": {
+        "type": "boolean"
+      },
+      "lockedReason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bestScorePct": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 100
+      },
+      "passed": {
+        "type": "boolean"
+      },
+      "inProgressAttemptId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      }
+    }
+  },
+  "QuizOption": {
+    "type": "object",
+    "required": [
+      "id",
+      "position",
+      "text"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "position": {
+        "type": "integer"
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  },
+  "QuizQuestionPublic": {
+    "type": "object",
+    "required": [
+      "id",
+      "position",
+      "type",
+      "prompt",
+      "topic",
+      "options"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "position": {
+        "type": "integer"
+      },
+      "type": {
+        "$ref": "#/components/schemas/QuestionType"
+      },
+      "prompt": {
+        "type": "string"
+      },
+      "topic": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/QuizOption"
+        },
+        "description": "empty for short_answer; the correct option is never sent before submit"
+      }
+    }
+  },
+  "QuizResult": {
+    "type": "object",
+    "required": [
+      "scorePct",
+      "correct",
+      "total",
+      "passed",
+      "pendingManual",
+      "missed",
+      "unlockedModule",
+      "attemptsRemaining"
+    ],
+    "properties": {
+      "scorePct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "correct": {
+        "type": "integer"
+      },
+      "total": {
+        "type": "integer"
+      },
+      "passed": {
+        "type": "boolean"
+      },
+      "pendingManual": {
+        "type": "boolean",
+        "description": "true while short_answer questions await grading"
+      },
+      "missed": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MissedQuestion"
+        }
+      },
+      "unlockedModule": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ModuleRef"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "attemptsRemaining": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    }
+  },
+  "RefundStatus": {
+    "type": "string",
+    "enum": [
+      "requested",
+      "approved",
+      "processed",
+      "rejected"
+    ]
+  },
+  "SeriesPoint": {
+    "type": "object",
+    "required": [
+      "date",
+      "value"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "value": {
+        "type": "number"
+      }
+    }
+  },
+  "SignedCookie": {
+    "type": "object",
+    "required": [
+      "name",
+      "value",
+      "domain",
+      "path",
+      "expiresAt"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "value": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "path": {
+        "type": "string"
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "StudentRow": {
+    "type": "object",
+    "required": [
+      "learner",
+      "course",
+      "progressPct",
+      "status",
+      "enrolledAt",
+      "lastActiveAt"
+    ],
+    "properties": {
+      "learner": {
+        "$ref": "#/components/schemas/UserRef"
+      },
+      "course": {
+        "$ref": "#/components/schemas/CourseRef"
+      },
+      "progressPct": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "status": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "behind",
+          "done",
+          null
+        ]
+      },
+      "enrolledAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "lastActiveAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    }
+  },
+  "SubmissionLearner": {
+    "type": "object",
+    "required": [
+      "id",
+      "assignmentId",
+      "attemptNo",
+      "status",
+      "submittedAt",
+      "isLate",
+      "files",
+      "note",
+      "score",
+      "maxScore",
+      "feedback",
+      "gradedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "assignmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "attemptNo": {
+        "type": "integer"
+      },
+      "status": {
+        "$ref": "#/components/schemas/SubmissionStatus"
+      },
+      "submittedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "isLate": {
+        "type": "boolean"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/FileRef"
+        }
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "score": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "maxScore": {
+        "type": "number"
+      },
+      "feedback": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "gradedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    }
+  },
+  "SubmissionStatus": {
+    "type": "string",
+    "enum": [
+      "pending",
+      "overdue",
+      "graded"
+    ]
+  },
+  "SupportInfo": {
+    "type": "object",
+    "required": [
+      "topics",
+      "hours",
+      "timezone",
+      "slaText",
+      "slaWorkingDays"
+    ],
+    "properties": {
+      "topics": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/TicketTopic"
+        }
+      },
+      "hours": {
+        "type": "string",
+        "description": "Monday to Friday, 08:00-18:00"
+      },
+      "timezone": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "IANA time zone, e.g. Africa/Lagos"
+      },
+      "slaText": {
+        "type": "string"
+      },
+      "slaWorkingDays": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "SupportTopicItem": {
+    "type": "object",
+    "required": [
+      "key",
+      "label"
+    ],
+    "properties": {
+      "key": {
+        "$ref": "#/components/schemas/TicketTopic"
+      },
+      "label": {
+        "type": "string"
+      }
+    }
+  },
+  "SupportTopicItemPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SupportTopicItem"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "Tag": {
+    "type": "object",
+    "required": [
+      "id",
+      "slug",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "slug": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 80
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "Ticket": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/TicketSummary"
+      },
+      {
+        "type": "object",
+        "required": [
+          "requester",
+          "assignee",
+          "context",
+          "messages"
+        ],
+        "properties": {
+          "requester": {
+            "$ref": "#/components/schemas/UserRef"
+          },
+          "assignee": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TicketContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketMessage"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "TicketAuthor": {
+    "type": "object",
+    "required": [
+      "type",
+      "id",
+      "name"
+    ],
+    "properties": {
+      "type": {
+        "$ref": "#/components/schemas/TicketAuthorType"
+      },
+      "id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "description": "\"Support team\" for agents"
+      }
+    }
+  },
+  "TicketAuthorType": {
+    "type": "string",
+    "enum": [
+      "user",
+      "agent"
+    ]
+  },
+  "TicketContext": {
+    "type": "object",
+    "properties": {
+      "courseId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "lessonId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "orderId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "errorCode": {
+        "type": "string"
+      }
+    }
+  },
+  "TicketCounts": {
+    "type": "object",
+    "required": [
+      "open",
+      "urgent"
+    ],
+    "properties": {
+      "open": {
+        "type": "integer"
+      },
+      "urgent": {
+        "type": "integer"
+      }
+    }
+  },
+  "TicketMessage": {
+    "type": "object",
+    "required": [
+      "id",
+      "author",
+      "body",
+      "attachments",
+      "createdAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "author": {
+        "$ref": "#/components/schemas/TicketAuthor"
+      },
+      "body": {
+        "type": "string"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/FileRef"
+        }
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "TicketPriority": {
+    "type": "string",
+    "enum": [
+      "normal",
+      "urgent"
+    ]
+  },
+  "TicketReplyRequest": {
+    "type": "object",
+    "required": [
+      "body"
+    ],
+    "properties": {
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 5000
+      },
+      "attachmentUploadIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "minItems": 0,
+        "maxItems": 5
+      }
+    },
+    "additionalProperties": false
+  },
+  "TicketStatus": {
+    "type": "string",
+    "enum": [
+      "open",
+      "solved"
+    ]
+  },
+  "TicketSummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "number",
+      "subject",
+      "topic",
+      "status",
+      "priority",
+      "createdAt",
+      "lastActivityAt",
+      "unreadReply"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "number": {
+        "type": "integer",
+        "description": "shown as #4821"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "topic": {
+        "$ref": "#/components/schemas/TicketTopic"
+      },
+      "status": {
+        "$ref": "#/components/schemas/TicketStatus"
+      },
+      "priority": {
+        "$ref": "#/components/schemas/TicketPriority"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "lastActivityAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "unreadReply": {
+        "type": "boolean"
+      }
+    }
+  },
+  "TicketSummaryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "page"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/TicketSummary"
+        }
+      },
+      "page": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    }
+  },
+  "TicketTopic": {
+    "type": "string",
+    "enum": [
+      "payments",
+      "account",
+      "courses",
+      "certificates",
+      "quizzes_and_grades",
+      "technical",
+      "course_upload",
+      "other"
+    ]
+  },
+  "ToGrade": {
+    "type": "object",
+    "required": [
+      "count",
+      "overdue"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer"
+      },
+      "overdue": {
+        "type": "integer"
+      }
+    }
+  },
+  "UploadLimits": {
+    "type": "object",
+    "required": [
+      "assignmentFileBytes",
+      "videoBytes",
+      "csvBytes",
+      "csvMaxRows",
+      "imageBytes",
+      "attachmentBytes",
+      "videoContentTypes",
+      "assignmentExtensions"
+    ],
+    "properties": {
+      "assignmentFileBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "videoBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "csvBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "csvMaxRows": {
+        "type": "integer"
+      },
+      "imageBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "attachmentBytes": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+      },
+      "videoContentTypes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "assignmentExtensions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "UserRef": {
+    "type": "object",
+    "required": [
+      "id",
+      "fullName",
+      "initials",
+      "avatarUrl"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "fullName": {
+        "type": "string"
+      },
+      "initials": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 3
+      },
+      "avatarUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048
+      }
+    }
+  },
+  "UserRole": {
+    "type": "string",
+    "enum": [
+      "learner",
+      "instructor",
+      "manager",
+      "admin"
+    ]
+  },
+  "UserStatus": {
+    "type": "string",
+    "enum": [
+      "invited",
+      "active",
+      "suspended",
+      "deleted"
+    ]
+  }
+}

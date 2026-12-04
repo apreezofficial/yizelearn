@@ -1,13 +1,14 @@
 'use client';
 
 import {Logo} from './Logo';
+import {landingForRole} from '@/lib/workspaces';
 import Link from 'next/link';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@hugeicons/core-free-icons';
 import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
-import {AppleMark, GoogleMark} from './SocialIcons';
+import {GoogleMark} from './SocialIcons';
 import s from './Auth.module.css';
 
 const RESEND_SECONDS = 30;
@@ -46,7 +47,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
-  const [who, setWho] = useState<SessionUser | null>(null);
+  const [who] = useState<SessionUser | null>(null);
 
   const emailOk = EMAIL.test(email.trim());
   const emailError = touched && email.trim() && !emailOk ? 'Enter a full email address, like name@example.com' : '';
@@ -78,8 +79,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   };
   const signedIn = (r: AuthResult) => {
     if (r.status === 'mfa_required') { setChallenge(r.challengeToken); go('mfa'); return; }
-    if (r.user.landing === 'learner_home') { router.replace('/dashboard'); return; }
-    setWho(r.user); go('done');
+    router.replace(landingForRole(r.user.role));
   };
 
   const submit = (e?: React.FormEvent) => {
@@ -105,7 +105,6 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
     run(async () => { await resetPassword(email.trim(), code, newPassword); setPassword(''); setNewPassword(''); go('form'); setNotice('Password changed. Log in with your new password.'); });
   };
 
-  const social = (p: string) => setNotice(`${p} sign-in is not connected yet. Use your email for now.`);
   const digits = (v: string, after: (d: string) => void) => { const d = v.replace(/\D/g, '').slice(0, 6); setCode(d); if (d.length === 6) after(d); };
   return <main className={s.page}>
     <Link href="/" className={s.back} aria-label="Back to home"><HugeiconsIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} /></Link>
@@ -113,14 +112,14 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
       <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
 
       {step === 'form' && <form onSubmit={submit} noValidate>
-        <h1>{signup ? (teach ? 'Create your instructor account' : 'Create your account') : 'Welcome back'}</h1>
-        <p className={s.sub}>{signup ? (teach ? 'Start teaching what you know' : 'Short courses that fit around your day') : 'Log in to keep learning'}</p>
+        <h1>{signup ? (teach ? 'Create your account' : 'Create your account') : 'Welcome back'}</h1>
+        <p className={s.sub}>{signup ? (teach ? 'Contact our team after signing up to request instructor access' : 'Short courses that fit around your day') : 'Log in to keep learning'}</p>
         {error && <p className={s.error} role="alert">{error}</p>}
         {notice && <p className={s.notice} role="status">{notice}</p>}
         {signup && <div className={s.field}><label htmlFor="name">Full name</label><input id="name" autoComplete="name" autoFocus placeholder="Your full name" value={name} className={fields.fullName ? s.bad : undefined} onChange={e => setName(e.target.value)} />{fields.fullName && <p className={s.fieldError}>{fields.fullName}</p>}</div>}
         <div className={s.field}>
           <label htmlFor="email">Email</label>
-          <input id="email" type="email" autoComplete="email" autoFocus={!signup} placeholder="name@example.com" value={email} className={emailError || fields.email ? s.bad : undefined}
+          <input id="email" type="email" autoComplete="email" autoFocus={!signup} placeholder="ap@example.com" value={email} className={emailError || fields.email ? s.bad : undefined}
             onChange={e => { setEmail(e.target.value); setError(''); }} onBlur={() => setTouched(true)} aria-invalid={!!emailError} aria-describedby={emailError ? 'email-err' : undefined} />
           {(emailError || fields.email) && <p id="email-err" className={s.fieldError}>{emailError || fields.email}</p>}
         </div>
@@ -140,7 +139,6 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         <div className={s.divider}><span>{signup ? 'or sign up with' : 'or continue with'}</span></div>
         <div className={s.social}>
           <button type="button" disabled={busy} onClick={() => run(startGoogle)}><GoogleMark />Google</button>
-          <button type="button" onClick={() => social('Apple')}><AppleMark />Apple</button>
         </div>
         <p className={s.foot}>{signup ? <>Already have an account? <Link href="/login">Log in</Link></> : <>New here? <Link href="/signup">Create an account</Link></>}</p>
       </form>}
@@ -171,7 +169,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         <h1>Reset your password</h1>
         <p className={s.sub}>Enter your email and we will send you a code.</p>
         {error && <p className={s.error} role="alert">{error}</p>}
-        <div className={s.field}><label htmlFor="femail">Email</label><input id="femail" type="email" autoComplete="email" autoFocus placeholder="name@example.com" value={email} className={emailError ? s.bad : undefined} onChange={e => setEmail(e.target.value)} onBlur={() => setTouched(true)} />{emailError && <p className={s.fieldError}>{emailError}</p>}</div>
+        <div className={s.field}><label htmlFor="femail">Email</label><input id="femail" type="email" autoComplete="email" autoFocus placeholder="ap@example.com" value={email} className={emailError ? s.bad : undefined} onChange={e => setEmail(e.target.value)} onBlur={() => setTouched(true)} />{emailError && <p className={s.fieldError}>{emailError}</p>}</div>
         <button className={s.primary} disabled={!emailOk || busy}>{busy ? <span className={s.spin} aria-label="Sending" /> : 'Send code'}</button>
         <div className={s.row}><button type="button" className={s.link} onClick={() => go('form')}>Back to log in</button></div>
       </form>}
@@ -197,13 +195,13 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   </main>;
 }
 
-/** Staff sign in here too, but their tools live in the yizelearn apps. */
+/** A signed-in confirmation links to the user's web workspace. */
 function SignedIn({who}: {who: SessionUser | null}) {
   return <div className={s.done}>
     <span className={s.check}><HugeiconsIcon icon={CheckmarkCircle02Icon} size={34} /></span>
     <h1>You&apos;re signed in{who ? `, ${who.fullName.split(' ')[0]}` : ''}</h1>
-    <p className={s.sub}>{who?.role === 'admin' || who?.role === 'manager' ? 'Admin tools are in the yizelearn admin app.' : 'Your instructor tools are in the yizelearn instructor app.'}</p>
-    <Link href="/" className={s.primary}>Back to home</Link>
+    <p className={s.sub}>Your web workspace is ready.</p>
+    <Link href={landingForRole(who?.role??'learner')} className={s.primary}>Open your workspace</Link>
   </div>;
 }
 
@@ -211,7 +209,7 @@ function SignedIn({who}: {who: SessionUser | null}) {
 export function GoogleCallback() {
   const router = useRouter();
   const [error, setError] = useState('');
-  const [who, setWho] = useState<SessionUser | null>(null);
+  const [who] = useState<SessionUser | null>(null);
   const ran = useRef(false);
   useEffect(() => {
     if (ran.current) return; // the code works once: never trade it twice (React runs effects twice in development)
@@ -219,8 +217,7 @@ export function GoogleCallback() {
     finishGoogle(new URLSearchParams(window.location.search))
       .then(r => {
         if (r.status !== 'authenticated') setError('Please log in with your email and password to finish.');
-        else if (r.user.landing === 'learner_home') router.replace('/dashboard');
-        else setWho(r.user);
+        else router.replace(landingForRole(r.user.role));
       })
       .catch((e: ApiProblem) => setError(e.message || 'Something went wrong. Please try again.'));
   }, [router]);

@@ -8,7 +8,8 @@ import {getCatalog} from '@/lib/catalog';
 export const metadata = pageMetadata("/courses");
 
 async function Courses() {
-  const {courses, categories} = await getCatalog();
+  const {courses, categories, error} = await getCatalog();
+  if (error) return <main className="contact"><h1>Courses are unavailable</h1><p role="alert">We could not load the catalogue. Please try again shortly.</p></main>;
   return <Catalog courses={courses} categories={categories} />;
 }
 

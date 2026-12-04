@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {useEffect, useRef} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {ArrowRight01Icon, Award01Icon, BookOpen01Icon, UserGroupIcon, Video01Icon} from '@hugeicons/core-free-icons';
-import {Ticker} from './Live';
+
 import s from './Hero.module.css';
 
 /** Layered mountain ridges in brand blues with snow caps; drawn here so the hero needs no stock photo. */
@@ -35,10 +35,10 @@ function Mountains() {
 }
 
 const stats = [
-  {icon: BookOpen01Icon, value: '312', label: 'Courses', detail: 'Business to tech'},
-  {icon: UserGroupIcon, value: '12K+', label: 'Learners', detail: 'Across Africa'},
-  {icon: Video01Icon, value: '40+', label: 'Live classes', detail: 'Every month'},
-  {icon: Award01Icon, value: '8K+', label: 'Certificates', detail: 'Earned and shared'},
+  {icon: BookOpen01Icon, value: '', label: 'Courses', detail: 'Business to tech'},
+  {icon: UserGroupIcon, value: '', label: 'Practical learning', detail: 'Build useful skills'},
+  {icon: Video01Icon, value: '', label: 'Learn at your pace', detail: 'One lesson at a time'},
+  {icon: Award01Icon, value: '', label: 'Track progress', detail: 'Follow your learning'},
 ];
 
 export function Hero() {
@@ -68,7 +68,7 @@ export function Hero() {
     </div>
     <div className={s.frame}>
       <div className={s.copy}>
-        <p className={s.live}><i className={s.dot} />Lessons finished today <b><Ticker start={48213} perSecond={0.9} /></b></p>
+        <p className={s.live}>Practical learning for your next chapter</p>
         <h1>Practical skills that move{' '}<br />your career <mark>forward, faster</mark></h1>
         <p className={s.lede}>Short courses from people who do the work. Learn in minutes a day, join live classes, and finish with a certificate you can show. Keep access after you finish.</p>
         <div className={s.ctas}>

@@ -1,0 +1,1059 @@
+# Remaining APIs — backend handoff for the yizelearn WEB APP
+
+**Scope:** the public website, learner dashboard, instructor dashboard and admin dashboard. This is not a handoff for the React Native apps.
+
+**API origin:** `https://16-170-53-222.sslip.io`; **base path:** `/v1`; **contract version:** `1.0.0`. Live documentation: [https://16-170-53-222.sslip.io/docs](https://16-170-53-222.sslip.io/docs); machine-readable contract: [https://16-170-53-222.sslip.io/docs/openapi.json](https://16-170-53-222.sslip.io/docs/openapi.json).
+
+**Last evidence:** `2026-12-04T15:09:40.275Z` (UTC log timestamp). These checks were unauthenticated, read-only GET requests. No account, invitation, payment, ticket or course was created. Re-run `npm --prefix web run audit:api` to refresh `web/docs/api-audit.json`.
+
+## 1. What the backend developer needs to do first
+
+1. **Deploy the implementations described by the published OpenAPI contract to the same host that serves the docs.** Check deployed routes, `/v1` prefix, process/build revision, database migrations, reverse-proxy routing and workers. Do not solve 404s by returning sample objects or blanket 200 responses.
+2. **Fix the unexpected responses in section 2.** Public collection endpoints should return their documented list envelopes, including real empty lists. Protected endpoints should return 401 without a token, 403 for a valid token with insufficient permission, and real role/scoped data for an authorized token. A resource 404 must not conceal an unregistered collection route.
+3. **Provide working test identities for learner, instructor and admin through an agreed secure channel.** Do not put passwords, tokens, provider keys or private user records in this file or Git. Ensure the instructor has the necessary explicit permissions. Public sign-up must not grant staff/admin access.
+4. **Publish real catalogue content through the real admin/instructor workflows.** Categories and published courses currently contain zero records. We need at least one real end-to-end test course with actual lesson media, curriculum, pricing and publication approval—not a frontend fixture or fake production activity count.
+5. **Connect the production services:** transactional email, Google OAuth, object storage, HLS/video processing, payment provider and webhooks, background queue, certificate PDF worker, and a live-class provider if live certification is enabled.
+6. **Replace draft legal documents at the API.** Both legal responses currently contain placeholder/test wording. The website deliberately shows an unavailable state instead of publishing that test content.
+7. **Run the role-based acceptance journeys in section 8 and return evidence.** A successful `/health/ready` response alone is not proof that checkout, instruction or administration works.
+
+**Do not change documented field names, money units, UUIDs, pagination or authorization rules without a coordinated contract change.** Backend fixes cannot complete missing web editor screens; frontend work is listed separately in section 7.
+
+## 2. Observed live responses — fix these before claiming readiness
+
+The latest audit checked **39** routes and found **28 unexpected responses**. `404` on a protected route was observed **without authentication**: it violates the documented anonymous behavior, but it is not a substitute for testing that route with a real authorized identity.
+
+| Route checked with GET | Expected anonymous response | Observed | Required backend outcome |
+| --- | --- | --- | --- |
+| `/v1/admin/attention` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/audit-logs` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/categories` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/admin/certificates` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/courses` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/admin/dashboard` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/integrations` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/invitations` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/payments` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/refunds` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/support/tickets` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/admin/users` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/categories` | 200 | **200**; 0 records | Create/publish actual catalogue records through the platform workflow. |
+| `/v1/config` | 200 | **200** | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/courses` | 200 | **200**; 0 records | Create/publish actual catalogue records through the platform workflow. |
+| `/v1/courses/suggestions` | 200 | **200**; 0 records | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/health/ready` | 200 | **200** | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/help/articles` | 200 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/help/categories` | 200 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/instructor/announcements` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/instructor/courses` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/instructor/dashboard` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/instructor/discussions` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/instructor/live-sessions` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/instructor/students` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/instructor/submissions` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/legal/privacy` | 200 | **200**; test wording | Publish final, approved legal content and version it. |
+| `/v1/legal/terms` | 200 | **200**; test wording | Publish final, approved legal content and version it. |
+| `/v1/me` | 401 | **401** | Preserve this behavior and add authenticated/functional coverage where applicable. |
+| `/v1/me/cart` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/me/certificates` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/me/enrollments` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/me/home` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/me/notification-preferences` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/me/orders` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/me/wishlist` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/notifications` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/support/tickets` | 401 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+| `/v1/support/topics` | 200 | **404** | Implement/deploy the documented route; confirm correct authorization and run an authenticated test. |
+
+## 3. Web routes and API ownership
+
+| Web area | Routes | Backend dependencies |
+| --- | --- | --- |
+| Public discovery | `/`, `/courses`, `/courses/{uuid}` | categories, catalogue, suggestions, course detail/curriculum/reviews/similar; real currency and published availability |
+| Authentication | `/login`, `/signup`, `/auth/callback` | config/legal versions, sign-up, email delivery/verification/resend, password reset, login/MFA, Google PKCE, refresh/logout |
+| Learner | `/dashboard`, `/dashboard/courses`, `/dashboard/courses/{enrollmentId}`, `/dashboard/account`, `/dashboard/notifications` | own home feed, enrollments and curriculum, actual profile/preferences and notifications |
+| Learning | `/dashboard/lessons/{id}`, `/lessons/{id}`, `/dashboard/quizzes/{id}`, `/dashboard/assignments/{id}` | authorized lesson detail, public preview playback, HLS/media cookies, progress/completion, resources, quiz attempts/answers/results, assignment submissions |
+| Commerce | `/dashboard/wishlist`, `/checkout`, `/dashboard/orders` | account wishlist/cart, server totals/promos, idempotent orders, provider payment actions, webhook-confirmed paid status |
+| Credentials | `/verify`, `/verify/{code}`, `/dashboard/certificates` | live verification, own certificate records and signed PDF download; real certification requirements |
+| Help/support | `/guides`, `/guides/{articleId}`, `/faq`, `/contact/form`, `/dashboard/support` | published help articles/categories, support topics, ticket lists/details/replies; public contact opens email honestly |
+| Instructor | `/instructor`, `/instructor/courses`, `/instructor/courses/{id}`, `/instructor/students`, `/instructor/submissions`, `/instructor/live-sessions`, `/instructor/discussions`, `/instructor/announcements` | instructor-scoped dashboard and records; create/edit course basics, publish checklist, submit for review, grade work |
+| Admin | `/admin`, `/admin/users`, `/admin/courses`, `/admin/categories`, `/admin/invitations`, `/admin/payments`, `/admin/refunds`, `/admin/certificates`, `/admin/support/tickets`, `/admin/integrations`, `/admin/audit-logs` | admin dashboard and managed records; real invites, categories and course review decisions |
+
+**Role routing:** learner → `/dashboard`; instructor → `/instructor`; admin → `/admin`. The API must return the correct role and permissions on login, refresh and `/me`. Frontend visibility is not authorization. An instructor must not read another instructor's private course/student data, and a learner must not call instructor/admin mutations.
+
+## 4. Contract rules every implementation must honor
+
+- JSON keys use camelCase; enum values follow the exact contract, usually lower_snake_case. UUID resource IDs are not slugs, course titles or enrollment IDs used interchangeably.
+- Money is `{ "amountMinor": <integer>, "currency": "<ISO 4217>" }`. All cart totals, discounts, payment amounts and refunds are computed on the server. The website no longer uses hardcoded FX rates.
+- Cursor lists use `{ "data": [...], "page": { "nextCursor": <string|null>, "hasMore": <boolean> } }`. Follow the documented cursor/limit filters. Return a real empty list for zero records; never a made-up record or a 404 for an empty collection.
+- Failures use `application/problem+json` with `status`, stable `code`, user-safe title/detail, and `errors: [{field,message}]` where appropriate. Keep 401, 403, 404, 409, 412, 422, 429 and provider/worker failures distinct.
+- Honor `Idempotency-Key` on every operation marked required in the inventory. Replay the original result for the same identity/key/body; reject the same key with a different body. Do not create duplicate orders, attempts, invitations, tickets, bookings or submissions after ambiguous retries.
+- Honor `If-Match`/ETags where documented. Return 412 for stale writes. Preserve request IDs and rate-limit headers for debugging.
+- Refresh tokens rotate. Old-token reuse revokes the session according to the contract. The web client coordinates refreshes and does not invent an authenticated session on failure.
+- Sensitive operations marked `X-Step-Up-Token` require a real token from `POST /v1/auth/step-up` with its documented ten-minute expiry. Do not silently bypass MFA/step-up to make a button work.
+- For authenticated lists, respect role, instructor permission and ownership/cohort scopes from `x-permissions`. Enforce all of this on the backend, not just in the dashboard navigation.
+- An operation marked `x-reserved: true` may legitimately return the documented 501. Do not advertise it as operational in the web app until it is implemented. Reserved/out-of-v1 work is not a license to fabricate successful responses.
+
+## 5. Exact implementation requirements by workflow
+
+### Authentication and session
+
+- `/config` must provide the actual current `termsVersion`, `privacyVersion`, feature flags, upload limits, support settings and certification rules.
+- Sign-up must enforce validation, terms version, unique identity and email verification. Send a real message. Rate-limit resend/reset without exposing account existence.
+- Login/email verification/Google exchange must return the documented `status` and `tokens` or MFA challenge. Tokens contain the real user role, landing and expiry; staff permissions must agree with `/me`.
+- Google: implement `/auth/federated/start` and `/auth/federated/exchange` with PKCE and state verification. Allow the actual production `/auth/callback` URI and the intended local test origin (`http://localhost:3003/auth/callback`); provider registration must match. Do not pass provider secrets to the browser.
+- Password reset and MFA must work with actual delivered codes/authenticator codes. No universal test code in production.
+
+### Catalogue, enrollment and progress
+
+- Publish approved courses only; respect course availability, preview flags and enrollment ownership. An enrollment UUID and a course UUID are different identifiers.
+- The instructor creates/edits a draft, adds real curriculum/media/pricing, passes the publish checklist and submits it; the admin approves it. Only then should the public catalogue list it.
+- `/me/home` returns the real greeting, current lesson/progress, recommendations/categories and unread count. No fake counters or fabricated streaks are needed.
+- Lesson detail is protected; preview playback is the documented public route. HLS manifests/segments must remain accessible for the lifetime of their signed playback authorization. Send correct MIME types and range responses.
+- The web playback bridge maps backend-origin media to `/yz/media` and applies short-lived media cookies on the same origin. Ensure manifests use resolvable relative/signed segment paths. External CDN hosts need compatible CORS and cookie authorization; do not depend on a cookie the frontend cannot set for another domain.
+- Persist real position/played-time progress and completion. Reject locked lessons. Return recomputed enrollment progress and next lesson IDs. Unlock modules/quizzes only according to server rules.
+- Quiz attempts use server deadlines, answers and grading. Keep correct answers private until the contract permits review. Support resumed attempts and manual grading where needed.
+- Assignment submissions must accept the documented upload IDs and/or written/project-link note, enforce limits/deadlines, retain attempts and return grades/feedback. File-based submission/editor UI is a remaining frontend task, not something to fake in the API.
+
+### Payments and orders
+
+- Wishlist/cart belong to the signed-in user; list/add/remove operations must persist.
+- Quote, cart, promo and order calculations are server authoritative. Do not return a fake discount for an invalid promo code.
+- Create orders idempotently; return the actual `Payment.next` action: real HTTPS hosted authorization URL and/or actual expiring bank-transfer instructions. Never collect raw card details in a custom web form.
+- Verify payment webhooks cryptographically; process duplicate events idempotently; update payment/order status and grant enrollment exactly once in the same durable workflow. The browser return URL alone must not mark an order paid.
+- Implement pending expiry, cancellation, failure/retry, receipt and refund rules. Refunds must reconcile with the provider, not just change UI state.
+
+### Certificates and live certification
+
+- Use actual certification rules from `/config` and enrollment certification progress. The contract requires lessons, revision/live-class attendance, required assessment passes and instructor sign-off; do not issue a certificate merely because the frontend shows 100% lessons.
+- The contract currently declares class-size 10–20, five required assessments, sign-off and attendance rules. Treat the live config as authoritative; do not hardcode these assumptions in the browser.
+- Generate a real credential record/code and PDF with actual learner/course/signatory information. Track PDF processing and retry failures. Verification must distinguish valid, revoked and not found. Owner download must return a real short-lived URL.
+- Support the instructor certificate-template style/logo/signature upload and preview routes if template editing is enabled. The former `DEMO` credential must never become a production verification bypass.
+
+### Help, support, notifications and legal
+
+- Publish real help categories and articles with IDs, category, reading time, lead and documented content blocks. Empty published libraries return a list, not a fake search result.
+- Support topics come from `/support/topics` and the documented config topic keys. Implement tickets and replies with the correct request fields: new ticket `{topic,subject,message,...}`; reply `{body,attachmentUploadIds?}`.
+- Store notifications and unread/read-all state, respecting notification preferences. Mandatory transactional channels must remain enabled according to the contract.
+- Publish approved final legal HTML, accurate versions and effective dates. Current test wording is blocked by the frontend. Support/contact addresses and SLAs must reflect an operating service.
+
+### Instructor and admin
+
+- Instructor dashboard uses the documented active learner/completion metrics, grading queue and engagement series. The platform must compute those from real activity; an empty range can legitimately have zero results.
+- Instructor lists/details must be scoped to owned courses unless the permission explicitly allows more. Course-edit, curriculum, media, pricing, grading, publish and live-class transitions must enforce prerequisites and permissions.
+- Admin overview returns actual user/course/ticket counts, signup series and attention items. Lists must agree with those counts and support documented filters/pagination.
+- Admin course approval/request-changes, invitations, category management and user access changes must persist and appear in the audit trail. Reject self-demotion/last-admin operations as documented.
+- Configure providers through the admin integration routes with write-only secrets, real test-and-enable results and sanitized errors. Never echo secrets in GET responses, audit details or screenshots.
+- Support moderation, refunds, certificate revocation/resend, privacy requests, exports, cohorts and settings need their documented authorization, background jobs and status transitions before their web controls are enabled.
+
+## 6. Concrete request shapes for core web actions
+
+### `POST /v1/instructor/courses` — `InstructorCourseCreateRequest`
+
+Authorization: `instructor+create_courses`. Idempotency: **optional**. Success: `201 InstructorCourse`.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `PATCH /v1/instructor/courses/{courseId}` — `InstructorCoursePatchRequest`
+
+Authorization: `instructor+create_courses@own_courses`. Idempotency: **none**. Success: `200 InstructorCourse`.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "subtitle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 160
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 300
+    },
+    "about": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 0,
+      "maxLength": 5000
+    },
+    "level": {
+      "$ref": "#/components/schemas/CourseLevel"
+    },
+    "categoryId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tagIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "maxItems": 10
+    },
+    "learnPoints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 120
+      },
+      "minItems": 0,
+      "maxItems": 8
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "description": "BCP 47 language tag, e.g. en-NG"
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `PUT /v1/instructor/courses/{courseId}/pricing` — `InstructorPricingPutRequest`
+
+Authorization: `instructor+create_courses@own_courses`. Idempotency: **none**. Success: `200 Pricing`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "price"
+  ],
+  "properties": {
+    "price": {
+      "$ref": "#/components/schemas/Money"
+    },
+    "listPrice": {
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/Money"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "strike-through (D-A8)"
+    },
+    "discount": {
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/PricingDiscountInput"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/instructor/courses/{courseId}/modules` — `InstructorModuleCreateRequest`
+
+Authorization: `instructor+create_courses@own_courses`. Idempotency: **none**. Success: `201 ModuleAuthoring`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "title"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/instructor/modules/{moduleId}/lessons` — `InstructorLessonCreateRequest`
+
+Authorization: `instructor+create_courses@own_courses`. Idempotency: **none**. Success: `201 LessonAuthoring`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "type": {
+      "$ref": "#/components/schemas/LessonType"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "isPreview": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `PUT /v1/instructor/submissions/{submissionId}/grade` — `GradeInput`
+
+Authorization: `instructor+grade_submissions@own_courses`. Idempotency: **none**. Success: `200 SubmissionDetail`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "score"
+  ],
+  "properties": {
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "description": "0..maxScore"
+    },
+    "feedback": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 5000
+    },
+    "rubricScores": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/RubricScore"
+      },
+      "minItems": 0,
+      "maxItems": 20
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/admin/invitations` — `AdminInvitationCreateRequest`
+
+Authorization: `admin`. Idempotency: **optional**. Success: `201 Invitation`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "email",
+    "role"
+  ],
+  "properties": {
+    "email": {
+      "type": "string",
+      "format": "email",
+      "maxLength": 254
+    },
+    "role": {
+      "$ref": "#/components/schemas/UserRole",
+      "default": "learner"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 500
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/admin/categories` — `AdminCategoryCreateRequest`
+
+Authorization: `admin`. Idempotency: **none**. Success: `201 Category`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "iconKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/admin/courses/{courseId}/request-changes` — `AdminCourseRequestChangesRequest`
+
+Authorization: `admin`. Idempotency: **none**. Success: `200 AdminCourseRow`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "comment"
+  ],
+  "properties": {
+    "comment": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `PATCH /v1/me` — `MePatchRequest`
+
+Authorization: `auth`. Idempotency: **none**. Success: `200 Me`.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "fullName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\+[1-9][0-9]{7,14}$"
+    },
+    "timezone": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "IANA time zone, e.g. Africa/Lagos"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "description": "BCP 47 language tag, e.g. en-NG"
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/me/orders` — `OrderCreateRequest`
+
+Authorization: `auth`. Idempotency: **required**. Success: `201 Order`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "paymentMethod"
+  ],
+  "properties": {
+    "paymentMethod": {
+      "$ref": "#/components/schemas/PaymentMethodType"
+    },
+    "savedPaymentMethodId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "charge a saved card"
+    },
+    "saveCard": {
+      "type": "boolean",
+      "description": "Save card for next time",
+      "default": false
+    },
+    "returnUrl": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "description": "deep link for hosted PSP pages"
+    },
+    "promoCode": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3,24}$"
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/support/tickets` — `TicketCreateRequest`
+
+Authorization: `auth`. Idempotency: **required**. Success: `201 Ticket`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "topic",
+    "subject",
+    "message"
+  ],
+  "properties": {
+    "topic": {
+      "$ref": "#/components/schemas/TicketTopic"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "attachmentUploadIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "maxItems": 5,
+      "description": "screenshot (Optional)"
+    },
+    "context": {
+      "$ref": "#/components/schemas/TicketContext"
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+### `POST /v1/support/tickets/{ticketId}/messages` — `TicketReplyRequest`
+
+Authorization: `auth@requester`. Idempotency: **optional**. Success: `201 TicketMessage`.
+
+```json
+{
+  "type": "object",
+  "required": [
+    "body"
+  ],
+  "properties": {
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "attachmentUploadIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "maxItems": 5
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## 7. Frontend status — do not assign these to the backend developer
+
+### Implemented in this checkout
+
+- A responsive sidebar/header workspace UI for learner, instructor and admin, with active routes, profile identity, role checks and consistent loading, empty and error states.
+- Staff authentication redirects to the corresponding **web** dashboard, not a message directing people to mobile apps.
+- Learner API-backed profile, notifications, enrollments, lessons, quizzes, written assignments, wishlist, cart/orders, certificates and support flows.
+- Instructor API-backed overview, courses, learners, grading queue, live-session list, discussions and announcements; course creation/basic editing/submission and submission grading controls.
+- Admin API-backed overview, people/course/category/invitation/payment/refund/certificate/support/integration/audit views; invitations/category creation and course approval/request-changes controls.
+- No production mock catalogue, identities, progress, grades, notifications, payment confirmations or verified certificates.
+
+### Still requires frontend implementation or expansion
+
+These are **not backend-only blockers**. Return correct APIs first, then complete/test the corresponding web controls:
+
+- Web invitation-token acceptance and a dedicated manager/cohort workspace are not implemented; learner sign-up must not be mistaken for a staff role grant.
+- Full instructor curriculum authoring/reordering, lesson/media upload and processing UI, thumbnail/resource management, pricing/discount editor, quiz/rubric authoring, certificate logo/signature/template editor and instructor profile/onboarding.
+- Browser file attachments for assignments and support, upload resume/progress, discussion reply views, announcement creation, live-session creation/booking/attendance/recording controls, and skill-check/sign-off workflows.
+- Full admin user role/suspension/session controls; secure step-up/MFA UI; refund approval/provider reconciliation; integration secret/test-enable forms; ticket moderation/replies; certificate revocation/resend; privacy requests, cohort management, settings, reports/exports and failure/retry controls.
+- Review/payment-provider retry/refund/receipt management, profile security/password/MFA/session management, and remaining account settings beyond the current profile/notification forms.
+- Pagination/search validation against real multi-page datasets, accessible keyboard behavior, attachment formats and external HLS CDN configuration.
+- Authenticated end-to-end tests for all three web roles. Only read-only, anonymous backend checks and signed-out UI/build checks have been completed without supplied role accounts.
+
+**A backend deployment cannot, on its own, make these absent web editors appear. Do not describe all features as launch-ready until both sides and the acceptance journeys below pass.**
+
+## 8. Acceptance checklist — return evidence, not screenshots of fixtures
+
+- [ ] Public pages use actual published data; zero results and API errors produce honest states.
+- [ ] A real learner can sign up, receive email, verify, log in, refresh, sign out, reset password and complete configured MFA/Google sign-in.
+- [ ] Learner attempts to read or mutate instructor/admin resources receive 403; anonymous requests receive 401; an instructor cannot access someone else's private course/student data.
+- [ ] An instructor creates a draft, adds real lessons/media/resources/assessment/pricing, resolves checklist issues and submits it for review.
+- [ ] An admin sees the review, requests changes with a comment, the instructor revises, the admin approves, and the public catalogue shows the approved course.
+- [ ] The learner's cart and wishlist persist across devices/sessions. Invalid promos fail. All displayed charge totals match provider/server amounts in the returned currency.
+- [ ] A provider test-mode payment creates exactly one paid order and enrollment after a verified webhook; duplicate webhooks/retries do not duplicate either. A failed/cancelled payment does not enroll the learner. Use an agreed real provider test environment, never fake frontend success.
+- [ ] The enrolled learner can play authorized HLS, resume after reload, save progress, use actual resources, complete/unlock lessons and receive real quiz/assignment grades.
+- [ ] Certification prerequisites are enforced. The instructor's real sign-off produces a real certificate/PDF; another user can verify the public code; revocation changes verification and download access.
+- [ ] Notifications/read state/preferences and support tickets/replies persist and remain correctly scoped.
+- [ ] Staff metrics, lists, audit records and search/pagination agree with database state. Sensitive actions require valid step-up tokens when specified.
+- [ ] Email, queue/video/PDF jobs, object storage and provider webhooks can fail/retry visibly without pretending success.
+- [ ] Final legal content is published. No test credentials, universal codes, fake counters or example transaction IDs are shipped to production.
+- [ ] Build/lint, anonymous/role API tests and all implemented web journeys pass on the actual deployment origin.
+
+For each completed item return: environment/build revision, operation and expected status, sanitized response shape or request ID, role used, and reproducible steps. Share secrets separately, not in issue comments or this file.
+
+## 9. Safe reproduction commands
+
+These commands are read-only. Set `API_URL` to the intended deployment. Tokens must be obtained through real authentication and supplied only in your local environment.
+
+```sh
+API_URL=https://16-170-53-222.sslip.io
+curl -i "$API_URL/v1/config"
+curl -i "$API_URL/v1/categories?limit=100"
+curl -i "$API_URL/v1/courses?limit=100&sort=popular"
+curl -i "$API_URL/v1/help/articles?limit=20"
+curl -i "$API_URL/v1/me/home" # Expected 401 without a token, not a collection-route 404.
+curl -i -H "Authorization: Bearer $LEARNER_TOKEN" "$API_URL/v1/me/home"
+curl -i -H "Authorization: Bearer $INSTRUCTOR_TOKEN" "$API_URL/v1/instructor/dashboard?range=30d"
+curl -i -H "Authorization: Bearer $ADMIN_TOKEN" "$API_URL/v1/admin/dashboard"
+```
+
+## 10. Complete existing-contract endpoint inventory
+
+The inventory below is copied from the published contract, **not a claim that every route is missing or already tested**. It includes all shared, learner, instructor, admin and webhook operations, so the backend team can map deployment work without inventing new endpoints. `reserved` means the contract explicitly permits 501 until implemented. Request/response names refer to exact schemas in the linked OpenAPI; concrete core request schemas are included above. Global auth and parameters must be combined with each operation's rules.
+
+
+### Shared / learner / public — 166 operations
+
+| Method / path | Permissions | JSON request | Success response | Idempotency / step-up | Status |
+| --- | --- | --- | --- | --- | --- |
+| `GET /v1/config` | public | No JSON body | 200 AppConfig | none | Implementation required for its enabled workflow |
+| `GET /v1/legal/{document}` | public | No JSON body | 200 LegalDocument | none | Implementation required for its enabled workflow |
+| `GET /v1/health/live` | public | No JSON body | 200 Health | none | Implementation required for its enabled workflow |
+| `GET /v1/health/ready` | public | No JSON body | 200 Health | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/signup` | public | AuthSignupRequest | 201 AuthSignupResponse | optional | Implementation required for its enabled workflow |
+| `POST /v1/auth/verify-email` | public | AuthVerifyEmailRequest | 200 AuthResult | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/verify-email/resend` | public | AuthVerifyEmailResendRequest | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/login` | public | AuthLoginRequest | 200 AuthResult | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/mfa/verify` | public | AuthMfaVerifyRequest | 200 AuthResult | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/refresh` | public | AuthRefreshRequest | 200 AuthTokens | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/logout` | auth | AuthLogoutRequest | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/password/forgot` | public | AuthPasswordForgotRequest | 202 Ok | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/password/reset` | public | AuthPasswordResetRequest | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/sso/discover` | public | AuthSsoDiscoverRequest | 200 SsoDiscovery | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/federated/start` | public | AuthFederatedStartRequest | 200 FederatedStart | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/federated/exchange` | public | AuthFederatedExchangeRequest | 200 AuthResult | none | Implementation required for its enabled workflow |
+| `GET /v1/auth/invitations/{token}` | public | No JSON body | 200 InvitationPreview | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/invitations/{token}/accept` | public | AuthInvitationAcceptRequest | 201 AuthResult | none | Implementation required for its enabled workflow |
+| `POST /v1/auth/step-up` | auth | AuthStepUpRequest | 200 StepUpResult | none | Implementation required for its enabled workflow |
+| `GET /v1/me` | auth | No JSON body | 200 Me | none | Implementation required for its enabled workflow |
+| `PATCH /v1/me` | auth | MePatchRequest | 200 Me | none | Implementation required for its enabled workflow |
+| `PUT /v1/me/avatar` | auth | MeAvatarSetRequest | 200 Me | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/avatar` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/me/interests` | auth | No JSON body | 200 InterestSet | none | Implementation required for its enabled workflow |
+| `PUT /v1/me/interests` | auth | MeInterestsPutRequest | 200 InterestSet | none | Implementation required for its enabled workflow |
+| `GET /v1/me/instructor-profile` | instructor | No JSON body | 200 InstructorProfile | none | Implementation required for its enabled workflow |
+| `PUT /v1/me/instructor-profile` | instructor | InstructorProfileInput | 200 InstructorProfile | none | Implementation required for its enabled workflow |
+| `GET /v1/me/security` | auth | No JSON body | 200 SecuritySummary | none | Implementation required for its enabled workflow |
+| `POST /v1/me/password` | auth | MePasswordChangeRequest | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/me/mfa/totp/setup` | auth | No JSON body | 200 TotpSetup | none | Implementation required for its enabled workflow |
+| `POST /v1/me/mfa/totp/verify` | auth | MeMfaTotpVerifyRequest | 200 SecuritySummary | none | Implementation required for its enabled workflow |
+| `POST /v1/me/mfa/disable` | auth | MeMfaDisableRequest | 200 SecuritySummary | none / **step-up required** | Implementation required for its enabled workflow |
+| `GET /v1/me/sessions` | auth | No JSON body | 200 SessionPage | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/sessions/{sessionId}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/me/sessions/revoke-others` | auth | No JSON body | 200 MeSessionsRevokeOthersResponse | none | Implementation required for its enabled workflow |
+| `POST /v1/me/devices` | auth | MeDevicesRegisterRequest | 201 PushDevice | optional | Implementation required for its enabled workflow |
+| `DELETE /v1/me/devices/{deviceId}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/me/notification-preferences` | auth | No JSON body | 200 NotificationPreferences | none | Implementation required for its enabled workflow |
+| `PUT /v1/me/notification-preferences` | auth | MeNotificationPreferencesPutRequest | 200 NotificationPreferences | none | Implementation required for its enabled workflow |
+| `GET /v1/me/identities` | auth | No JSON body | 200 IdentityPage | none | Implementation required for its enabled workflow |
+| `POST /v1/me/identities/{provider}/link` | auth | MeIdentityLinkStartRequest | 200 FederatedStart | none | Implementation required for its enabled workflow |
+| `POST /v1/me/identities/{provider}/link/complete` | auth | MeIdentityLinkCompleteRequest | 200 Identity | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/identities/{provider}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/me/privacy-requests` | auth | No JSON body | 200 PrivacyRequestPage | none | Implementation required for its enabled workflow |
+| `POST /v1/me/privacy-requests` | auth | MePrivacyRequestCreateRequest | 201 PrivacyRequest | optional / conditional step-up | Implementation required for its enabled workflow |
+| `GET /v1/me/privacy-requests/{requestId}` | auth | No JSON body | 200 PrivacyRequest | none | Implementation required for its enabled workflow |
+| `GET /v1/me/payment-methods` | auth | No JSON body | 200 SavedCardPage | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/payment-methods/{paymentMethodId}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/uploads` | auth | UploadsCreateRequest | 201 Upload | optional | Implementation required for its enabled workflow |
+| `GET /v1/uploads/{uploadId}` | auth | No JSON body | 200 Upload | none | Implementation required for its enabled workflow |
+| `DELETE /v1/uploads/{uploadId}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/uploads/{uploadId}/parts` | auth | UploadsPartUrlsRequest | 200 PartUrls | none | Implementation required for its enabled workflow |
+| `GET /v1/uploads/{uploadId}/parts` | auth | No JSON body | 200 UploadedParts | none | Implementation required for its enabled workflow |
+| `POST /v1/uploads/{uploadId}/complete` | auth | UploadsCompleteRequest | 202 Upload | none | Implementation required for its enabled workflow |
+| `PUT /v1/uploads/{uploadId}/parts/{partNumber}` | public | application/octet-stream | 200 UploadPart | none | Implementation required for its enabled workflow |
+| `GET /v1/media/{assetId}/{file}` | public | No JSON body | 200 application/vnd.apple.mpegurl, video/mp2t, image/jpeg | none | Implementation required for its enabled workflow |
+| `GET /v1/categories` | public | No JSON body | 200 CategoryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/courses` | public | No JSON body | 200 CoursesListResponse | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/facets` | public | No JSON body | 200 CourseFacets | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/suggestions` | public | No JSON body | 200 SuggestionPage | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/recommended` | auth | No JSON body | 200 CourseCardPage | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/featured` | public | No JSON body | 200 CourseCardPage | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/{courseId}` | public | No JSON body | 200 CourseDetail | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/{courseId}/curriculum` | public | No JSON body | 200 CurriculumOutline | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/{courseId}/reviews` | public | No JSON body | 200 CourseReviewsListResponse | none | Implementation required for its enabled workflow |
+| `PUT /v1/courses/{courseId}/reviews/me` | learner | CourseReviewPutRequest | 200 Review | none | Implementation required for its enabled workflow |
+| `DELETE /v1/courses/{courseId}/reviews/me` | learner | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/{courseId}/similar` | public | No JSON body | 200 CourseCardPage | none | Implementation required for its enabled workflow |
+| `GET /v1/instructors/{instructorId}` | public | No JSON body | 200 InstructorPublicProfile | none | Implementation required for its enabled workflow |
+| `GET /v1/instructors/{instructorId}/courses` | public | No JSON body | 200 CourseCardPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/home` | learner | No JSON body | 200 HomeFeed | none | Implementation required for its enabled workflow |
+| `GET /v1/me/wishlist` | auth | No JSON body | 200 CourseCardPage | none | Implementation required for its enabled workflow |
+| `PUT /v1/me/wishlist/{courseId}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/wishlist/{courseId}` | auth | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/me/wishlist/{courseId}/move-to-cart` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `GET /v1/me/cart` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `POST /v1/me/cart/items` | auth | CartItemAddRequest | 200 Cart | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/cart/items/{courseId}` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `POST /v1/me/cart/items/{courseId}/save-for-later` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `POST /v1/me/cart/saved/{courseId}/move-to-cart` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/cart/saved/{courseId}` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `POST /v1/me/cart/promo` | auth | CartPromoApplyRequest | 200 Cart | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/cart/promo` | auth | No JSON body | 200 Cart | none | Implementation required for its enabled workflow |
+| `POST /v1/me/cart/merge` | auth | CartMergeRequest | 200 Cart | none | Implementation required for its enabled workflow |
+| `POST /v1/cart/quote` | public | CartQuoteRequest | 200 CartQuote | none | Implementation required for its enabled workflow |
+| `POST /v1/me/orders` | auth | OrderCreateRequest | 201 Order | required | Implementation required for its enabled workflow |
+| `GET /v1/me/orders` | auth | No JSON body | 200 OrderSummaryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/orders/{orderId}` | auth | No JSON body | 200 Order | none | Implementation required for its enabled workflow |
+| `POST /v1/me/orders/{orderId}/payments` | auth | OrderPaymentCreateRequest | 201 Order | required | Implementation required for its enabled workflow |
+| `POST /v1/me/orders/{orderId}/cancel` | auth | No JSON body | 200 Order | none | Implementation required for its enabled workflow |
+| `GET /v1/me/orders/{orderId}/receipt` | auth | No JSON body | 200 Receipt | none | Implementation required for its enabled workflow |
+| `POST /v1/me/orders/{orderId}/receipt/resend` | auth | No JSON body | 202 Ok | none | Implementation required for its enabled workflow |
+| `GET /v1/me/orders/{orderId}/refund-eligibility` | auth | No JSON body | 200 RefundEligibility | none | Implementation required for its enabled workflow |
+| `POST /v1/me/orders/{orderId}/refund-requests` | auth | RefundRequestCreateRequest | 201 Refund | required | Implementation required for its enabled workflow |
+| `GET /v1/me/refunds` | auth | No JSON body | 200 RefundPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/enrollments` | learner | No JSON body | 200 EnrollmentPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/enrollments/{enrollmentId}` | learner | No JSON body | 200 Enrollment | none | Implementation required for its enabled workflow |
+| `GET /v1/me/enrollments/{enrollmentId}/certification` | learner | No JSON body | 200 CertificationProgress | none | Implementation required for its enabled workflow |
+| `GET /v1/lessons/{lessonId}` | learner@enrolled | No JSON body | 200 Lesson | none | Implementation required for its enabled workflow |
+| `GET /v1/lessons/{lessonId}/playback` | public | No JSON body | 200 Playback | none | Implementation required for its enabled workflow |
+| `PUT /v1/lessons/{lessonId}/progress` | learner@enrolled | LessonProgressPutRequest | 200 ProgressAck | none | Implementation required for its enabled workflow |
+| `POST /v1/lessons/{lessonId}/complete` | learner@enrolled | No JSON body | 200 CompleteResult | none | Implementation required for its enabled workflow |
+| `GET /v1/lessons/{lessonId}/resources` | learner@enrolled | No JSON body | 200 LessonResourcePage | none | Implementation required for its enabled workflow |
+| `POST /v1/lessons/{lessonId}/issues` | learner@enrolled | LessonIssueCreateRequest | 201 LessonIssueCreateResponse | optional | Implementation required for its enabled workflow |
+| `GET /v1/me/grades` | learner | No JSON body | 200 GradePage | none | Implementation required for its enabled workflow |
+| `GET /v1/lessons/{lessonId}/discussion` | learner@enrolled, instructor@own_courses | No JSON body | 200 DiscussionThreadPage | none | Implementation required for its enabled workflow |
+| `POST /v1/lessons/{lessonId}/discussion` | learner@enrolled | DiscussionCreateRequest | 201 DiscussionThread | optional | Implementation required for its enabled workflow |
+| `GET /v1/discussions/{threadId}` | learner@enrolled, instructor@own_courses, admin | No JSON body | 200 DiscussionThreadDetail | none | Implementation required for its enabled workflow |
+| `POST /v1/discussions/{threadId}/replies` | learner@enrolled, instructor@own_courses | DiscussionReplyCreateRequest | 201 DiscussionReply | optional | Implementation required for its enabled workflow |
+| `DELETE /v1/discussions/{threadId}/replies/{replyId}` | learner@self, instructor@own_courses, admin | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/quizzes/{quizId}` | learner@enrolled | No JSON body | 200 QuizInfo | none | Implementation required for its enabled workflow |
+| `POST /v1/quizzes/{quizId}/attempts` | learner@enrolled | No JSON body | 200 QuizAttempt | required | Implementation required for its enabled workflow |
+| `GET /v1/quizzes/{quizId}/attempts` | learner@enrolled | No JSON body | 200 QuizAttemptSummaryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/quiz-attempts/{attemptId}` | learner@enrolled | No JSON body | 200 QuizAttempt | none | Implementation required for its enabled workflow |
+| `PUT /v1/quiz-attempts/{attemptId}/answers/{questionId}` | learner@enrolled | QuizAnswerPutRequest | 200 QuizAnswerPutResponse | none | Implementation required for its enabled workflow |
+| `POST /v1/quiz-attempts/{attemptId}/sync` | learner@enrolled | QuizAttemptSyncRequest | 200 SyncResult | optional | Implementation required for its enabled workflow |
+| `POST /v1/quiz-attempts/{attemptId}/submit` | learner@enrolled | No JSON body | 200 QuizResult | optional | Implementation required for its enabled workflow |
+| `GET /v1/quiz-attempts/{attemptId}/review` | learner@enrolled | No JSON body | 200 QuizReview | none | Implementation required for its enabled workflow |
+| `GET /v1/assignments/{assignmentId}` | learner@enrolled | No JSON body | 200 Assignment | none | Implementation required for its enabled workflow |
+| `POST /v1/assignments/{assignmentId}/submissions` | learner@enrolled | AssignmentSubmitRequest | 201 SubmissionLearner | required | Implementation required for its enabled workflow |
+| `GET /v1/assignments/{assignmentId}/submissions` | learner@enrolled | No JSON body | 200 SubmissionLearnerPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/submissions/{submissionId}` | learner@self | No JSON body | 200 SubmissionLearner | none | Implementation required for its enabled workflow |
+| `GET /v1/me/enrollments/{enrollmentId}/assessments` | learner | No JSON body | 200 SkillCheckOverview | none | Implementation required for its enabled workflow |
+| `POST /v1/me/assessment-attempts/{attemptId}/start` | learner@self | No JSON body | 200 AssessmentAttemptStart | optional | Implementation required for its enabled workflow |
+| `POST /v1/me/assessment-attempts/{attemptId}/submit` | learner@self | AssessmentAttemptSubmitRequest | 200 AssessmentAttempt | optional | Implementation required for its enabled workflow |
+| `GET /v1/me/assessment-attempts/{attemptId}` | learner@self | No JSON body | 200 AssessmentAttempt | none | Implementation required for its enabled workflow |
+| `GET /v1/courses/{courseId}/live-sessions` | learner@enrolled | No JSON body | 200 LiveSessionPage | none | Implementation required for its enabled workflow |
+| `GET /v1/live-sessions/{sessionId}` | auth | No JSON body | 200 LiveSession | none | Implementation required for its enabled workflow |
+| `POST /v1/live-sessions/{sessionId}/bookings` | learner@enrolled | LiveBookingCreateRequest | 201 Booking | required | Implementation required for its enabled workflow |
+| `POST /v1/live-sessions/{sessionId}/waitlist` | learner@enrolled | No JSON body | 201 Booking | required | Implementation required for its enabled workflow |
+| `GET /v1/me/bookings` | learner | No JSON body | 200 BookingPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/bookings/{bookingId}` | learner@self | No JSON body | 200 Booking | none | Implementation required for its enabled workflow |
+| `PATCH /v1/me/bookings/{bookingId}` | learner@self | BookingPatchRequest | 200 Booking | none | Implementation required for its enabled workflow |
+| `DELETE /v1/me/bookings/{bookingId}` | learner@self | No JSON body | 200 Booking | none | Implementation required for its enabled workflow |
+| `POST /v1/me/bookings/{bookingId}/join` | learner@self | No JSON body | 200 JoinInfo | none | Implementation required for its enabled workflow |
+| `GET /v1/me/bookings/{bookingId}/calendar.ics` | learner@self | No JSON body | 200 text/calendar | none | Implementation required for its enabled workflow |
+| `GET /v1/live-sessions/{sessionId}/recordings` | learner@enrolled, instructor@own_courses, admin | No JSON body | 200 RecordingPage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/certificates` | learner | No JSON body | 200 CertificatePage | none | Implementation required for its enabled workflow |
+| `GET /v1/me/certificates/{certificateId}` | learner@self | No JSON body | 200 Certificate | none | Implementation required for its enabled workflow |
+| `GET /v1/me/certificates/{certificateId}/download` | learner@self | No JSON body | 200 CertificateDownload | none | Implementation required for its enabled workflow |
+| `GET /v1/certificates/verify/{code}` | public | No JSON body | 200 CertificateVerification | none | Implementation required for its enabled workflow |
+| `GET /v1/conversations` | auth | No JSON body | 200 ConversationPage | none | Implementation required for its enabled workflow |
+| `POST /v1/conversations` | auth | ConversationCreateRequest | 201 Conversation | optional | Implementation required for its enabled workflow |
+| `GET /v1/conversations/{conversationId}` | auth@participant | No JSON body | 200 Conversation | none | Implementation required for its enabled workflow |
+| `GET /v1/conversations/{conversationId}/messages` | auth@participant | No JSON body | 200 MessagePage | none | Implementation required for its enabled workflow |
+| `POST /v1/conversations/{conversationId}/messages` | auth@participant | MessageSendRequest | 201 Message | optional | Implementation required for its enabled workflow |
+| `POST /v1/conversations/{conversationId}/read` | auth@participant | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/notifications` | auth | No JSON body | 200 NotificationPage | none | Implementation required for its enabled workflow |
+| `GET /v1/notifications/unread-count` | auth | No JSON body | 200 UnreadCount | none | Implementation required for its enabled workflow |
+| `POST /v1/notifications/{notificationId}/read` | auth@self | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/notifications/read-all` | auth | No JSON body | 200 NotificationReadAllResponse | none | Implementation required for its enabled workflow |
+| `GET /v1/help/categories` | public | No JSON body | 200 HelpCategoryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/help/articles` | public | No JSON body | 200 HelpArticleSummaryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/help/categories/{categoryId}/articles` | public | No JSON body | 200 HelpArticleSummaryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/help/articles/{articleId}` | public | No JSON body | 200 HelpArticle | none | Implementation required for its enabled workflow |
+| `POST /v1/help/articles/{articleId}/feedback` | public | HelpArticleFeedbackRequest | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/feedback` | auth | FeedbackCreateRequest | 201 FeedbackCreateResponse | optional | Implementation required for its enabled workflow |
+| `GET /v1/support/topics` | public | No JSON body | 200 SupportTopicItemPage | none | Implementation required for its enabled workflow |
+| `GET /v1/support/tickets` | auth | No JSON body | 200 TicketSummaryPage | none | Implementation required for its enabled workflow |
+| `POST /v1/support/tickets` | auth | TicketCreateRequest | 201 Ticket | required | Implementation required for its enabled workflow |
+| `GET /v1/support/tickets/{ticketId}` | auth@requester | No JSON body | 200 Ticket | none | Implementation required for its enabled workflow |
+| `PATCH /v1/support/tickets/{ticketId}` | auth@requester | TicketSetStatusRequest | 200 Ticket | none | Implementation required for its enabled workflow |
+| `POST /v1/support/tickets/{ticketId}/messages` | auth@requester | TicketReplyRequest | 201 TicketMessage | optional | Implementation required for its enabled workflow |
+| `GET /v1/exports/{exportId}` | auth@requester, admin | No JSON body | 200 Export | none | Implementation required for its enabled workflow |
+| `POST /v1/exports/{exportId}/share-link` | auth@requester, admin | No JSON body | 200 ShareLink | none | Implementation required for its enabled workflow |
+| `POST /v1/exports/{exportId}/retry` | auth@requester, admin | No JSON body | 202 JobRef | none | Implementation required for its enabled workflow |
+
+### Instructor — 70 operations
+
+| Method / path | Permissions | JSON request | Success response | Idempotency / step-up | Status |
+| --- | --- | --- | --- | --- | --- |
+| `GET /v1/instructor/dashboard` | instructor | No JSON body | 200 InstructorDashboard | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses` | instructor@own_courses | No JSON body | 200 InstructorCourseRowPage | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/courses` | instructor+create_courses | InstructorCourseCreateRequest | 201 InstructorCourse | optional | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}` | instructor@own_courses | No JSON body | 200 InstructorCourse | none | Implementation required for its enabled workflow |
+| `PATCH /v1/instructor/courses/{courseId}` | instructor+create_courses@own_courses | InstructorCoursePatchRequest | 200 InstructorCourse | none | Implementation required for its enabled workflow |
+| `DELETE /v1/instructor/courses/{courseId}` | instructor+create_courses@own_courses | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}/setup` | instructor@own_courses | No JSON body | 200 CourseSetup | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}/publish-checklist` | instructor@own_courses | No JSON body | 200 PublishChecklist | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/courses/{courseId}/publish` | instructor+create_courses@own_courses | No JSON body | 200 InstructorCourse | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/courses/{courseId}/unpublish` | instructor+create_courses@own_courses | InstructorCourseUnpublishRequest | 200 InstructorCourse | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}/pricing` | instructor@own_courses | No JSON body | 200 Pricing | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/courses/{courseId}/pricing` | instructor+create_courses@own_courses | InstructorPricingPutRequest | 200 Pricing | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/courses/{courseId}/thumbnail` | instructor+create_courses@own_courses | InstructorThumbnailPutRequest | 200 InstructorCourse | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}/curriculum` | instructor@own_courses | No JSON body | 200 CurriculumAuthoring | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/courses/{courseId}/modules` | instructor+create_courses@own_courses | InstructorModuleCreateRequest | 201 ModuleAuthoring | none | Implementation required for its enabled workflow |
+| `PATCH /v1/instructor/modules/{moduleId}` | instructor+create_courses@own_courses | InstructorModulePatchRequest | 200 ModuleAuthoring | none | Implementation required for its enabled workflow |
+| `DELETE /v1/instructor/modules/{moduleId}` | instructor+create_courses@own_courses | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/courses/{courseId}/modules/order` | instructor+create_courses@own_courses | InstructorModulesReorderRequest | 200 CurriculumAuthoring | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/modules/{moduleId}/lessons` | instructor+create_courses@own_courses | InstructorLessonCreateRequest | 201 LessonAuthoring | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/modules/{moduleId}/lessons/from-uploads` | instructor+create_courses@own_courses | InstructorLessonsFromUploadsRequest | 201 LessonAuthoringPage | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/lessons/{lessonId}` | instructor@own_courses | No JSON body | 200 LessonAuthoring | none | Implementation required for its enabled workflow |
+| `PATCH /v1/instructor/lessons/{lessonId}` | instructor+create_courses@own_courses | InstructorLessonPatchRequest | 200 LessonAuthoring | none | Implementation required for its enabled workflow |
+| `DELETE /v1/instructor/lessons/{lessonId}` | instructor+create_courses@own_courses | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/modules/{moduleId}/lessons/order` | instructor+create_courses@own_courses | InstructorLessonsReorderRequest | 200 ModuleAuthoring | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/lessons/{lessonId}/move` | instructor+create_courses@own_courses | InstructorLessonMoveRequest | 200 CurriculumAuthoring | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/lessons/{lessonId}/video` | instructor+create_courses@own_courses | InstructorLessonVideoPutRequest | 200 LessonAuthoring | none | Implementation required for its enabled workflow |
+| `DELETE /v1/instructor/lessons/{lessonId}/video` | instructor+create_courses@own_courses | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/lessons/{lessonId}/document` | instructor+create_courses@own_courses | InstructorLessonDocumentPutRequest | 200 LessonAuthoring | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/lessons/{lessonId}/resources` | instructor+create_courses@own_courses | InstructorResourceCreateRequest | 201 LessonResource | none | Implementation required for its enabled workflow |
+| `DELETE /v1/instructor/lessons/{lessonId}/resources/{resourceId}` | instructor+create_courses@own_courses | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/quizzes/{quizId}` | instructor@own_courses | No JSON body | 200 QuizBuilder | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/quizzes/{quizId}` | instructor+create_courses@own_courses | QuizBuilderPutRequest | 200 QuizBuilder | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/quizzes/{quizId}/questions` | instructor+create_courses@own_courses | QuestionInput | 201 QuestionAuthoring | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/quizzes/{quizId}/questions/{questionId}` | instructor+create_courses@own_courses | QuestionInput | 200 QuestionAuthoring | none | Implementation required for its enabled workflow |
+| `DELETE /v1/instructor/quizzes/{quizId}/questions/{questionId}` | instructor+create_courses@own_courses | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/quizzes/{quizId}/questions/order` | instructor+create_courses@own_courses | QuizQuestionsReorderRequest | 200 QuizBuilder | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/assessments/{assessmentId}` | instructor@own_courses | No JSON body | 200 AssessmentBuilder | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/assessments/{assessmentId}` | instructor+create_courses@own_courses | AssessmentBuilderPutRequest | 200 AssessmentBuilder | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/assessments/{assessmentId}/rubric` | instructor@own_courses | No JSON body | 200 Rubric | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/assessments/{assessmentId}/rubric` | instructor+create_courses@own_courses | RubricPutRequest | 200 Rubric | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}/skill-check` | instructor@own_courses | No JSON body | 200 SkillCheckConfig | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/courses/{courseId}/skill-check` | instructor+create_courses@own_courses | SkillCheckConfigPutRequest | 200 SkillCheckConfig | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/submissions` | instructor+grade_submissions@own_courses | No JSON body | 200 GradingQueueItemPage | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/submissions/{submissionId}` | instructor+grade_submissions@own_courses | No JSON body | 200 SubmissionDetail | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/submissions/{submissionId}/grade` | instructor+grade_submissions@own_courses | GradeInput | 200 SubmissionDetail | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/quiz-attempts/{attemptId}` | instructor+grade_submissions@own_courses | No JSON body | 200 QuizGradingDetail | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/quiz-attempts/{attemptId}/grade` | instructor+grade_submissions@own_courses | QuizGradingSaveRequest | 200 QuizResult | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/assessment-attempts/{attemptId}` | instructor+grade_submissions@own_courses | No JSON body | 200 InstructorAttemptDetail | none | Implementation required for its enabled workflow |
+| `PATCH /v1/instructor/assessment-attempts/{attemptId}` | instructor+create_courses@own_courses | SkillCheckAttemptScheduleRequest | 200 AssessmentAttempt | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/assessment-attempts/{attemptId}/review` | instructor+grade_submissions@own_courses | SkillCheckAttemptReviewRequest | 200 AssessmentAttempt | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/enrollments/{enrollmentId}/signoff` | instructor+grade_submissions@own_courses | No JSON body | 200 CertificationProgress | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/students` | instructor@own_courses | No JSON body | 200 StudentRowPage | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/students/{learnerId}` | instructor@own_courses | No JSON body | 200 StudentDetail | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/discussions` | instructor@own_courses | No JSON body | 200 DiscussionThreadPage | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/announcements` | instructor+send_announcements@own_courses | No JSON body | 200 AnnouncementPage | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/announcements` | instructor+send_announcements@own_courses | InstructorAnnouncementCreateRequest | 201 Announcement | required | Implementation required for its enabled workflow |
+| `GET /v1/instructor/announcements/{announcementId}` | instructor+send_announcements@own_courses | No JSON body | 200 Announcement | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/live-sessions` | instructor@own_courses | No JSON body | 200 InstructorLiveListResponse | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/live-sessions` | instructor+create_courses@own_courses | InstructorLiveCreateRequest | 201 LiveSession | required | Implementation required for its enabled workflow |
+| `GET /v1/instructor/live-sessions/{sessionId}` | instructor@own_courses | No JSON body | 200 LiveSession | none | Implementation required for its enabled workflow |
+| `PATCH /v1/instructor/live-sessions/{sessionId}` | instructor+create_courses@own_courses | InstructorLivePatchRequest | 200 LiveSession | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/live-sessions/{sessionId}/cancel` | instructor+create_courses@own_courses | InstructorLiveCancelRequest | 200 LiveSession | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/live-sessions/{sessionId}/join` | instructor@own_courses | No JSON body | 200 JoinInfo | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/live-sessions/{sessionId}/join-link` | instructor@own_courses | No JSON body | 200 InstructorLiveShareLinkResponse | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/live-sessions/{sessionId}/end` | instructor@own_courses | No JSON body | 200 LiveSession | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/live-sessions/{sessionId}/attendees` | instructor@own_courses | No JSON body | 200 AttendeePage | none | Implementation required for its enabled workflow |
+| `GET /v1/instructor/courses/{courseId}/certificate-template` | instructor@own_courses | No JSON body | 200 CertificateTemplate | none | Implementation required for its enabled workflow |
+| `PUT /v1/instructor/courses/{courseId}/certificate-template` | instructor+create_courses@own_courses | CertTemplatePutRequest | 200 CertificateTemplate | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/courses/{courseId}/certificate-template/preview` | instructor+create_courses@own_courses | CertTemplatePreviewRequest | 200 CertificateDownload | none | Implementation required for its enabled workflow |
+| `POST /v1/instructor/exports` | instructor+export_reports@own_courses | InstructorExportCreateRequest | 202 JobRef | required | Implementation required for its enabled workflow |
+
+### Admin — 118 operations
+
+| Method / path | Permissions | JSON request | Success response | Idempotency / step-up | Status |
+| --- | --- | --- | --- | --- | --- |
+| `GET /v1/admin/dashboard` | admin | No JSON body | 200 AdminDashboard | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/attention` | admin | No JSON body | 200 AttentionItemPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/badges` | admin, manager@own_cohorts | No JSON body | 200 AdminBadges | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/users` | admin, instructor+view_all_users | No JSON body | 200 AdminUserRowPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/users/{userId}` | admin, instructor+view_all_users | No JSON body | 200 AdminUser | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/users/{userId}` | admin | AdminUserPatchRequest | 200 AdminUser | none / conditional step-up | Implementation required for its enabled workflow |
+| `POST /v1/admin/users/{userId}/suspend` | admin | AdminUserSuspendRequest | 200 AdminUser | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/users/{userId}/unsuspend` | admin | No JSON body | 200 AdminUser | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/users/{userId}/password-reset` | admin | No JSON body | 202 Ok | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/users/{userId}/revoke-sessions` | admin | No JSON body | 200 AdminUserSessionsRevokeResponse | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/users/{userId}/enrollments` | admin, instructor+view_all_users | No JSON body | 200 EnrollmentPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/users/bulk` | admin | AdminUsersBulkRequest | 200 BulkResult | optional / conditional step-up | Implementation required for its enabled workflow |
+| `GET /v1/admin/learner-picker` | admin, manager@own_cohorts | No JSON body | 200 PickerRowPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/enrollments` | admin | AdminEnrollmentCreateRequest | 201 Enrollment | optional | Implementation required for its enabled workflow |
+| `POST /v1/admin/enrollments/{enrollmentId}/revoke` | admin | AdminEnrollmentRevokeRequest | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/invitations` | admin | No JSON body | 200 InvitationPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/invitations` | admin | AdminInvitationCreateRequest | 201 Invitation | optional | Implementation required for its enabled workflow |
+| `POST /v1/admin/invitations/{invitationId}/resend` | admin | No JSON body | 200 Invitation | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/invitations/{invitationId}/revoke` | admin | No JSON body | 200 Invitation | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/roles` | admin | No JSON body | 200 RolePermissionsPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/roles/{role}` | admin | No JSON body | 200 RolePermissions | none | Implementation required for its enabled workflow |
+| `PUT /v1/admin/roles/{role}/permissions` | admin | AdminRolePermissionsPutRequest | 200 RolePermissions | none / **step-up required** | Implementation required for its enabled workflow |
+| `GET /v1/admin/courses` | admin | No JSON body | 200 AdminCourseRowPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/courses/{courseId}` | admin | No JSON body | 200 AdminCourseDetail | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/courses/{courseId}` | admin | No JSON body | 204 empty body | none / **step-up required** | Implementation required for its enabled workflow |
+| `POST /v1/admin/courses/{courseId}/approve` | admin | No JSON body | 200 AdminCourseRow | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/courses/{courseId}/request-changes` | admin | AdminCourseRequestChangesRequest | 200 AdminCourseRow | none | Implementation required for its enabled workflow |
+| `PUT /v1/admin/courses/{courseId}/featured` | admin | AdminCourseFeatureRequest | 200 AdminCourseRow | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/courses/{courseId}/unpublish` | admin | AdminCourseUnpublishRequest | 200 AdminCourseRow | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/categories` | admin | No JSON body | 200 CategoryPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/categories` | admin | AdminCategoryCreateRequest | 201 Category | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/categories/{categoryId}` | admin | AdminCategoryPatchRequest | 200 Category | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/categories/{categoryId}` | admin | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/tags` | admin | No JSON body | 200 TagPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/tags` | admin | AdminTagCreateRequest | 201 Tag | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/tags/{tagId}` | admin | AdminTagPatchRequest | 200 Tag | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/tags/{tagId}` | admin | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/imports` | admin, manager@own_cohorts | AdminImportCreateRequest | 201 CsvImport | optional | Implementation required for its enabled workflow |
+| `GET /v1/admin/imports/{importId}` | admin, manager@own_cohorts | No JSON body | 200 CsvImport | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/imports/{importId}` | admin, manager@own_cohorts | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/imports/{importId}/errors.csv` | admin, manager@own_cohorts | No JSON body | 200 text/csv | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/imports/templates/{kind}.csv` | admin, manager@own_cohorts | No JSON body | 200 text/csv | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/imports/{importId}/commit` | admin, manager@own_cohorts | AdminImportCommitRequest | 202 JobRef | required | Implementation required for its enabled workflow |
+| `GET /v1/admin/payments` | admin, instructor+manage_payments@own_courses | No JSON body | 200 AdminPaymentPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/payments/{paymentId}` | admin, instructor+manage_payments@own_courses | No JSON body | 200 AdminPayment | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/receipts` | admin | No JSON body | 200 ReceiptPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/receipts/{receiptId}` | admin | No JSON body | 200 Receipt | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/refunds` | admin | No JSON body | 200 RefundPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/payments/{paymentId}/refunds` | admin | AdminRefundCreateRequest | 202 Refund | required / **step-up required** | Implementation required for its enabled workflow |
+| `POST /v1/admin/refunds/{refundId}/approve` | admin | No JSON body | 202 Refund | required / **step-up required** | Implementation required for its enabled workflow |
+| `POST /v1/admin/refunds/{refundId}/reject` | admin | AdminRefundRejectRequest | 200 Refund | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/promo-codes` | admin, instructor+manage_payments@own_courses | No JSON body | 200 PromoCodePage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/promo-codes` | admin | AdminPromoCreateRequest | 201 PromoCode | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/promo-codes/{promoId}` | admin, instructor+manage_payments@own_courses | No JSON body | 200 PromoCode | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/promo-codes/{promoId}` | admin | AdminPromoPatchRequest | 200 PromoCode | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/promo-codes/{promoId}` | admin | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/audit-logs` | admin | No JSON body | 200 AuditEntryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/audit-logs/{auditId}` | admin | No JSON body | 200 AuditEntry | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/integrations` | admin | No JSON body | 200 IntegrationSummaryPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/integrations/{key}` | admin | No JSON body | 200 Integration | none | Implementation required for its enabled workflow |
+| `PUT /v1/admin/integrations/{key}` | admin | IntegrationConfigInput | 200 Integration | none / **step-up required** | Implementation required for its enabled workflow |
+| `POST /v1/admin/integrations/{key}/test-and-enable` | admin | No JSON body | 200 Integration | none / **step-up required** | Implementation required for its enabled workflow |
+| `POST /v1/admin/integrations/{key}/disable` | admin | No JSON body | 200 Integration | none / **step-up required** | Implementation required for its enabled workflow |
+| `GET /v1/admin/sso-connections` | admin | No JSON body | 200 SsoConnectionPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/sso-connections` | admin | SsoConnectionInput | 201 SsoConnection | none / **step-up required** | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/sso-connections/{connectionId}` | admin | AdminSsoPatchRequest | 200 SsoConnection | none / **step-up required** | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/sso-connections/{connectionId}` | admin | No JSON body | 204 empty body | none / **step-up required** | Implementation required for its enabled workflow |
+| `GET /v1/admin/settings` | admin | No JSON body | 200 PlatformSettings | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/settings` | admin | AdminSettingsPatchRequest | 200 PlatformSettings | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/support/tickets` | admin | No JSON body | 200 AdminTicketRowPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/support/tickets/{ticketId}` | admin | No JSON body | 200 Ticket | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/support/tickets/{ticketId}` | admin | AdminTicketPatchRequest | 200 Ticket | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/support/tickets/{ticketId}/messages` | admin | AdminTicketReplyRequest | 201 TicketMessage | optional | Implementation required for its enabled workflow |
+| `POST /v1/admin/support/tickets/{ticketId}/solve` | admin | No JSON body | 200 Ticket | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/support/tickets/{ticketId}/reopen` | admin | No JSON body | 200 Ticket | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/help/articles` | admin | No JSON body | 200 AdminHelpArticlePage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/help/articles` | admin | HelpArticleInput | 201 AdminHelpArticle | none | Implementation required for its enabled workflow |
+| `PUT /v1/admin/help/articles/{articleId}` | admin | HelpArticleInput | 200 AdminHelpArticle | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/help/articles/{articleId}` | admin | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/help/categories` | admin | HelpCategoryInput | 201 HelpCategory | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/help/categories/{categoryId}` | admin | AdminHelpCategoryPatchRequest | 200 HelpCategory | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/help/categories/{categoryId}` | admin | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/announcements` | admin, manager@own_cohorts | No JSON body | 200 AnnouncementPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/announcements` | admin, manager@own_cohorts | AdminAnnouncementCreateRequest | 201 Announcement | required | Implementation required for its enabled workflow |
+| `GET /v1/admin/announcements/{announcementId}` | admin, manager@own_cohorts | No JSON body | 200 Announcement | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/announcements/{announcementId}` | admin, manager@own_cohorts | AdminAnnouncementPatchRequest | 200 Announcement | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/announcements/{announcementId}` | admin, manager@own_cohorts | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/announcements/{announcementId}/send` | admin, manager@own_cohorts | No JSON body | 200 Announcement | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/privacy-requests` | admin | No JSON body | 200 PrivacyRequestPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/privacy-requests/{requestId}` | admin | No JSON body | 200 PrivacyRequest | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/privacy-requests/{requestId}/approve` | admin | No JSON body | 202 JobRef | required / conditional step-up | Implementation required for its enabled workflow |
+| `POST /v1/admin/privacy-requests/{requestId}/reject` | admin | AdminPrivacyRejectRequest | 200 PrivacyRequest | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts` | admin, manager@own_cohorts | No JSON body | 200 CohortPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/cohorts` | admin, manager@own_cohorts | AdminCohortCreateRequest | 201 Cohort | required | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts/{cohortId}` | admin, manager@own_cohorts | No JSON body | 200 Cohort | none | Implementation required for its enabled workflow |
+| `PATCH /v1/admin/cohorts/{cohortId}` | admin, manager@own_cohorts | AdminCohortPatchRequest | 200 Cohort | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/cohorts/{cohortId}` | admin, manager@own_cohorts | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts/{cohortId}/learners` | admin, manager@own_cohorts | No JSON body | 200 CohortLearnerRowPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/cohorts/{cohortId}/learners` | admin, manager@own_cohorts | CohortLearnersInput | 200 Cohort | optional | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/cohorts/{cohortId}/learners/{userId}` | admin, manager@own_cohorts | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts/{cohortId}/learners/{userId}` | admin, manager@own_cohorts | No JSON body | 200 CohortLearnerDetail | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts/{cohortId}/learners/{userId}/courses/{courseId}/progress` | admin, manager@own_cohorts | No JSON body | 200 LearnerCourseProgress | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts/{cohortId}/courses` | admin, manager@own_cohorts | No JSON body | 200 CohortCoursePage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/cohorts/{cohortId}/courses` | admin, manager@own_cohorts | CohortCourseInput | 201 CohortCourse | none | Implementation required for its enabled workflow |
+| `PUT /v1/admin/cohorts/{cohortId}/courses/{courseId}/release` | admin, manager@own_cohorts | ReleaseSchedule | 200 CohortCourse | none | Implementation required for its enabled workflow |
+| `DELETE /v1/admin/cohorts/{cohortId}/courses/{courseId}` | admin, manager@own_cohorts | No JSON body | 204 empty body | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/cohorts/{cohortId}/activity` | admin, manager@own_cohorts | No JSON body | 200 CohortActivityPage | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/cohorts/{cohortId}/messages` | admin, manager@own_cohorts | AdminCohortMessageRequest | 201 Announcement | required | Implementation required for its enabled workflow |
+| `POST /v1/admin/cohorts/{cohortId}/learners/{userId}/reminders` | admin, manager@own_cohorts | AdminReminderSendRequest | 202 Reminder | required | Implementation required for its enabled workflow |
+| `GET /v1/admin/at-risk` | admin, manager@own_cohorts | No JSON body | 200 AtRiskRowPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/reports/{type}` | admin, manager@own_cohorts | No JSON body | 200 ReportPreview | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/reports/{type}/exports` | admin, manager@own_cohorts | AdminReportExportCreateRequest | 202 JobRef | required | Implementation required for its enabled workflow |
+| `GET /v1/admin/exports` | admin | No JSON body | 200 ExportPage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/certificates` | admin, manager@own_cohorts | No JSON body | 200 AdminCertificatePage | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/certificates/{certificateId}` | admin, manager@own_cohorts | No JSON body | 200 AdminCertificate | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/certificates/{certificateId}/resend` | admin, manager@own_cohorts | No JSON body | 202 Ok | none | Implementation required for its enabled workflow |
+| `GET /v1/admin/certificates/{certificateId}/pdf` | admin, manager@own_cohorts | No JSON body | 200 CertificateDownload | none | Implementation required for its enabled workflow |
+| `POST /v1/admin/certificates/{certificateId}/revoke` | admin | AdminCertificateRevokeRequest | 200 AdminCertificate | none / **step-up required** | Implementation required for its enabled workflow |
+
+### Webhooks — 7 operations
+
+| Method / path | Permissions | JSON request | Success response | Idempotency / step-up | Status |
+| --- | --- | --- | --- | --- | --- |
+| `POST /v1/webhooks/paystack` | webhook | PaystackEvent | 200 WebhookAck | none | Implementation required for its enabled workflow |
+| `POST /v1/webhooks/zoom` | webhook | ZoomEvent | 200 WebhookAck | none | Implementation required for its enabled workflow |
+| `POST /v1/webhooks/bbb` | webhook | application/x-www-form-urlencoded | 200 WebhookAck | none | reserved: 501 allowed |
+| `GET /v1/webhooks/bbb/meeting-ended` | webhook | No JSON body | 200 WebhookAck | none | reserved: 501 allowed |
+| `POST /v1/webhooks/mailgun` | webhook | MailgunEvent | 200 WebhookAck | none | reserved: 501 allowed |
+| `POST /v1/webhooks/aws` | webhook | AwsEvent | 200 WebhookAck | none | reserved: 501 allowed |
+| `POST /v1/webhooks/plagiarism` | webhook | PlagiarismEvent | 200 WebhookAck | none | Implementation required for its enabled workflow |
+
+## 11. Backend completion reply template
+
+```text
+Environment + API origin:
+Backend revision deployed:
+Migration/worker revision:
+Previously unexpected routes fixed (include request IDs):
+Role accounts provisioned (credentials shared securely, not here):
+Real catalogue/course/media published:
+Provider services configured and test evidence:
+Legal versions published:
+Acceptance checklist items passed:
+Known reserved/disabled features:
+Remaining frontend dependencies:
+```
+
+The web team should re-run `npm --prefix web run audit:api`, the production build and authenticated browser journeys after receiving this reply. Do not close this handoff only because the API documentation page opens successfully.
+

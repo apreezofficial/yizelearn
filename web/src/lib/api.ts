@@ -39,3 +39,19 @@ export async function apiGet<T>(path: string, query?: Record<string, string | nu
 }
 
 export const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
+/** Follow the API's cursors rather than silently truncating the catalogue. */
+export async function apiGetAll<T>(path: string, query: Record<string, string | number | boolean | undefined> = {}): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  const seen = new Set<string>();
+  do {
+    const result = await apiGet<{data: T[]; page: PageInfo}>(path, {...query, limit: 100, cursor});
+    if (!Array.isArray(result.data) || !result.page) throw new ApiError(502, 'invalid_response', 'The service returned an invalid list.');
+    items.push(...result.data);
+    cursor = result.page.hasMore ? result.page.nextCursor ?? undefined : undefined;
+    if (cursor && seen.has(cursor)) throw new ApiError(502, 'invalid_cursor', 'The service returned an invalid page cursor.');
+    if (cursor) seen.add(cursor);
+  } while (cursor);
+  return items;
+}

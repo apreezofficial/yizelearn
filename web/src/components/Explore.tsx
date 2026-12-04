@@ -4,8 +4,7 @@ import Link from 'next/link';
 import {useRef, useState} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, StarIcon} from '@hugeicons/core-free-icons';
-import {type Course} from '@/lib/courses';
-import {useMoney} from '@/lib/prefs';
+import {formatMoney, type Course} from '@/lib/courses';
 import s from './Explore.module.css';
 
 /** Pick a goal, slide through matching courses. Arrows scroll the rail; on phones it's a swipeable row. */
@@ -30,7 +29,6 @@ export function GoalCourses({courses, categoryNames}: {courses: Course[]; catego
 }
 
 function CourseCard({course: c, index}: {course: Course; index: number}) {
-  const money = useMoney();
   return <Link href={`/courses/${c.id}`} className={s.card} style={{['--i' as string]: index + 1}}>
     <div className={s.thumb} data-tone={c.tone}>
       <span className={s.topic}>{c.topic}</span>
@@ -43,7 +41,7 @@ function CourseCard({course: c, index}: {course: Course; index: number}) {
         <span className={s.rating}><b>{c.rating.toFixed(1)}</b><HugeiconsIcon icon={StarIcon} size={13} /> ({c.reviews.toLocaleString()})</span>
         <span><HugeiconsIcon icon={Clock01Icon} size={13} />{c.hours}h · {c.level}</span>
       </div>
-      <div className={s.price}><b>{money(c.price)}</b>{c.was && <s>{money(c.was)}</s>}</div>
+      <div className={s.price}><b>{formatMoney(c.priceMoney)}</b>{c.was && <s>{formatMoney(c.listPriceMoney!)}</s>}</div>
     </div>
   </Link>;
 }

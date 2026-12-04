@@ -1,0 +1,286 @@
+{
+  "checkedAt": "2026-12-04T15:09:40.275Z",
+  "base": "https://16-170-53-222.sslip.io",
+  "contractVersion": "1.0.0",
+  "readOnly": true,
+  "results": [
+    {
+      "path": "/v1/admin/attention",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/audit-logs",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/categories",
+      "documented": true,
+      "expected": 401,
+      "status": 401,
+      "ok": true
+    },
+    {
+      "path": "/v1/admin/certificates",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/courses",
+      "documented": true,
+      "expected": 401,
+      "status": 401,
+      "ok": true
+    },
+    {
+      "path": "/v1/admin/dashboard",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/integrations",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/invitations",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/payments",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/refunds",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/support/tickets",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/admin/users",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/categories",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "records": 0
+    },
+    {
+      "path": "/v1/config",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/v1/courses",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "records": 0
+    },
+    {
+      "path": "/v1/courses/suggestions",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "records": 0
+    },
+    {
+      "path": "/v1/health/ready",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "path": "/v1/help/articles",
+      "documented": true,
+      "expected": 200,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/help/categories",
+      "documented": true,
+      "expected": 200,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/instructor/announcements",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/instructor/courses",
+      "documented": true,
+      "expected": 401,
+      "status": 401,
+      "ok": true
+    },
+    {
+      "path": "/v1/instructor/dashboard",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/instructor/discussions",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/instructor/live-sessions",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/instructor/students",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/instructor/submissions",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/legal/privacy",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "warning": "The backend legal document is still placeholder/test content."
+    },
+    {
+      "path": "/v1/legal/terms",
+      "documented": true,
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "warning": "The backend legal document is still placeholder/test content."
+    },
+    {
+      "path": "/v1/me",
+      "documented": true,
+      "expected": 401,
+      "status": 401,
+      "ok": true
+    },
+    {
+      "path": "/v1/me/cart",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/certificates",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/enrollments",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/home",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/notification-preferences",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/orders",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/me/wishlist",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/notifications",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/support/tickets",
+      "documented": true,
+      "expected": 401,
+      "status": 404,
+      "ok": false
+    },
+    {
+      "path": "/v1/support/topics",
+      "documented": true,
+      "expected": 200,
+      "status": 404,
+      "ok": false
+    }
+  ]
+}

@@ -2,13 +2,12 @@
 
 import {useSyncExternalStore} from 'react';
 import {preferencesAllowed} from './consent';
-import {DEFAULT_CURRENCY, format} from './currency';
 
 // Language and currency are shared by every component through a tiny store. They are written to localStorage only after
 // the visitor accepted Preferences cookies; until then they live in memory for this visit.
-export type Prefs = {currency: string; language: string};
+export type Prefs = {language: string};
 const KEY = 'yz-prefs';
-const DEFAULT: Prefs = {currency: DEFAULT_CURRENCY, language: 'en'};
+const DEFAULT: Prefs = {language: 'en'};
 const listeners = new Set<() => void>();
 let snapshot: Prefs = DEFAULT;
 let lastRaw = '';
@@ -42,9 +41,3 @@ export function setPrefs(next: Partial<Prefs>) {
 }
 
 export const usePrefs = () => useSyncExternalStore(subscribe, read, () => DEFAULT);
-
-/** Price formatter for the visitor's chosen currency. Prices are stored in naira and converted. */
-export function useMoney() {
-  const {currency} = usePrefs();
-  return (naira: number) => format(naira, currency);
-}

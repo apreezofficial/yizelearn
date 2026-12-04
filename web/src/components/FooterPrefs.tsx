@@ -3,7 +3,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {Cancel01Icon, CookieIcon, Globe02Icon} from '@hugeicons/core-free-icons';
-import {currencies, find} from '@/lib/currency';
 import {findLang, more, popular} from '@/lib/languages';
 import {setPrefs, usePrefs} from '@/lib/prefs';
 import s from './FooterPrefs.module.css';
@@ -18,11 +17,9 @@ export const openPrefs = (tab: Tab = 'language') => window.dispatchEvent(new Cus
  */
 export function FooterPrefs() {
   const prefs = usePrefs();
-  const cur = find(prefs.currency);
   const lang = findLang(prefs.language);
   return <div className={s.row}>
     <button className={s.pill} onClick={() => openPrefs('language')}><HugeiconsIcon icon={Globe02Icon} size={16} strokeWidth={1.8} /><span translate="no">{lang.name}</span></button>
-    <button className={s.pill} onClick={() => openPrefs('currency')}><span translate="no">{cur.symbol} {cur.code}</span></button>
     <button className={s.cookieBtn} aria-label="Cookie settings" title="Cookie settings" onClick={() => window.dispatchEvent(new Event('yz-cookies-open'))}><HugeiconsIcon icon={CookieIcon} size={18} strokeWidth={1.8} /></button>
   </div>;
 }
@@ -42,9 +39,8 @@ function Popup({start, onClose}: {start: Tab; onClose: () => void}) {
   const prefs = usePrefs();
   const [tab, setTab] = useState<Tab>(start);
   const [language, setLanguage] = useState(prefs.language);
-  const [currency, setCurrency] = useState(prefs.currency);
   const box = useRef<HTMLDivElement>(null);
-  const changed = language !== prefs.language || currency !== prefs.currency;
+  const changed = language !== prefs.language;
   const inMore = more.some(l => l.code === language);
 
   useEffect(() => {
@@ -56,13 +52,13 @@ function Popup({start, onClose}: {start: Tab; onClose: () => void}) {
     return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); };
   }, [onClose]);
 
-  const save = () => { setPrefs({language, currency}); onClose(); };
+  const save = () => { setPrefs({language}); onClose(); };
 
   return <div className={s.scrim} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div className={s.box} role="dialog" aria-modal="true" aria-labelledby="prefs-title" tabIndex={-1} ref={box}>
-      <div className={s.head}><h2 id="prefs-title">Choose language and currency</h2><button aria-label="Close" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={2} /></button></div>
+      <div className={s.head}><h2 id="prefs-title">Choose your language</h2><button aria-label="Close" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={2} /></button></div>
       <div className={s.tabs} role="tablist">
-        {(['language', 'currency'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? s.tabOn : s.tab} onClick={() => setTab(t)}>{t === 'language' ? 'Language' : 'Currency'}</button>)}
+        {(['language'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? s.tabOn : s.tab} onClick={() => setTab(t)}>{t === 'language' ? 'Language' : 'Currency'}</button>)}
       </div>
       <div className={s.body}>
         {tab === 'language' ? <>
@@ -75,11 +71,7 @@ function Popup({start, onClose}: {start: Tab; onClose: () => void}) {
             </select>
           </label>
           <p className={s.note}>Pages are translated automatically with Google Translate, so some wording may be rough. Edo is not available from Google yet. Your choice is remembered on this device only if you accept Preferences cookies.</p>
-        </> : <>
-          <div className={s.grid2}>{currencies.map(c => <button key={c.code} aria-pressed={currency === c.code} className={`${s.opt} ${currency === c.code ? s.optOn : ''}`} onClick={() => setCurrency(c.code)}>
-            <b>{c.name}</b><span translate="no">{c.code} - {c.symbol}</span></button>)}</div>
-          <p className={s.note}>Pay or withdraw in the currency you choose. Prices shown here are converted, and the exact amount appears at checkout.</p>
-        </>}
+        </> : <p className={s.note}>Prices and payments use the currency returned by the course and checkout service.</p>}
       </div>
       <div className={s.foot}><button className={s.cancel} onClick={onClose}>Cancel</button><button className={s.save} disabled={!changed} onClick={save}>Save</button></div>
     </div>

@@ -12,7 +12,7 @@ export function pageMetadata(path: string, override: {title?: string; descriptio
   const entry = info[path] ?? info['/'];
   const title = override.title ?? entry.title;
   const description = override.description ?? entry.description;
-  const privatePage = override.noindex ?? (path.startsWith('/dashboard') || ['/login', '/signup', '/certificates/preview', '/verify/DEMO'].includes(path));
+  const privatePage = override.noindex ?? (path.startsWith('/dashboard') || path.startsWith('/instructor') || path.startsWith('/admin') || ['/login', '/signup', '/certificates/preview', '/checkout'].includes(path));
   const image = override.imagePath ?? images[path] ?? (path.startsWith('/courses/') ? images['/courses'] : path.startsWith('/guides/') ? images['/guides'] : images['/']);
   const socialTitle = `${title} · yizelearn`;
   const alt = override.imageAlt ?? (path === '/' ? 'yizelearn — practical skills for your next chapter' : `${title} — yizelearn page preview`);

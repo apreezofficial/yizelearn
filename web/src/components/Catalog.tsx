@@ -1,13 +1,12 @@
 'use client';
 
 import {useSearchParams} from 'next/navigation';
-import {useEffect, useRef, useState} from 'react';
+import {useRef, useState} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {ArrowLeft01Icon, ArrowRight01Icon, GridViewIcon, Search01Icon} from '@hugeicons/core-free-icons';
 import {type Course} from '@/lib/courses';
 import type {CatalogCategory} from '@/lib/catalog';
-import {useMoney} from '@/lib/prefs';
-import {CardSkeleton, CourseCard, iconFor} from './CourseCard';
+import {CourseCard, iconFor} from './CourseCard';
 import s from './Catalog.module.css';
 
 type Tab = string;
@@ -35,7 +34,7 @@ function Row({title, sub, items, onMore}: {title: string; sub?: string; items: C
 
 /**
  * The course catalogue after Airbnb's /homes: a tab bar with an icon per category, one big search pill
- * (What / Level / Price), then rows you scroll sideways. Everything shimmers for a moment while it "loads".
+ * (What / Level / Price), then rows you scroll sideways. Lists are supplied by the API.
  */
 /** Reads the URL and restarts the catalogue when it changes, so menu links like /courses?category=AI work while you are already here. */
 export function Catalog(props: Data) {
@@ -44,29 +43,23 @@ export function Catalog(props: Data) {
 }
 
 function CatalogView({courses, categories}: Data) {
-  const money = useMoney();
   const params = useSearchParams();
   const cat = params.get('category');
   const [tab, setTabRaw] = useState<Tab>(categories.some(c => c.name === cat || c.slug === cat) ? (categories.find(c => c.name === cat || c.slug === cat)!.name) : 'All');
   const [q, setQRaw] = useState(params.get('q') ?? '');
   const [level, setLevelRaw] = useState(levels[0]);
   const [price, setPriceRaw] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  // A short shimmer on first load and whenever the view changes, so the page never jumps.
-  const shimmer = (ms: number) => { window.scrollTo({top: 0, behavior: 'instant'}); setLoading(true); clearTimeout(timer.current); timer.current = setTimeout(() => setLoading(false), ms); };
-  useEffect(() => { timer.current = setTimeout(() => setLoading(false), 1000); return () => clearTimeout(timer.current); }, []);
-  const setTab = (v: Tab) => { setTabRaw(v); shimmer(450); };
-  const setQ = (v: string) => { setQRaw(v); shimmer(450); };
-  const setLevel = (v: string) => { setLevelRaw(v); shimmer(450); };
-  const setPrice = (v: number) => { setPriceRaw(v); shimmer(450); };
+  const currency = courses[0]?.priceMoney.currency;
+  const setTab = setTabRaw;
+  const setQ = setQRaw;
+  const setLevel = setLevelRaw;
+  const setPrice = setPriceRaw;
 
   const needle = q.trim().toLowerCase();
   const filtered = courses.filter(c => (tab === 'All' || c.category === tab)
-    && (level === levels[0] || c.level === level) && (!price || c.price <= price)
+    && (level === levels[0] || c.level === level) && (!price || (c.priceMoney.currency === currency && c.price <= price))
     && (!needle || `${c.title} ${c.topic} ${c.category} ${c.instructor}`.toLowerCase().includes(needle)));
-  // The API already sorts by popularity; the sample courses carry Bestseller / New tags instead.
+  // The API provides published courses in popularity order.
   const tagged = courses.filter(c => c.tag === 'Bestseller');
   const popular = tagged.length ? tagged : courses.slice(0, 8);
   const fresh = courses.filter(c => c.tag === 'New');
@@ -85,18 +78,13 @@ function CatalogView({courses, categories}: Data) {
     <form className={s.pill} role="search" onSubmit={e => e.preventDefault()}>
       <label className={s.seg}><span>What</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search skills or topics" aria-label="Search courses" /></label>
       <label className={s.seg}><span>Level</span><select value={level} onChange={e => setLevel(e.target.value)}>{levels.map(l => <option key={l}>{l}</option>)}</select></label>
-      <label className={s.seg}><span>Price</span><select value={price} onChange={e => setPrice(Number(e.target.value))}>{prices.map(v => <option key={v} value={v}>{v ? `Up to ${money(v)}` : 'Any price'}</option>)}</select></label>
+      <label className={s.seg}><span>Price</span><select value={price} onChange={e => setPrice(Number(e.target.value))}>{prices.map(v => <option key={v} value={v}>{v ? `Up to ${currency ?? ""} ${v.toLocaleString()}` : 'Any price'}</option>)}</select></label>
       <button className={s.searchBtn} aria-label="Search"><HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={2.4} /></button>
     </form>
 
     <div className={s.content}>
-      {loading ? <>
-        <div className={s.rowHead}><div className={`${s.sk} ${s.skTitle}`} /></div>
-        <div className={s.rail}>{Array.from({length: 7}, (_, i) => <CardSkeleton key={i} wide />)}</div>
-        <div className={s.rowHead}><div className={`${s.sk} ${s.skTitle}`} /></div>
-        <div className={s.rail}>{Array.from({length: 7}, (_, i) => <CardSkeleton key={i} wide />)}</div>
-      </> : browsing ? <>
-        {popular.length > 0 && <Row title="Popular right now" sub="The courses learners start most" items={popular} />}
+      {browsing ? <>
+        {!courses.length && <div className={s.empty}><h1>No courses published yet</h1><p>Please check back soon.</p></div>}{popular.length > 0 && <Row title="Popular right now" sub="The courses learners start most" items={popular} />}
         {fresh.length > 0 && <Row title="New this month" sub="Fresh courses from our instructors" items={fresh} />}
         {categories.map(c => <Row key={c.name} title={c.name} sub={c.topics.length ? c.topics.slice(0, 4).join(', ') + ' and more' : `${c.count} ${c.count === 1 ? 'course' : 'courses'}`} items={courses.filter(x => x.category === c.name)} onMore={() => { setTab(c.name); window.scrollTo({top: 0, behavior: 'smooth'}); }} />)}
       </> : <section className={s.results}>

@@ -1,10 +1,18 @@
+import {Suspense} from 'react';
+import Link from 'next/link';
 import {pageMetadata} from '@/lib/metadata';
-import {Suspense} from 'react';import {SiteNav} from '@/components/Chrome';import {Footer} from '@/components/Footer';import {CertificatePublic} from '@/components/CertificatePublic';import s from '@/components/PublicPages.module.css';
-async function Detail({params}:{params:Promise<{code:string}>}){const{code}=await params;return <CertificatePublic code={code.trim().toUpperCase()}/>}
-export default function Page({params}:{params:Promise<{code:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<p>Loading certificate…</p>}><Detail params={params}/></Suspense></main><Footer/></>}
-
-export function generateStaticParams() {return [{code: 'DEMO'}];}
-export async function generateMetadata({params}: {params: Promise<{code: string}>}) {
-  const {code} = await params;
-  return code.toUpperCase() === 'DEMO' ? pageMetadata('/verify/DEMO') : pageMetadata('/verify', {title: 'Certificate details', description: 'Look up the recipient, course and completion details associated with a yizelearn certificate.', noindex: true});
+import {apiGet, ApiError} from '@/lib/api';
+import type {CertificateVerification} from '@/lib/api-contract';
+import {SiteNav} from '@/components/Chrome';
+import {Footer} from '@/components/Footer';
+import {CertificatePublic} from '@/components/CertificatePublic';
+import s from '@/components/PublicPages.module.css';
+async function Detail({params}:{params:Promise<{code:string}>}) {
+ const {code:raw}=await params;const code=raw.trim().toUpperCase();
+ if(!/^CERT-[0-9]{4,}$/.test(code))return <><h1>Check the certificate number</h1><p>Enter the full number beginning with CERT-.</p><Link href="/verify">Try again →</Link></>;
+ const result=await apiGet<CertificateVerification>(`/certificates/verify/${encodeURIComponent(code)}`).then(data=>({data,error:null}),error=>({data:null,error}));
+ if(!result.data)return <><h1>{result.error instanceof ApiError&&result.error.status===404?'Certificate not found':'Verification is unavailable'}</h1><p>{result.error instanceof ApiError&&result.error.status===404?'No certificate matches this number. Check the number and try again.':'We could not check this certificate right now. Please try again shortly.'}</p><Link href="/verify">Try another certificate →</Link></>;
+ return <CertificatePublic certificate={result.data}/>;
 }
+export const metadata=pageMetadata('/verify',{title:'Certificate verification',description:'Check the status, recipient and course details of a yizelearn certificate.',noindex:true});
+export default function Page({params}:{params:Promise<{code:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<p>Verifying certificate…</p>}><Detail params={params}/></Suspense></main><Footer/></>}

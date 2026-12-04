@@ -2,13 +2,15 @@
 
 import {useState, type FormEvent} from 'react';
 import {EMAIL} from '@/lib/session';
-import {SUPPORT_EMAIL, SUPPORT_TOPICS} from '@/lib/support';
+import {SUPPORT_EMAIL} from '@/lib/support';
+import {useSupportTopics} from '@/lib/support-topics';
 
 /** Public support form. There is no logged-out support route on the API, so it writes an email to the support mailbox. */
 export function SupportForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState<string>(SUPPORT_TOPICS[0].value);
+  const {topics} = useSupportTopics();
+  const [topic, setTopic] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -24,7 +26,7 @@ export function SupportForm() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    const label = SUPPORT_TOPICS.find(t => t.value === topic)?.label ?? topic;
+    const label = topics.find(t => t.value === topic)?.label ?? (topics[0]?.label || 'General support');
     const body = `Name: ${name.trim()}\nEmail: ${email.trim()}\nTopic: ${label}\n\n${message.trim()}`;
     const href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`[${label}] ${subject.trim()}`)}&body=${encodeURIComponent(body)}`;
     setOpened(true);
@@ -43,8 +45,8 @@ export function SupportForm() {
       </label>
     </div>
     <label>Topic
-      <select value={topic} onChange={e => setTopic(e.target.value)}>
-        {SUPPORT_TOPICS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+      <select value={topic || topics[0]?.value || ''} onChange={e => setTopic(e.target.value)}>
+        {topics.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
       </select>
     </label>
     <label>Subject

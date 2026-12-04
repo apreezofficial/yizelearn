@@ -1,4 +1,5 @@
 'use client';
+import {landingForRole} from '@/lib/workspaces';
 
 import {logOut, useSession} from '@/lib/session';
 import {openPrefs} from './FooterPrefs';
@@ -11,7 +12,7 @@ import {HugeiconsIcon} from '@hugeicons/react';
 import {ArrowDown01Icon, ArrowRight01Icon, Cancel01Icon, Globe02Icon, Menu01Icon, Search01Icon} from '@hugeicons/core-free-icons';
 import {useCategories, useSuggestions} from '@/lib/catalog-client';
 import {findLang} from '@/lib/languages';
-import {useMoney, usePrefs} from '@/lib/prefs';
+import {usePrefs} from '@/lib/prefs';
 import s from './Nav.module.css';
 
 const links = [{label: 'Courses', href: '/courses'}, {label: 'For business', href: '/business'}, {label: 'FAQ', href: '/faq'}, {label: 'Teach', href: '/teach'}, {label: 'About', href: '/about'}, {label: 'Contact', href: '/contact'}];
@@ -24,7 +25,6 @@ const topics = ['Python', 'React', 'SQL', 'AI agents', 'SEO', 'TikTok', 'Postgre
  */
 export function SiteNav() {
   const router = useRouter();
-  const money = useMoney();
   const lang = findLang(usePrefs().language);
   const short = lang.code.split('-')[0].toUpperCase();
   const [scrolled, setScrolled] = useState(false);
@@ -40,7 +40,7 @@ export function SiteNav() {
   const q = query.trim().toLowerCase();
   const categories = useCategories();
   const session = useSession();
-  const home = session?.user.landing === 'learner_home' ? '/dashboard' : '/';
+  const home = session ? landingForRole(session.user.role) : '/';
   const first = session?.user.fullName.split(' ')[0] ?? '';
   const results = useSuggestions(query);
 
@@ -78,7 +78,6 @@ export function SiteNav() {
     {q ? (results.length ? results.map(c => <button key={c.key} role="option" aria-selected={false} onMouseDown={e => e.preventDefault()} onClick={() => go(c.href)}>
       <span className={s.sIcon}><HugeiconsIcon icon={Search01Icon} size={16} /></span>
       <span className={s.sText}><b>{c.title}</b>{c.sub && <i>{c.sub}</i>}</span>
-      {c.price !== undefined && <em>{money(c.price)}</em>}
     </button>) : <p className={s.none}>No courses match &ldquo;{query}&rdquo; yet. Try Python, SQL or SEO.</p>)
       : <div className={s.popular}><p>Popular right now</p><div>{topics.map(t => <button key={t} onMouseDown={e => e.preventDefault()} onClick={() => { setQuery(t); (phoneSearch ? phoneInput : input).current?.focus(); }}>{t}</button>)}</div></div>}
   </div>;
