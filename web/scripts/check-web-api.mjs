@@ -13,3 +13,5 @@ const invalidPlayback=await fetch(base+'/api/lessons/not-a-uuid/playback');asser
 const config=await fetch(base+'/yz/config').then(r=>{assert.equal(r.status,200,'Config proxy');return r.json()});assert.equal(typeof config.termsVersion,'string');
 const catalog=await fetch(base+'/yz/courses?limit=100').then(r=>{assert.equal(r.status,200,'Catalogue proxy');return r.json()});assert(Array.isArray(catalog.data));
 console.log('Verified API proxy, anonymous account guards, invalid playback rejection, and removal of sample courses/accounts/certificates. No authenticated records were changed.');
+
+for(const route of ['/login','/signup']){const html=await text(route);assert(html.includes('Continue with Google'),`${route} missing Google sign-in`);assert(!html.includes('Continue with Microsoft'),`${route} must not offer Microsoft sign-in`);assert(!html.includes('This sign-in provider is not configured yet.'),`${route} obsolete provider error`);}

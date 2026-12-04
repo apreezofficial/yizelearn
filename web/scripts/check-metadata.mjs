@@ -68,6 +68,7 @@ async function check(path) {
       new URL(origin + path).href,
       `${path} OG URL`,
     );
+    assert.equal(value('google-site-verification'), 'rZ8kn-cU8OiNG5_NVnxjCfj-v9o-UZqEcqaV39YpGzc', `${path} Google verification tag`);
     const image = new URL(value('og:image'));
     assert.equal(image.origin, origin, `${path} OG domain`);
     assert.equal(value('twitter:image'), image.href, `${path} Twitter image`);

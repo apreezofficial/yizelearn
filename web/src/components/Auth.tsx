@@ -7,8 +7,8 @@ import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@/components/SolidIcon';
-import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, startMicrosoft, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
-import {GoogleMark, MicrosoftMark} from './SocialIcons';
+import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
+import {GoogleMark} from './SocialIcons';
 import s from './Auth.module.css';
 
 const RESEND_SECONDS = 30;
@@ -123,7 +123,6 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
             <span className={s.googleMark}><GoogleMark size={20}/></span>
             <span>{googleBusy ? 'Connecting to Google…' : 'Continue with Google'}</span>
           </button>
-          <button type="button" className={s.google} disabled={busy} onClick={()=>run(startMicrosoft)}><span className={s.googleMark}><MicrosoftMark/></span><span>Continue with Microsoft</span></button>
         </div>
         <div className={s.divider}><span>or use your email</span></div>
         {error && <p className={s.error} role="alert">{error}</p>}
