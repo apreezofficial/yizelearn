@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:learning-seo": "node scripts/check-learning-seo.mjs",
     "check:metadata": "node scripts/check-metadata.mjs",
     "audit:api": "node scripts/audit-api.mjs",
     "generate:api": "python3 scripts/generate-api-types.py",

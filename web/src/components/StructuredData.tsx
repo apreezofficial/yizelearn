@@ -57,12 +57,14 @@ export function PageSchema({
       ? 'ContactPage'
       : path === '/about'
       ? 'AboutPage'
-      : ['/courses', '/guides'].includes(path)
+      : ['/courses', '/guides', '/learn'].includes(path)
       ? 'CollectionPage'
       : 'WebPage';
   const crumbs = [{ name: 'Home', item: absoluteUrl('/') }];
   if (path.startsWith('/courses/'))
     crumbs.push({ name: 'Courses', item: absoluteUrl('/courses') });
+  if (path.startsWith('/learn/'))
+    crumbs.push({ name: 'Learn', item: absoluteUrl('/learn') });
   if (path.startsWith('/guides/'))
     crumbs.push({ name: 'Guides', item: absoluteUrl('/guides') });
   if (path !== '/') crumbs.push({ name, item: url });

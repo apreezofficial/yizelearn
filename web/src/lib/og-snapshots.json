@@ -14,5 +14,16 @@
   "/privacy": "/og/privacy.jpg",
   "/terms": "/og/terms.jpg",
   "/login": "/og/login.jpg",
-  "/signup": "/og/signup.jpg"
+  "/signup": "/og/signup.jpg",
+  "/learn/artificial-intelligence": "/og/learn__artificial-intelligence.jpg",
+  "/learn/animation": "/og/learn__animation.jpg",
+  "/learn/python": "/og/learn__python.jpg",
+  "/learn/web-development": "/og/learn__web-development.jpg",
+  "/learn/content-management": "/og/learn__content-management.jpg",
+  "/learn/career-development": "/og/learn__career-development.jpg",
+  "/learn/data-analysis": "/og/learn__data-analysis.jpg",
+  "/learn/digital-marketing": "/og/learn__digital-marketing.jpg",
+  "/learn/entrepreneurship": "/og/learn__entrepreneurship.jpg",
+  "/learn/communication-skills": "/og/learn__communication-skills.jpg",
+  "/learn": "/og/learn.jpg"
 }
