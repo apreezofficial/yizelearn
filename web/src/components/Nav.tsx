@@ -1,9 +1,10 @@
 'use client';
 import {landingForRole} from '@/lib/workspaces';
 
-import {logOut, useSession} from '@/lib/session';
+import {useSession} from '@/lib/session';
 import {openPrefs} from './FooterPrefs';
 import {Logo} from './Logo';
+import {LogoutButton} from './LogoutButton';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {createPortal} from 'react-dom';
@@ -55,6 +56,7 @@ export function SiteNav() {
   useEffect(() => {
     const down = (e: MouseEvent) => { if (bar.current && !bar.current.contains(e.target as Node)) { setExplore(false); setFocus(false); } };
     const key = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
       if (e.key === 'Escape') { setExplore(false); setFocus(false); setDrawer(false); setPhoneSearch(false); input.current?.blur(); }
       const t = e.target;
       const typing = t instanceof Element && t.closest('input, textarea, select, [contenteditable]');
@@ -103,7 +105,7 @@ export function SiteNav() {
       <button className={s.lang} onClick={() => openPrefs('language')} aria-label={`Language: ${lang.name}. Change language`}><SolidIcon icon={Globe02Icon} size={18} strokeWidth={1.8} /><span translate="no">{short}</span></button>
       <div className={s.actions}>
         {session ? <>
-          <button className={s.login} onClick={() => logOut()}>Log out</button>
+          <LogoutButton className={s.login} />
           <Link href={home} className={s.signup}>{home === '/dashboard' ? 'My learning' : `Hi, ${first}`}</Link>
         </> : <>
           <Link href="/login" className={s.login}>Log in</Link>
@@ -148,7 +150,7 @@ export function SiteNav() {
         <button className={s.drawerLang} onClick={() => { setDrawer(false); openPrefs('language'); }}><SolidIcon icon={Globe02Icon} size={20} strokeWidth={1.8} /><span translate="no">{lang.name}</span><SolidIcon icon={ArrowRight01Icon} size={16} /></button>
         <div className={s.drawerActions}>
           {session ? <>
-            <button className={s.login} onClick={() => { setDrawer(false); logOut(); }}>Log out</button>
+            <LogoutButton className={s.login} />
             <Link href={home} className={s.signup} onClick={() => setDrawer(false)}>{home === '/dashboard' ? 'My learning' : `Hi, ${first}`}</Link>
           </> : <>
             <Link href="/login" className={s.login} onClick={() => setDrawer(false)}>Log in</Link>

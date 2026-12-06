@@ -1,0 +1,14 @@
+.dialog {width:min(440px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; margin:auto; padding:0; border:1px solid #ded9cc; border-radius:24px; background:var(--cream,#fffdf5); color:var(--ink,#172738); box-shadow:0 24px 90px #10273b40;}
+.dialog::backdrop {background:#10273b99; backdrop-filter:blur(4px);}
+.body {padding:32px; text-align:center;}
+.icon {display:grid; place-items:center; margin:0 auto 20px; width:64px; height:64px; border-radius:20px; color:#b33335; background:#fbe9e7;}
+.icon svg {width:30px; height:30px;}
+.eyebrow {font-size:11px; letter-spacing:.16em; font-weight:700; color:var(--muted,#626d78);}
+.body h2 {font-size:28px; line-height:1.2; margin:10px 0 12px;}
+.body p:not(.eyebrow) {font-size:15px; line-height:1.65; color:var(--muted,#626d78);}
+.actions {display:flex; gap:10px; margin-top:26px;}
+.actions button {flex:1; min-height:48px; padding:10px 12px; border:1px solid #d5d8d6; border-radius:12px; background:white; color:var(--ink,#172738); font:inherit; font-size:14px; font-weight:700; cursor:pointer;}
+.actions .confirm {background:#a62b32; color:white; border-color:#a62b32;}
+.actions button:focus-visible {outline:3px solid #2674be; outline-offset:3px;}
+.actions button:disabled {opacity:.6; cursor:wait;}
+@media(max-width:380px) {.body {padding:24px 20px;} .actions {flex-direction:column;}}
