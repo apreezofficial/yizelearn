@@ -214,5 +214,9 @@
   "/dashboard/feedback": {
     "title": "Share feedback about yizelearn",
     "description": "Report a problem, suggest a feature or share feedback with the yizelearn team."
+  },
+  "/learn": {
+    "title": "Explore skills and practical learning roadmaps",
+    "description": "Find your next skill with learning roadmaps for Python, AI, animation, content management, communication and more. Plan your practice and explore courses."
   }
 }

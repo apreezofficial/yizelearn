@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import {learningPath, learningTopics} from './learning-topics';
 import pages from './page-info.json';
 import snapshots from './og-snapshots.json';
 
 // Search and sharing always identify the public domain, including on Vercel previews.
 export const siteUrl = new URL('https://yizelearn.com');
-export const pageInfo = pages as Record<
+export const pageInfo = {...pages, ...Object.fromEntries(learningTopics.map(topic => [learningPath(topic.slug), {title: topic.title, description: topic.description}]))} as Record<
   string,
   { title: string; description: string }
 >;
