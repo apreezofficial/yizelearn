@@ -2,6 +2,8 @@
 
 This is the implementation checklist for the supplied platform requirements. **It is not a declaration that the platform meets all requirements.** The repository contains the web client and other application code; we do not have the backend repository, production infrastructure or authorized test identities for the four roles.
 
+**December 6 evidence:** the original 41 route/status checks and expanded 67 checks now pass; 70 sampled JSON responses match the contract. This closes the previous anonymous route-response mismatch finding, not the authenticated end-to-end acceptance requirements. The contract now has 367 operations, adds Beams tokens and signed file/live-join links, and reports Zoom connected as the default provider. Catalogue/help article content remains empty and legal copy remains placeholder.
+
 Read alongside [remaining-apis.md](remaining-apis.md) for endpoint/payload details and [instructor-flow.md](instructor-flow.md) for instructor onboarding and publishing. The public website is **https://yizelearn.com**. All examples and status statements below refer to the **web app**.
 
 ## Status meanings
@@ -60,13 +62,13 @@ Read alongside [remaining-apis.md](remaining-apis.md) for endpoint/payload detai
 | --- | --- | --- | --- |
 | IN-01 | Institutional SSO APIs | Generic federated provider `sso` and SSO configuration contracts exist. | Complete institution/domain discovery and web sign-in UX, SAML/OIDC configuration, claim/role mapping, revocation, invitation and scope tests. |
 | IN-02 | SCORM/xAPI import/export | **No matching complete contract found in current OpenAPI. Not implemented.** | Define supported SCORM versions/packaging, xAPI statements/LRS, import validation/jobs, sandboxed content hosting, launch/runtime completion mapping, export permissions and failure/retry UI. Security review required before rendering uploaded packages. |
-| IN-03 | Email, SMS and live tools such as Zoom | Partial: email verification/reset workflows and live provider/session APIs exist. | Configure email delivery, SMS provider/notifications contract where needed, live provider credentials, schedule/join/attendance/recording/webhooks and accessible web controls. No claim of SMS integration merely because email works. |
+| IN-03 | Email, SMS and live tools such as Zoom | Partial: email verification/reset workflows and live provider/session APIs exist. | Zoom is now reported connected/default by /config; real session creation/join/attendance/recording/webhooks still need testing. Integrate the newly documented Beams token/device flow; existing Channels clients are a different integration. Configure email delivery and any required SMS contract/provider. No claim of SMS integration merely because email works. |
 
 ## Maintenance and support
 
 | ID | Supplied requirement | Current position | Remaining work |
 | --- | --- | --- | --- |
-| MS-01 | Help centre and ticketing | API-backed guide/help search and learner tickets/replies. | Deploy help routes, publish approved articles, test tickets and attachments, complete admin moderation/replies and retention. |
+| MS-01 | Help centre and ticketing | API-backed guide/help search and learner tickets/replies. | Help routes are now available anonymously; publish approved articles, test tickets and attachments, complete admin moderation/replies and retention. |
 | MS-02 | Feature requests and bug feedback | Web feedback form at `/dashboard/feedback`, using `POST /feedback`. | Test server persistence, consent-to-contact and triage; implement admin feedback review workflow if required. |
 
 ## Technical environment and operational assurance

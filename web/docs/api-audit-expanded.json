@@ -1,58 +1,58 @@
 {
-  "checkedAt": "2026-12-05T13:40:43.140Z",
+  "checkedAt": "2026-12-06T15:28:05.067Z",
   "base": "https://16-170-53-222.sslip.io",
   "readOnly": true,
-  "scope": "Anonymous GET requests without resource IDs or required query values. No account/provider/payment mutations.",
+  "scope": "Anonymous GET routes without resource IDs or required query values; no webhook callbacks or mutation workflows.",
   "results": [
     {
       "path": "/v1/admin/announcements",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "67f1f23d-bceb-4e7b-b03d-6eca75ebde75",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "f409ba2e-90ec-4eb2-8be1-a57c5726d48d",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/at-risk",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "8e73df82-2ebb-4a0d-b78d-51fc517c9bc2",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "910f372a-f77b-4b83-912e-07451e56498d",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/attention",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "cafd0dec-2535-4bbf-b929-259c427d87de",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "30f19bfc-27e7-4990-84a2-423758636978",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/audit-logs",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "81b7d02f-bd39-4807-a47b-60e36335ec1a",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "f6165fbe-e7ec-492e-9301-820809b5a078",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/badges",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "779cbcdf-9df9-4bdf-a93b-1792cdba4cc4",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "aaade3d8-ea60-41dc-b5ff-3756247c9df3",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/categories",
@@ -60,29 +60,29 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "f5fd2497-cb94-4163-86fb-0241b3db118f",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
+      "requestId": "0e214d54-4067-4a2e-964c-616036600244",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/certificates",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "db6e21b5-6bee-4294-9fd0-4d258b3d755e",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "6bb14749-62cf-4840-9e81-0cb20b1454e7",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/cohorts",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "2ff34eb9-20c0-464e-a38d-915ae59208e8",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "4a11c7f9-7eef-4a25-aaa1-0e2e432ac05e",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/courses",
@@ -90,159 +90,159 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "d7301981-cdf6-4456-8a3e-df76f1f6159c",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
+      "requestId": "78374aee-67b9-4baf-a2df-f90608b82d79",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/dashboard",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "fc45083a-3472-4cf5-a835-832012cadcdf",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "faf17f9a-f6ae-466b-835e-9de711828cf4",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/exports",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "58465be3-2fea-4cbb-a528-d0f1ac0380f7",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "ee7251e6-a3ef-4ee8-99a7-be5a8e461cdf",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/help/articles",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "28a83008-aac0-4001-a6e4-c83442e670a2",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "68c1f583-e43e-4883-97a0-c00252dfd16d",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/integrations",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "3a507808-1327-491a-95ff-dd8a41ac4c47",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "f68777d7-f831-4492-b75c-6e61613f33cc",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/invitations",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "489bfd07-80fd-46b0-9c41-f771d8483f92",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "c41bd3ba-7f23-4233-93a9-d82c89227a7c",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/learner-picker",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "fc6ad850-8be6-4d9d-a534-4bb0bd872e12",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "ffab1fbd-1233-4ed0-8134-1aba87bfd3fa",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/payments",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "ddad6404-b898-4abf-b9ea-f987a734f5b2",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "658840c0-83b9-4187-8258-1889c28bff03",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/privacy-requests",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "663572ba-4bdd-4612-b1b0-8a6ddd69fd62",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "49f00237-4fb5-405b-bdec-01f3a85deb37",
+      "date": "Sun, 06 Dec 2026 15:28:03 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/promo-codes",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "37ce5112-ab60-4341-af51-e91a5a75ca54",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "5f1322a0-5d38-4c22-a1c5-734075df1624",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/receipts",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "cbdb1bf8-e24d-44f0-aa5f-659ec720e0e8",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "d6389b48-0340-4fba-8a63-97a53fb5c93e",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/refunds",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "d0e027da-3e43-4a35-a8fd-9fa6a5218fb8",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "7dbce59a-1fc1-4754-ad62-fcee97870f72",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/roles",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "970f40c9-1a81-49f7-8da5-a2f0c812119a",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "4b78735f-0de9-4ee3-af67-68d37fbb0795",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/settings",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "daead826-a790-4785-ba30-171c99d329b3",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "c5e5a30e-7026-44db-83cf-0156ae7121cd",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/sso-connections",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "1ec35ffc-0a09-4d7f-9c29-9701c1e1a55f",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "522a1f64-ad79-499c-ab02-a6a487383695",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/support/tickets",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "acd6b6bc-8689-4cf8-bd55-41327879acfb",
-      "date": "Sat, 05 Dec 2026 13:40:40 GMT",
-      "code": "not_found"
+      "requestId": "f3f26b6e-4055-4985-8195-6573f2b152d8",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/tags",
@@ -250,19 +250,19 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "41c07fb9-be3f-46b5-929c-f24268403693",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
+      "requestId": "234136a5-fd14-45b8-9d00-da8f9d97d837",
+      "date": "Sun, 06 Dec 2026 15:28:02 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/admin/users",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "b8f484a8-3b6a-46a6-ba1a-ac8a9a549f4c",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "ab64e570-65d4-4b98-ad9c-a9c7063f2940",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/categories",
@@ -270,8 +270,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "11777842-e1f0-426c-b9a7-cfb77dffba3f",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
+      "requestId": "04fa10a5-b124-431e-8c10-af2a5ce401ae",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
       "records": 0
     },
     {
@@ -280,18 +280,18 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "650fed8e-b656-4848-810f-30ddbe4d1217",
-      "date": "Sat, 05 Dec 2026 13:40:36 GMT"
+      "requestId": "5c5b85d9-d66b-4237-94ce-c9dfe2a2f405",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT"
     },
     {
       "path": "/v1/conversations",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a525955b-1b21-4b37-92a4-7edb9a50a1ce",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "f7804911-1a02-4c27-b380-b76c2aec8ca4",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/courses",
@@ -299,8 +299,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "873f0ae7-b778-422e-9630-3ab06b019167",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
+      "requestId": "d0adfb98-ad89-4770-a7a0-a93c030a3c72",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
       "records": 0
     },
     {
@@ -309,8 +309,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "3ed1a4e0-e9b7-4fea-98dd-87dd8ab76885",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT"
+      "requestId": "88d9a38d-99cb-4591-b1fe-2a420ab894ac",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT"
     },
     {
       "path": "/v1/courses/featured",
@@ -318,19 +318,19 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "672d3887-3930-4fcc-a02e-9e836ea26410",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
+      "requestId": "f8a293de-f5b7-4885-90e7-be72a7d873f0",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
       "records": 0
     },
     {
       "path": "/v1/courses/recommended",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "8949fa20-2a61-410f-85f9-2a6f1169b0cc",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "384f6b94-6790-4254-9866-ecab133a0bf1",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/health/live",
@@ -338,8 +338,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "67d61786-ab05-4593-b4b3-26740fb824b0",
-      "date": "Sat, 05 Dec 2026 13:40:36 GMT"
+      "requestId": "30fd95c2-286a-49f6-be4e-2e7f7d35c325",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT"
     },
     {
       "path": "/v1/health/ready",
@@ -347,38 +347,38 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "6fbcaee0-2f33-413f-8558-b28766afcd46",
-      "date": "Sat, 05 Dec 2026 13:40:36 GMT"
+      "requestId": "da0029db-0920-4f87-a90a-ef5b624e522f",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT"
     },
     {
       "path": "/v1/help/articles",
       "expected": 200,
       "reserved": false,
-      "status": 404,
-      "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "efee41e3-5547-4903-a9f4-ae32a33d80a7",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "ff8de7da-ec55-4023-872d-089f65b4f5b6",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "records": 0
     },
     {
       "path": "/v1/help/categories",
       "expected": 200,
       "reserved": false,
-      "status": 404,
-      "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "067c3427-5260-465d-b958-e8c1df166a71",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "d4f2bb5d-dc89-4e0a-89d9-bcb1d2a9b70d",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "records": 6
     },
     {
       "path": "/v1/instructor/announcements",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "7bac339c-7114-495f-88b2-84a09ce5b114",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "fb2a2d87-4118-4b28-b4c8-8b435532ef1b",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/instructor/courses",
@@ -386,59 +386,59 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "1df75775-b099-4251-b7b6-79b8f545445d",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
+      "requestId": "2393576f-225d-40f1-ae1b-37810f3df401",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/instructor/dashboard",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a2b3fb2f-a6f9-4f6f-91a4-d0b0eb40f55d",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "558617fe-6b73-4462-b4aa-9a5c4b16eb54",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/instructor/discussions",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "abb2c350-0c3e-4e64-99ae-223ba9e08c9e",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "60449da9-4431-4248-be94-afc28e2eb7d6",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/instructor/live-sessions",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "2c156cae-ec86-4a89-9c5c-53725939cc21",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "f278ebe0-e8bd-471e-a530-efca8066aa8a",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/instructor/students",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "d3ec52eb-ffab-491e-afb1-c8cea98aa2ea",
-      "date": "Sat, 05 Dec 2026 13:40:39 GMT",
-      "code": "not_found"
+      "requestId": "48c8acb0-4230-4fa2-99e1-39ea8959bda4",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/instructor/submissions",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a4fe4d78-aea3-46b3-8a33-b3935d63f855",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "adb6c57d-8b9d-481e-86a8-10f5e875a2c1",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me",
@@ -446,89 +446,99 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "93af049a-5a54-4345-a70f-7bb7d9448b4f",
-      "date": "Sat, 05 Dec 2026 13:40:36 GMT",
+      "requestId": "2abb1271-8aae-406d-b62d-1850c25d2c88",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
+      "code": "unauthenticated"
+    },
+    {
+      "path": "/v1/me/beams-token",
+      "expected": 401,
+      "reserved": false,
+      "status": 401,
+      "contentType": "application/problem+json; charset=utf-8",
+      "requestId": "05895500-bb6a-4716-9937-99be95f52a4b",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/me/bookings",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "d0d108cb-878f-47f2-88b1-7d71a62150c2",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "199ac51d-e400-437b-8876-3e57e3e1c6b4",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/cart",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "e2cbf526-3a89-4042-92f4-30d624e2842f",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "c074d359-dcd7-41f6-af9d-4c7584c1fb0e",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/certificates",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "dbd67fad-1ccc-49b2-8011-2d5693982b1d",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "92aae8b5-be92-4e21-84d3-447eb3db78af",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/enrollments",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a8ac0767-3719-4fad-af7d-f5f5d22b9272",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "e41af6e8-1376-4953-b25f-3d86936b0aad",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/grades",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "23f4f83b-b5de-41f2-809e-69a6f3722a83",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "e8ff4c92-03ce-404f-98a3-64891aa866c8",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/home",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "c46e1c8b-f86c-4c8d-8171-28253c37af93",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "a28ba2eb-5cab-43f3-a6a0-cb5583b14874",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/identities",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "d462cde7-f739-4687-9ed0-cc467a25890e",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "c3f8f5ad-589a-4219-b72b-a4c0a3cb6e72",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/instructor-profile",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "30a40052-5086-49b6-b03f-9db78796120f",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "4cc626ed-395d-4b31-acbd-43678207b9f3",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/interests",
@@ -536,59 +546,59 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "defad885-9083-4a39-b21e-18b88db60a63",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
+      "requestId": "1133b550-705b-4ea0-a6a5-9b3c564f3229",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/me/notification-preferences",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "4adde07f-4aee-4272-a269-bc0dc2d26a64",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "3523c9c5-0f8d-4cd1-9843-df991abae321",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/orders",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "18ae4f6b-841c-475c-887d-900f051232f9",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "ac65a093-e270-4ed3-ad9f-6285103b5aae",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/payment-methods",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "85a9f7a2-a4b5-4a64-be85-54abdaef8af8",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "86fd224c-d101-4133-84f9-c39d3eaa1740",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/privacy-requests",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "10850fec-12a3-402e-9b60-80d6b52ee767",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "7384daa6-271f-49ef-a8c6-3074594cd043",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/refunds",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "1e8cb40f-4ae8-4114-9cd3-7fd9bddb02da",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "d1bf5fc6-2074-476d-b620-d0462b657815",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/me/security",
@@ -596,8 +606,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "57103268-a79c-42a7-b5e4-bcdc0641f0b6",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
+      "requestId": "9ea5c47e-862f-4c4f-b642-c54f5a7a4746",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
       "code": "unauthenticated"
     },
     {
@@ -606,84 +616,92 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "3d5949d1-312d-4fa0-9436-7063cb37676f",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
+      "requestId": "17e39095-9cfb-47ff-8e4f-ee648dfc7d79",
+      "date": "Sun, 06 Dec 2026 15:27:59 GMT",
       "code": "unauthenticated"
     },
     {
       "path": "/v1/me/wishlist",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "c7fa6266-dc3e-4e6f-a3dc-ba7dc0229ca4",
-      "date": "Sat, 05 Dec 2026 13:40:37 GMT",
-      "code": "not_found"
+      "requestId": "c4f4fe53-ab16-4c56-998f-d18de90936f5",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/notifications",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "9d7c09f0-423e-4827-aabc-ff95c571cbd6",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "1e6cd585-9579-4968-8310-2f6946f74b49",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/notifications/unread-count",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "e3bab7f9-6c81-452e-9bec-c2baf6b9dd70",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "80f3b8cd-0829-4842-becc-5930f947e7e9",
+      "date": "Sun, 06 Dec 2026 15:28:00 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/support/tickets",
       "expected": 401,
       "reserved": false,
-      "status": 404,
+      "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "ddd6f02c-edec-4bc8-b803-051347cbabab",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "requestId": "af91614a-ce9d-457d-ac20-92796f043603",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "code": "unauthenticated"
     },
     {
       "path": "/v1/support/topics",
       "expected": 200,
       "reserved": false,
-      "status": 404,
-      "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "c4307881-9917-4588-93c5-06d166a5848e",
-      "date": "Sat, 05 Dec 2026 13:40:38 GMT",
-      "code": "not_found"
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "55208f3c-54cb-4c72-9a41-e4268f00fc85",
+      "date": "Sun, 06 Dec 2026 15:28:01 GMT",
+      "records": 7
     }
   ],
   "productionProxy": [
     {
       "path": "/yz/config",
       "status": 200,
-      "requestId": "58d067b7-415b-49c9-8ac0-0653bef153fc"
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "8c2e850b-ed7d-42b1-926f-c437595507e4",
+      "date": "Sun, 06 Dec 2026 15:28:04 GMT"
     },
     {
       "path": "/yz/courses?limit=1",
       "status": 200,
-      "records": 0,
-      "requestId": "810b2c8a-c955-42a0-9fc0-9565adeaf333"
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "839a5f3c-9d42-432b-bac3-ada6ffe2ab4a",
+      "date": "Sun, 06 Dec 2026 15:28:04 GMT",
+      "records": 0
     },
     {
       "path": "/yz/help/articles?limit=1",
-      "status": 404,
-      "code": "not_found",
-      "requestId": "7658e874-2e1a-45f3-a74c-060aa01a483b"
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "requestId": "adedfef5-777a-44f2-86de-f36f931c8187",
+      "date": "Sun, 06 Dec 2026 15:28:05 GMT",
+      "records": 0
     },
     {
       "path": "/yz/instructor/dashboard",
-      "status": 404,
-      "code": "not_found",
-      "requestId": "7670e5cc-3d71-486a-9e3c-47730509689f"
+      "status": 401,
+      "contentType": "application/problem+json; charset=utf-8",
+      "requestId": "cbd71e7d-777a-4b83-b815-937a3452e90e",
+      "date": "Sun, 06 Dec 2026 15:28:05 GMT",
+      "code": "unauthenticated"
     }
   ]
 }

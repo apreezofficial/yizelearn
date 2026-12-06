@@ -17,4 +17,4 @@ for(let i=0;i<checks.length;i+=4)await Promise.all(checks.slice(i,i+4).map(async
 const report={checkedAt:new Date().toISOString(),base,contractVersion:contract.info.version,readOnly:true,results:results.sort((a,b)=>a.path.localeCompare(b.path))};
 await writeFile(new URL('../docs/api-audit.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 for(const r of report.results)console.log(`${r.ok?'OK':'GAP'} ${r.status} ${r.path}${r.records!==undefined?` (${r.records} records)`:''}${r.warning?' — '+r.warning:''}`);
-const gaps=results.filter(r=>!r.ok);console.log(`\n${results.length} read-only checks; ${gaps.length} backend contract gaps. No accounts, orders, payments or tickets were created.`);if(gaps.length)process.exitCode=1;
+const gaps=results.filter(r=>!r.ok);console.log(`\n${results.length} read-only checks; ${gaps.length} HTTP/status mismatches; ${results.filter(r=>r.warning).length} content warnings. Authenticated functionality is not tested. No accounts, orders, payments or tickets were created.`);if(gaps.length)process.exitCode=1;

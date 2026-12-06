@@ -1,0 +1,77 @@
+{
+  "checkedAt": "2026-12-06T15:27:57.048Z",
+  "base": "https://16-170-53-222.sslip.io",
+  "version": "1.0.0",
+  "pathCount": 300,
+  "operationCount": 367,
+  "sha256": "9fb4345019ffbcc0869a11f1d795fdf9bd2982e5d3d49cfe3d68e0ca319b14ed",
+  "baselineAvailable": true,
+  "addedOperations": [
+    "GET /v1/files/{uploadId}/{fileName}",
+    "GET /v1/certificate-files/{fileId}",
+    "GET /v1/export-files/{exportId}",
+    "GET /v1/live-join/{sessionId}",
+    "GET /v1/live-join/{sessionId}/embed",
+    "GET /v1/me/beams-token"
+  ],
+  "removedOperations": [],
+  "changedOperations": [
+    {
+      "operation": "POST /v1/instructor/live-sessions",
+      "changedFields": [
+        "x-errors"
+      ]
+    },
+    {
+      "operation": "PATCH /v1/instructor/live-sessions/{sessionId}",
+      "changedFields": [
+        "x-errors"
+      ]
+    }
+  ],
+  "schemaChanges": [
+    {
+      "name": "JoinInfo",
+      "addedProperties": [
+        "embedUrl"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "EmbedInfo",
+      "addedProperties": [
+        "sdkKey",
+        "signature",
+        "meetingNumber",
+        "passcode",
+        "role",
+        "userName",
+        "userEmail",
+        "registrantToken",
+        "zak"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "ZoomConfigInput",
+      "addedProperties": [
+        "hostUser",
+        "webhookSecretToken",
+        "sdkClientId",
+        "sdkClientSecret"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "ErrorCode",
+      "addedProperties": [],
+      "removedProperties": [],
+      "addedEnumValues": [
+        "no_live_host_available"
+      ]
+    }
+  ]
+}

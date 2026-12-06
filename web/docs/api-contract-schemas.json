@@ -1861,6 +1861,61 @@
       }
     }
   },
+  "EmbedInfo": {
+    "type": "object",
+    "description": "What the Zoom Meeting SDK needs to join (ZoomMtg.join): signature, meetingNumber, passWord, userName, userEmail, tk (learner) or zak (host). All of it is a credential: use it once, never store or log it.",
+    "required": [
+      "sdkKey",
+      "signature",
+      "meetingNumber",
+      "passcode",
+      "role",
+      "userName",
+      "userEmail",
+      "registrantToken",
+      "zak"
+    ],
+    "properties": {
+      "sdkKey": {
+        "type": "string",
+        "description": "The Meeting SDK app Client ID"
+      },
+      "signature": {
+        "type": "string",
+        "description": "Signed token, valid 2 hours"
+      },
+      "meetingNumber": {
+        "type": "string"
+      },
+      "passcode": {
+        "type": "string"
+      },
+      "role": {
+        "$ref": "#/components/schemas/JoinRole"
+      },
+      "userName": {
+        "type": "string"
+      },
+      "userEmail": {
+        "type": "string",
+        "format": "email"
+      },
+      "registrantToken": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Pass as `tk` (learner); null for the host"
+      },
+      "zak": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Pass as `zak` (host); null for a learner"
+      }
+    }
+  },
   "Enrollment": {
     "type": "object",
     "required": [
@@ -2751,6 +2806,23 @@
       }
     }
   },
+  "InstructorLiveShareLinkResponse": {
+    "type": "object",
+    "required": [
+      "shareUrl",
+      "role"
+    ],
+    "properties": {
+      "shareUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "role": {
+        "$ref": "#/components/schemas/JoinRole"
+      }
+    }
+  },
   "InstructorPermission": {
     "type": "string",
     "enum": [
@@ -3003,6 +3075,45 @@
       "accepted",
       "expired",
       "revoked"
+    ]
+  },
+  "JoinInfo": {
+    "type": "object",
+    "required": [
+      "joinUrl",
+      "expiresAt",
+      "provider",
+      "role"
+    ],
+    "properties": {
+      "joinUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "provider": {
+        "$ref": "#/components/schemas/LiveProvider"
+      },
+      "role": {
+        "$ref": "#/components/schemas/JoinRole"
+      },
+      "embedUrl": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "description": "Present when the website can run the class inside the page (a Zoom Meeting SDK app is set up). A one-time link like joinUrl: GET it right away for the EmbedInfo. Without it, open joinUrl."
+      }
+    }
+  },
+  "JoinRole": {
+    "type": "string",
+    "enum": [
+      "viewer",
+      "moderator"
     ]
   },
   "LegalDocument": {
@@ -6174,5 +6285,64 @@
       "suspended",
       "deleted"
     ]
+  },
+  "ZoomConfigInput": {
+    "type": "object",
+    "description": "Zoom Server-to-Server OAuth (D11); legacy JWT apps are discontinued (verify).",
+    "required": [
+      "accountId",
+      "clientId",
+      "clientSecret"
+    ],
+    "properties": {
+      "accountId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "Account"
+      },
+      "clientId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "screen label: API key"
+      },
+      "clientSecret": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "screen label: API secret; write-only"
+      },
+      "accountLabel": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "hostUser": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "The Zoom user (email or id) that hosts the classes; required to connect. List several, separated by commas, to run classes at the same time: each Zoom user hosts one meeting at a time, so the number of users is the number of classes that can overlap"
+      },
+      "webhookSecretToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Secret Token of the Marketplace app (event subscriptions); write-only; required to connect"
+      },
+      "sdkClientId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Optional: Client ID of a Zoom Meeting SDK app. With its secret, classes can run inside the website (JoinInfo.embedUrl)"
+      },
+      "sdkClientSecret": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Optional: Client Secret of the Meeting SDK app; write-only"
+      }
+    },
+    "additionalProperties": false
   }
 }
