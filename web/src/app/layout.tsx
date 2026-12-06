@@ -5,6 +5,7 @@ import {CookieConsent} from '@/components/CookieConsent';
 import {PrefsHost} from '@/components/FooterPrefs';
 import {Help} from '@/components/Help';
 import {Translator} from '@/components/Translator';
+import {RealtimeNotifications} from '@/components/RealtimeNotifications';
 import {SiteSchema} from '@/components/StructuredData';
 import './globals.css';
 
@@ -32,5 +33,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" className={`${sans.variable} ${logo.variable}`}><body><SiteSchema/>{children}<Help /><CookieConsent /><PrefsHost /><Translator /></body></html>;
+  return <html lang="en" className={`${sans.variable} ${logo.variable}`}><body><RealtimeNotifications/><SiteSchema/>{children}<Help /><CookieConsent /><PrefsHost /><Translator /></body></html>;
 }

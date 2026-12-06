@@ -4,7 +4,8 @@ import {Icon, type IconName} from '../../components/Icon';
 import {TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
 import {EmptyState} from '../../components/States';
-import {notices, type NotificationKind} from '../../data/learning';
+import {useNotificationFeed} from '../../realtime/useNotificationFeed';
+type NotificationKind='learning'|'messages'|'other';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
 const font = {fontFamily: fonts.family};
@@ -15,7 +16,8 @@ const kindOf: Record<Filter, NotificationKind | undefined> = {All: undefined, Le
 
 export function NotificationsScreen({onBack}: {onBack: () => void}) {
   const [filter, setFilter] = useState<Filter>('All');
-  const shown = notices.filter(n => !kindOf[filter] || n.kind === kindOf[filter]);
+  const feed=useNotificationFeed();
+  const shown = feed.items.filter(n => !kindOf[filter] || n.category === kindOf[filter]);
   return <View style={styles.screen}>
     <TitleBar title="Notifications" onBack={onBack} />
     <Rise style={styles.filters}>
@@ -24,15 +26,19 @@ export function NotificationsScreen({onBack}: {onBack: () => void}) {
       </Pressable>)}
     </Rise>
     <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-      {shown.length === 0 && <EmptyState key={filter} icon="bell" title="You are all caught up" message="New grades, replies and lessons will show here." />}
-      {shown.map((n, i) => <Rise key={`${filter}-${n.id}`} delay={80 + i * 70} style={[styles.row, n.unread && styles.unread]} ><View accessible accessibilityLabel={`${n.title}${n.unread ? ', unread' : ''}`} style={styles.rowInner}>
-        <View style={styles.icon}><Icon name={kindIcon[n.kind]} size={20} color={colors.blue700} /></View>
+      {feed.loading&&<Text style={[font,styles.time]}>Loading notifications…</Text>}
+      {!!feed.error&&<Pressable onPress={feed.reload} accessibilityRole="button"><Text style={[font,styles.title]}>{feed.error} Tap to retry.</Text></Pressable>}
+      {!feed.loading&&!feed.error&&feed.items.some(n=>!n.read)&&<Pressable onPress={()=>feed.mark()} disabled={feed.busy} accessibilityRole="button"><Text style={[font,styles.title]}>Mark all read</Text></Pressable>}
+      {!feed.loading&&!feed.error&&shown.length === 0 && <EmptyState key={filter} icon="bell" title="You are all caught up" message="New grades, replies and lessons will show here." />}
+      {shown.map((n, i) => <Rise key={`${filter}-${n.id}`} delay={80 + i * 70} style={[styles.row, !n.read && styles.unread]} ><View style={styles.rowInner}>
+        <View style={styles.icon}><Icon name={kindIcon[(n.category in kindIcon?n.category:'other') as NotificationKind]} size={20} color={colors.blue700} /></View>
         <View style={styles.copy}>
-          <Text style={[font, styles.title, n.unread && styles.bold]}>{n.title}</Text>
-          <Text style={[font, styles.time]}>{n.time}</Text>
+          <Text style={[font, styles.title, !n.read && styles.bold]}>{n.title}</Text>
+          <Text style={[font, styles.time]}>{new Date(n.createdAt).toLocaleString()}</Text>{n.body&&<Text style={[font,styles.time]}>{n.body}</Text>}{!n.read&&<Pressable disabled={feed.busy} onPress={()=>feed.mark(n.id)} accessibilityRole="button"><Text style={[font,styles.title]}>Mark read</Text></Pressable>}
         </View>
-        {n.unread && <View style={styles.dot} />}
+        {!n.read && <View style={styles.dot} />}
       </View></Rise>)}
+      {feed.hasMore&&<Pressable onPress={feed.more} disabled={feed.moreBusy} accessibilityRole="button"><Text style={[font,styles.title]}>Load more notifications</Text></Pressable>}
     </ScrollView>
   </View>;
 }

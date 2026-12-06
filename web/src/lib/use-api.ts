@@ -1,5 +1,6 @@
 'use client';
 import {useCallback, useEffect, useState} from 'react';
+import {subscribeNotifications} from './notification-events';
 import {apiRequest, useSession} from './session';
 export function useApi<T>(path: string | null, auth = true) {
   const session = useSession();
@@ -13,6 +14,7 @@ export function useApi<T>(path: string | null, auth = true) {
     apiRequest<T>(path, {auth, signal: controller.signal}).then(data => {if (!controller.signal.aborted) setResult({key, data});}, error => {if (!controller.signal.aborted) setResult({key, error: error instanceof Error ? error.message : 'Unable to load this information.'});});
     return () => controller.abort();
   }, [path, auth, enabled, key]);
+  useEffect(()=>{if(!path||!/^\/(notifications(?:[/?]|$)|me\/home(?:[?]|$))/.test(path))return;return subscribeNotifications(()=>setRevision(v=>v+1));},[path]);
   const reload = useCallback(() => setRevision(v => v + 1), []);
   return {session, data: result.key === key ? result.data : undefined, error: result.key === key ? result.error : undefined, loading: enabled && result.key !== key, reload};
 }

@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useState} from 'react';
+import {invalidateNotifications} from '@/lib/notification-events';
 import {apiRequest, updateSessionUser} from '@/lib/session';
 import {useApi, usePagedApi} from '@/lib/use-api';
 import type {HomeFeed, Enrollment, Me, Notification, NotificationPreferences} from '@/lib/api-contract';
@@ -29,6 +30,6 @@ export function LiveProfile() {
 }
 export function LiveNotifications() {
  const q=usePagedApi<Notification>('/notifications?limit=20');const[error,setError]=useState(''); const[busy,setBusy]=useState(false);
- async function mark(id?:string){setBusy(true);try{await apiRequest(id?`/notifications/${id}/read`:'/notifications/read-all',{auth:true,method:'POST'});q.reload()}catch(e){setError(e instanceof Error?e.message:'Unable to update.')}finally{setBusy(false)}}
+ async function mark(id?:string){setBusy(true);try{await apiRequest(id?`/notifications/${id}/read`:'/notifications/read-all',{auth:true,method:'POST'});invalidateNotifications()}catch(e){setError(e instanceof Error?e.message:'Unable to update.')}finally{setBusy(false)}}
  return <AccountFrame title="Notifications">{!q.data?<ApiState {...q}/>:<><button disabled={busy||!q.items.some(n=>!n.read)} onClick={()=>mark()}>Mark all read</button>{error&&<p role="alert">{error}</p>}{q.items.map(n=><article className={s.notice} key={n.id}><div><strong>{n.title}</strong><p>{n.body}</p><time>{new Date(n.createdAt).toLocaleString()}</time>{!n.read&&<button disabled={busy} onClick={()=>mark(n.id)}>Mark read</button>}</div></article>)}{!q.items.length&&<p>No notifications yet.</p>}<MoreResults {...q}/></>}</AccountFrame>
 }

@@ -1,3 +1,4 @@
+import {usePusherNotifications} from './src/realtime/usePusherNotifications';
 import React, {useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, BackHandler, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
 import {useGlass} from './src/theme/system';
@@ -104,6 +105,8 @@ function AppContent() {
   const insets = useSafeAreaInsets();
   const [page, setPage] = useState<Page>('Onboarding');
   const [role, setRole] = useState<Role>('Guest');
+  const [notificationUserId,setNotificationUserId]=useState<string>();
+  usePusherNotifications(notificationUserId);
   const [browse, setBrowse] = useState<Browse>(defaultBrowse);
   const catalog = useCatalog();
   const learning = useLearning(role === 'Student');
@@ -206,17 +209,18 @@ function AppContent() {
     } catch { /* keep the lists on this device */ }
   };
   const applyUser = (user: User) => {
+    setNotificationUserId(user.id);
     setLearner(user.name, user.email);
     setRole(user.role === 'student' ? 'Student' : user.role === 'instructor' ? 'Instructor' : 'Administrator');
     if (user.role === 'student') void syncAccount();
   };
   const signedIn = (user: User) => { applyUser(user); reset(afterAuth); };
-  const signOut = () => { setLogoutOpen(false); authApi.logout(); setRole('Guest'); setServerCart(undefined); setSaved([]); setWishCourses([]); setCart([]); setPromo(undefined); reset('Landing'); };
+  const signOut = () => { setNotificationUserId(undefined); setLogoutOpen(false); authApi.logout(); setRole('Guest'); setServerCart(undefined); setSaved([]); setWishCourses([]); setCart([]); setPromo(undefined); reset('Landing'); };
   // A saved session (once storage is connected) signs the person straight back in; an expired one signs them out.
   useEffect(() => {
     let live = true;
     session.restore().then(tokens => { if (tokens) authApi.me().then(user => { if (live) { applyUser(user); setPage(p => (p === 'Onboarding' ? 'Dashboard' : p)); } }).catch(() => {}); });
-    const off = session.subscribe(signedInNow => { if (!signedInNow && live) { setRole('Guest'); history.current = []; setPage(p => (p === 'Onboarding' ? p : 'Landing')); } });
+    const off = session.subscribe(signedInNow => { if (!signedInNow && live) { setNotificationUserId(undefined); setRole('Guest'); history.current = []; setPage(p => (p === 'Onboarding' ? p : 'Landing')); } });
     return () => { live = false; off(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
