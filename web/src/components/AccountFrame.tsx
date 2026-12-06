@@ -1,14 +1,15 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { logOut, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 import {
   workspaceLinks,
   landingForRole,
   type WorkspaceArea,
 } from '@/lib/workspaces';
 import { Logo } from './Logo';
+import { LogoutButton } from './LogoutButton';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import s from './Workspace.module.css';
 const descriptions = {
@@ -29,10 +30,8 @@ export function AccountFrame({
   area?: WorkspaceArea;
 }) {
   const session = useSession();
-  const router = useRouter();
   const path = usePathname();
   const [menu, setMenu] = useState(false);
-  const [error, setError] = useState('');
   const sidebar = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -42,6 +41,7 @@ export function AccountFrame({
     document.body.style.overflow = 'hidden';
     sidebar.current?.querySelector<HTMLElement>('a, button')?.focus();
     const keydown = (event: KeyboardEvent) => {
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
       if (event.key === 'Escape') {
         setMenu(false);
         return;
@@ -149,19 +149,9 @@ export function AccountFrame({
                 <strong>{session.user.fullName}</strong>
                 <small>{session.user.role}</small>
               </span>
-              <button
-                aria-label="Log out"
-                onClick={async () => {
-                  try {
-                    await logOut();
-                    router.push('/login');
-                  } catch {
-                    setError('Could not finish signing out. Please try again.');
-                  }
-                }}
-              >
+              <LogoutButton>
                 <WorkspaceIcon kind="logout" />
-              </button>
+              </LogoutButton>
             </div>
           ) : (
             <div className={s.identity}>
@@ -237,7 +227,6 @@ export function AccountFrame({
                 : 'Admin workspace'}
             </span>
           </div>
-          {error && <p role="alert">{error}</p>}
           {!session ? (
             <section className={s.signIn}>
               <div className={s.stateIcon}>
