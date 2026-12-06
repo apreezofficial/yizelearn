@@ -34,6 +34,15 @@ Choose either (a) self-service instructor account/workspace, with separate cours
 11. **Admin review:** request changes with reason or approve. Instructor sees `reviewNote` and course status; approved public course appears in catalogue. Test the actual full round trip.
 12. **Teaching operations:** learners/grading/announcements/discussions/live-session lists use real scoped APIs. Assignment grading controls exist. Full announcements, messages, live-session/attendance, report exports, skill-check sign-off and certificate-template editor are still required.
 
+## December 6 live-class and file-link contract changes
+
+- `/config` now reports Zoom connected and selected by default. This is a configuration signal, not proof that a real class/host/recording works.
+- Scheduling and rescheduling may return 409 `no_live_host_available`; explain the conflict and let the instructor choose another time or an available configured host. Preserve the required idempotency key when retrying an ambiguous create request.
+- `JoinInfo` can now include `embedUrl` for an in-page Zoom Meeting SDK join. Its one-time response is `EmbedInfo` and contains credentials. Do not log/cache/persist SDK signatures, passcodes, registrant tokens or ZAK. Native external join remains separate from optional browser embedding.
+- The instructor share-link endpoint returns **`shareUrl`**, not `url` or `joinUrl`. The native instructor client's field mismatch was corrected during the audit. A shareable class/app link must not be a moderator's one-time provider credential.
+- Protected file-link issuance now points to signed file routes for lesson resources, certificate PDFs/previews and exports. Unsigned requests are rejected; valid owner/enrollment access and expiry/replay tests still require authenticated records.
+- Public instructor self-registration/application remains absent from the contract. These live-class additions do not grant instructor roles.
+
 ## Permissions and tests
 
 Every resource mutation must enforce instructor role, documented explicit permission and ownership on the backend. A frontend sidebar is not authorization. Never accept another instructor's course/module/lesson ID merely because a user can edit the URL. Test learners, anonymous users, wrong instructors, revoked permission and changed course states.

@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-05T13:39:49.614Z",
+  "checkedAt": "2026-12-06T15:22:18.174Z",
   "base": "https://16-170-53-222.sslip.io",
   "contractVersion": "1.0.0",
   "readOnly": true,
@@ -8,15 +8,15 @@
       "path": "/v1/admin/attention",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/audit-logs",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/categories",
@@ -29,15 +29,15 @@
       "path": "/v1/admin/certificates",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/cohorts",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/courses",
@@ -50,50 +50,50 @@
       "path": "/v1/admin/dashboard",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/integrations",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/invitations",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/payments",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/refunds",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/support/tickets",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/admin/users",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/categories",
@@ -137,22 +137,24 @@
       "path": "/v1/help/articles",
       "documented": true,
       "expected": 200,
-      "status": 404,
-      "ok": false
+      "status": 200,
+      "ok": true,
+      "records": 0
     },
     {
       "path": "/v1/help/categories",
       "documented": true,
       "expected": 200,
-      "status": 404,
-      "ok": false
+      "status": 200,
+      "ok": true,
+      "records": 6
     },
     {
       "path": "/v1/instructor/announcements",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/instructor/courses",
@@ -165,36 +167,36 @@
       "path": "/v1/instructor/dashboard",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/instructor/discussions",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/instructor/live-sessions",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/instructor/students",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/instructor/submissions",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/legal/privacy",
@@ -223,78 +225,79 @@
       "path": "/v1/me/cart",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/certificates",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/enrollments",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/home",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/instructor-profile",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/notification-preferences",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/orders",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/me/wishlist",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/notifications",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/support/tickets",
       "documented": true,
       "expected": 401,
-      "status": 404,
-      "ok": false
+      "status": 401,
+      "ok": true
     },
     {
       "path": "/v1/support/topics",
       "documented": true,
       "expected": 200,
-      "status": 404,
-      "ok": false
+      "status": 200,
+      "ok": true,
+      "records": 7
     }
   ]
 }

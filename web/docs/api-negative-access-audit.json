@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-12-06T15:28:05.067Z",
+  "readOnly": true,
+  "scope": "Deliberately invalid unsigned links and anonymous requests only; no valid one-time URL was consumed.",
+  "results": [
+    {
+      "path": "/v1/certificate-files/00000000-0000-4000-8000-000000000000",
+      "status": 403,
+      "code": "forbidden",
+      "requestId": "7a0c73e8-8253-45fc-9ef7-350b78d02c6d"
+    },
+    {
+      "path": "/v1/export-files/00000000-0000-4000-8000-000000000000",
+      "status": 403,
+      "code": "forbidden",
+      "requestId": "580517ff-28b9-4656-abd6-19580bd9b962"
+    },
+    {
+      "path": "/v1/files/00000000-0000-4000-8000-000000000000/audit-invalid.txt",
+      "status": 403,
+      "code": "forbidden",
+      "requestId": "f3a3448f-8ba2-4bd1-aea4-1f003f1be651"
+    },
+    {
+      "path": "/v1/live-join/00000000-0000-4000-8000-000000000000",
+      "status": 403,
+      "code": "forbidden",
+      "requestId": "88549a33-6af9-43da-adab-d415f7c12680"
+    },
+    {
+      "path": "/v1/live-join/00000000-0000-4000-8000-000000000000/embed",
+      "status": 403,
+      "code": "forbidden",
+      "requestId": "83ea7d7a-27e6-4ab4-aa9c-669e118eb7e3"
+    },
+    {
+      "path": "/v1/me/beams-token",
+      "status": 401,
+      "code": "unauthenticated",
+      "requestId": "b185709b-0e9d-4640-8ab3-10309bd9da95"
+    },
+    {
+      "path": "/v1/route-that-does-not-exist-audit-dec6",
+      "status": 404,
+      "code": "not_found",
+      "requestId": "ba3b9a02-a1df-417e-80d9-00a59b27f851"
+    }
+  ]
+}

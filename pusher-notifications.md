@@ -1,5 +1,15 @@
 # Pusher notifications — frontend installation and backend contract
 
+## December 6 contract update — important distinction
+
+The live backend now documents **Pusher Beams** through `GET /v1/me/beams-token`. The anonymous route check returns 401 as expected. This is a different product/protocol from the **Pusher Channels** clients already installed below. Installing Channels does not implement Beams device registration or background/browser push.
+
+The new documented route accepts an optional `user_id` query value, which must equal the authenticated user's own UUID, and returns HTTP 200 JSON `{"token":"<Beams JWT>"}`. The contract says the token is scoped to that user, signed server-side and valid for 12 hours; it describes 503 when Beams is unconfigured. Authenticated issuance, identity rejection, provider configuration and actual delivery remain untested without role accounts and provider settings. Never log or persist the returned token unnecessarily.
+
+**Next frontend/backend work for the documented Beams design:** provide the public Beams instance ID, integrate the appropriate Beams/device-push clients and website service worker where needed, obtain tokens with the current bearer session, handle permission/device registration, logout/account-switch cleanup, delivery/open deep links and iOS/Android push-provider configuration. Preserve REST notification records/read state as authoritative. No Beams SDK/service worker was installed or enabled by this documentation audit.
+
+**Do not treat the proposed Channels auth route below as a missing endpoint in the Beams contract.** `/v1/realtime/pusher/auth` remains an optional proposal only if Channels realtime invalidation is also wanted alongside Beams. Confirm whether the product wants Beams only or both before enabling Channels or asking the backend to implement that proposal.
+
 ## Installed scope
 
 - Main website (`yizelearn/web`): `pusher-js` **8.6.0**.
@@ -37,9 +47,9 @@ Supply the actual public app key and cluster and enable the native setting only 
 
 No sample keys are enabled. With missing settings, the realtime clients stay off; REST notification views can continue to work independently.
 
-## Backend work required — proposed contract, not already deployed
+## Optional Channels backend work — not the Beams authentication contract
 
-The currently served OpenAPI has no Pusher authorization route. Agree and publish this addition before enabling frontend configuration:
+The current OpenAPI has a Beams token route, but no Channels private-channel authorizer. Only if Channels is also required, agree and publish the following addition before enabling the existing Channels client configuration:
 
 ### `POST /v1/realtime/pusher/auth`
 

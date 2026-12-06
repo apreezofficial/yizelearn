@@ -10,7 +10,9 @@
     "check:metadata": "node scripts/check-metadata.mjs",
     "audit:api": "node scripts/audit-api.mjs",
     "generate:api": "python3 scripts/generate-api-types.py",
-    "check:web-api": "node scripts/check-web-api.mjs"
+    "check:web-api": "node scripts/check-web-api.mjs",
+    "audit:docs": "node scripts/audit-api-docs.mjs",
+    "audit:api:expanded": "node scripts/audit-api-expanded.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

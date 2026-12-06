@@ -29,21 +29,25 @@ Contract: `https://16-170-53-222.sslip.io/docs/openapi.json`, API version 1.0.0.
 | Support | `/support/topics`, `/config` topics, `/support/tickets`, detail/replies | Actual tickets and reply bodies. `/config` is a documented alternative source for topic keys. Anonymous contact honestly opens an email; it does not pretend to create a ticket. |
 | Legal/status | `/legal/terms`, `/legal/privacy`, `/health/ready` | API legal HTML is sanitized; health checks are real. No invented historical uptime. |
 
-## Live backend findings
+## Live backend findings — December 6
 
-`npm run audit:api` is read-only. Its exact results are saved in `docs/api-audit.json`.
-
-- The current backend returns zero published courses and categories.
-- The latest expanded audit checks 41 routes and records 30 unexpected responses, including 404s in the unauthenticated audit, across help, support, learner, instructor and admin endpoints. Protected routes are checked without a bearer token and should reject with 401 according to the contract; their 404 responses do not prove successful authenticated functionality.
-- The API's legal documents themselves still contain placeholder/test wording. The frontend detects this test wording and shows an unavailable state instead of publishing it or inventing a replacement policy.
-- No real user account credentials or enrolled courses were supplied for authenticated end-to-end tests. No accounts, tickets, quiz attempts, orders or payments were created by the audit.
-- Backend source/deployment access is not available here. Missing routes, empty catalogue data, production legal copy and provider setup must be addressed by the backend operator.
+- The matched audit now passes all 41 anonymous HTTP/status checks (previously 30 mismatches). Expanded coverage passes 67 checks. These are auth/route checks, not proof of authorized functionality.
+- Seventy sampled JSON responses match their documented schemas. The full OpenAPI now has 367 operations across 300 paths, with six additions and four changed schemas; the label is still 1.0.0, so compare the saved hash/snapshot as well as the version string.
+- Courses, catalogue categories and help articles remain empty. Help categories have six records and support topics seven.
+- Legal documents still explicitly contain testing/placeholder wording and are not publishable policy content.
+- The backend now documents Beams user tokens. The installed frontend Pusher clients implement Channels; Beams device/browser push remains a separate pending integration.
+- Zoom is reported connected/default, with new signed file and external/embedded join routes. Unsigned requests are rejected; valid resource/provider journeys require real account tests.
+- See [the full recheck](../../api-recheck-2026-12-06.md), [remaining-apis.md](../../remaining-apis.md), [requirements-status.md](../../requirements-status.md) and [instructor-flow.md](../../instructor-flow.md).
+- No real role credentials were supplied; no signup, upload, ticket, token issuance, course/session, enrollment or payment mutations were performed.
 
 ## Verification
 
 - `npm run build`
 - `npm run lint`
-- `npm run audit:api` (nonzero exit deliberately reports backend contract gaps)
+- `npm run audit:api` (nonzero exit reports HTTP/status mismatches; content warnings are separate)
+- `npm run audit:api:expanded`
+- `npm run audit:docs`
+- `python scripts/audit-response-schemas.py` with the `jsonschema` Python package
 - `METADATA_TEST_URL=http://localhost:3004 npm run check:metadata` after serving the production build on port 3004
 
 Public social images were refreshed to reflect real empty/unavailable states. Old sample-course, demo-certificate and demo-account preview assets were removed. Private account pages use a branded fallback image, never screenshots of a real user's account.
