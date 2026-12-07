@@ -35,7 +35,7 @@ export function LogoutSheet({visible, name, onCancel, onConfirm}: {visible: bool
         <View style={styles.dotBlue} />
       </View>
       <Text style={[font, styles.title]}>Log out, {name}?</Text>
-      <Text style={[font, styles.message]}>Your courses and progress are saved. You’ll need a new code to log back in.</Text>
+      <Text style={[font, styles.message]}>Your courses and progress are saved. You’ll need to sign in again.</Text>
       <Pressable onPress={() => { haptic.warning(); onConfirm(); }} style={({pressed}) => [styles.confirm, pressed && styles.pressed]} accessibilityRole="button">
         <Text style={[font, styles.confirmText]}>Log out</Text>
       </Pressable>

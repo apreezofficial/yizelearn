@@ -5,6 +5,7 @@ export type StaffSection = {
   endpoint: string;
   columns: {label: string; path: string}[];
   detail?: string;
+  idPath?: string;
   create?: 'course' | 'invitation' | 'category';
 };
 export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
@@ -180,10 +181,13 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
       description: 'See the services connected to your platform.',
       endpoint: '/admin/integrations',
       columns: [
-        {label: 'Service', path: 'key'},
+        {label: 'Service', path: 'name'},
         {label: 'Status', path: 'status'},
         {label: 'Last checked', path: 'lastCheckAt'},
+        {label: 'Last error', path: 'lastError'},
       ],
+      detail: '/admin/integrations',
+      idPath: 'key',
     },
     'audit-logs': {
       title: 'Audit trail',

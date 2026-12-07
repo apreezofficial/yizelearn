@@ -1,5 +1,8 @@
 # Remaining APIs — backend handoff for the yizelearn WEB APP
 
+> **December 7 authenticated update:** See [backend-readiness-2026-12-07.md](backend-readiness-2026-12-07.md) for the presentation handoff. Real admin login and all 26 static admin GETs returned 200. Beams token issuance returns 503; payments and several integrations are not configured. Instructor endpoints correctly reject the admin role. Native admin still has placeholder auth/data and needs frontend migration. Earlier unauthenticated results below are historical evidence.
+
+
 **Scope:** the public website, learner dashboard, instructor dashboard, institutional manager workspace and admin dashboard. This is not a handoff for the React Native apps.
 
 **API origin:** `https://16-170-53-222.sslip.io`; **base path:** `/v1`; **contract version:** `1.0.0`. Live documentation: [https://16-170-53-222.sslip.io/docs](https://16-170-53-222.sslip.io/docs); machine-readable contract: [https://16-170-53-222.sslip.io/docs/openapi.json](https://16-170-53-222.sslip.io/docs/openapi.json).
@@ -1506,3 +1509,10 @@ Choose either (a) self-service instructor account/workspace, with separate cours
 Every resource mutation must enforce instructor role, documented explicit permission and ownership on the backend. A frontend sidebar is not authorization. Never accept another instructor's course/module/lesson ID merely because a user can edit the URL. Test learners, anonymous users, wrong instructors, revoked permission and changed course states.
 
 No role accounts or backend source were provided during this work. The new screens compile and can show real service failures, but their transactional production behavior is **not verified** until the acceptance journeys run with real accounts and services.
+
+
+## Missing instructor registration and admin actions (December 7)
+
+Public instructor registration/application is missing. Backend must specify invitation-only versus application/approval, and support inviting an existing learner into the instructor role with documented acceptance/permission behavior. There is no documented direct admin user-creation POST; the supported addition flow is `POST /v1/admin/invitations` (`email`, `role`, optional `message`). Verify delivery, acceptance, expiry, resend/revocation and audit events.
+
+Frontend now exposes Add user on People, role selection including Instructor, optional invitation message, invitation success feedback, overview shortcuts and actionable empty states. These changes call the real invitation API. Remaining role/bulk/taxonomy/support/configuration controls need implementation against existing contracts, not invented new routes. See `backend-readiness-2026-12-07.md` for the full findings.

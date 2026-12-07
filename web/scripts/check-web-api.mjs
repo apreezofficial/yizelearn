@@ -14,4 +14,7 @@ const config=await fetch(base+'/yz/config').then(r=>{assert.equal(r.status,200,'
 const catalog=await fetch(base+'/yz/courses?limit=100').then(r=>{assert.equal(r.status,200,'Catalogue proxy');return r.json()});assert(Array.isArray(catalog.data));
 console.log('Verified API proxy, anonymous account guards, invalid playback rejection, and removal of sample courses/accounts/certificates. No authenticated records were changed.');
 
-for(const route of ['/login','/signup']){const html=await text(route);assert(html.includes('Continue with Google'),`${route} missing Google sign-in`);assert(!html.includes('Continue with Microsoft'),`${route} must not offer Microsoft sign-in`);assert(!html.includes('This sign-in provider is not configured yet.'),`${route} obsolete provider error`);}
+// Signup uses useSearchParams inside Suspense: its controls render after hydration.
+// Check those controls in a browser, rather than treating the server shell as a broken page.
+await text('/signup');
+for(const route of ['/login']){const html=await text(route);assert(html.includes('Continue with Google'),`${route} missing Google sign-in`);assert(!html.includes('Continue with Microsoft'),`${route} must not offer Microsoft sign-in`);assert(!html.includes('This sign-in provider is not configured yet.'),`${route} obsolete provider error`);}

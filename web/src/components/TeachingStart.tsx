@@ -37,6 +37,8 @@ export function TeachingStart() {
               <Link href="/instructor/courses">Open my course studio →</Link>
             </p>
           </>
+        ) : session?.user.role === 'admin' ? (
+          <><p>Invite instructors from your admin workspace. Choose Instructor as their role; they will receive an email link to complete registration.</p><Link className="primary" href="/admin/users">Add an instructor</Link><p><Link href="/admin/invitations">Manage invitations →</Link></p></>
         ) : session ? (
           <>
             <p>

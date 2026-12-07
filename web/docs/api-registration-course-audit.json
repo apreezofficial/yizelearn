@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-06T21:19:00.328294+00:00",
+  "base": "https://16-170-53-222.sslip.io/v1",
+  "accountCreated": false,
+  "courseCreated": false,
+  "results": [
+    {
+      "path": "/auth/signup",
+      "method": "POST",
+      "status": 422,
+      "expected": 422,
+      "ok": true,
+      "code": null
+    },
+    {
+      "path": "/instructor/courses",
+      "method": "POST",
+      "status": 401,
+      "expected": 401,
+      "ok": true,
+      "code": null
+    }
+  ],
+  "limitation": "Registration request deliberately refuses terms; no account creation, email verification, authenticated instructor access or course creation is demonstrated."
+}
