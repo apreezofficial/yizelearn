@@ -1,0 +1,329 @@
+{
+  "checkedAt": "2026-12-07T14:17:37.962125+00:00",
+  "role": "admin",
+  "readOnly": true,
+  "results": [
+    {
+      "path": "/v1/config",
+      "status": 200
+    },
+    {
+      "path": "/v1/health/live",
+      "status": 200
+    },
+    {
+      "path": "/v1/health/ready",
+      "status": 200
+    },
+    {
+      "path": "/v1/me",
+      "status": 200
+    },
+    {
+      "path": "/v1/me/interests",
+      "status": 200
+    },
+    {
+      "path": "/v1/me/instructor-profile",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/me/security",
+      "status": 200
+    },
+    {
+      "path": "/v1/me/sessions",
+      "status": 200,
+      "records": 3
+    },
+    {
+      "path": "/v1/me/notification-preferences",
+      "status": 200
+    },
+    {
+      "path": "/v1/me/identities",
+      "status": 200,
+      "records": 1
+    },
+    {
+      "path": "/v1/me/privacy-requests",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/me/payment-methods",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/me/beams-token",
+      "status": 503,
+      "error": "service_unavailable"
+    },
+    {
+      "path": "/v1/categories",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/courses",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/courses/facets",
+      "status": 200
+    },
+    {
+      "path": "/v1/courses/recommended",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/courses/featured",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/me/home",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/me/wishlist",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/me/cart",
+      "status": 200
+    },
+    {
+      "path": "/v1/me/orders",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/me/refunds",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/me/enrollments",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/me/grades",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/me/bookings",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/me/certificates",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/conversations",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/notifications",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/notifications/unread-count",
+      "status": 200
+    },
+    {
+      "path": "/v1/help/categories",
+      "status": 200,
+      "records": 6
+    },
+    {
+      "path": "/v1/help/articles",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/support/topics",
+      "status": 200,
+      "records": 8
+    },
+    {
+      "path": "/v1/support/tickets",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/instructor/dashboard",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/instructor/courses",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/instructor/submissions",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/instructor/students",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/instructor/discussions",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/instructor/announcements",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/instructor/live-sessions",
+      "status": 403,
+      "error": "forbidden"
+    },
+    {
+      "path": "/v1/admin/dashboard",
+      "status": 200
+    },
+    {
+      "path": "/v1/admin/attention",
+      "status": 200,
+      "records": 1
+    },
+    {
+      "path": "/v1/admin/badges",
+      "status": 200
+    },
+    {
+      "path": "/v1/admin/users",
+      "status": 200,
+      "records": 11
+    },
+    {
+      "path": "/v1/admin/learner-picker",
+      "status": 200,
+      "records": 10
+    },
+    {
+      "path": "/v1/admin/invitations",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/roles",
+      "status": 200,
+      "records": 4
+    },
+    {
+      "path": "/v1/admin/courses",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/categories",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/tags",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/payments",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/receipts",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/refunds",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/promo-codes",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/audit-logs",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/integrations",
+      "status": 200,
+      "records": 7
+    },
+    {
+      "path": "/v1/admin/sso-connections",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/settings",
+      "status": 200
+    },
+    {
+      "path": "/v1/admin/support/tickets",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/help/articles",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/announcements",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/privacy-requests",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/cohorts",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/at-risk",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/exports",
+      "status": 200,
+      "records": 0
+    },
+    {
+      "path": "/v1/admin/certificates",
+      "status": 200,
+      "records": 0
+    }
+  ]
+}

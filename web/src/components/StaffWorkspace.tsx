@@ -93,7 +93,7 @@ export function StaffWorkspace({
     );
   if (config && id) return <StaffDetail area={area} config={config} id={id} />;
   return config ? (
-    <StaffList area={area} config={config} />
+    <StaffList key={config.endpoint} area={area} config={config} />
   ) : (
     <StaffOverview area={area} />
   );
@@ -227,6 +227,9 @@ function StaffOverview({ area }: { area: StaffArea }) {
               </p>
               {(area === 'admin'
                 ? [
+                    ['/admin/users', 'Add a user'],
+                    ['/admin/invitations', 'Invite an instructor'],
+                    ['/admin/categories', 'Add course categories'],
                     ['/admin/courses', 'Review courses'],
                     ['/admin/support/tickets', 'Open support inbox'],
                     ['/admin/users', 'Manage people'],
@@ -248,7 +251,8 @@ function StaffOverview({ area }: { area: StaffArea }) {
               <h2>Needs attention</h2>
               {admin.attention.map((item, i) => (
                 <p key={i}>
-                  {labelFor(at(item, 'title'))} · {labelFor(at(item, 'detail'))}
+                  <strong>{item.title}</strong><br/>{item.subtitle}
+                  {item.target.kind === 'integrations' && <> <Link href="/admin/integrations">Review integrations →</Link></>}
                 </p>
               ))}
             </section>
@@ -271,6 +275,10 @@ function StaffList({
   );
   const [filter, setFilter] = useState('');
   const [create, setCreate] = useState(false);
+  const [success, setSuccess] = useState('');
+  const canInvite = config.endpoint === '/admin/users';
+  const canCreate = !!config.create || canInvite;
+  const createConfig = canInvite ? staffSections.admin.invitations : config;
   const rows = q.items.filter(row =>
     config.columns.some(c =>
       labelFor(at(row, c.path)).toLowerCase().includes(filter.toLowerCase()),
@@ -278,6 +286,9 @@ function StaffList({
   );
   return (
     <AccountFrame area={area} title={config.title}>
+      <p>{config.description}</p>
+      {canInvite && <section className={s.panel}><h2>Bring people onto your platform</h2><p>Add learners, instructors, institutional managers or administrators by email invitation. They use their secure email link to finish setting up their account.</p><p>To add a tutor, choose Instructor in the form below. Public registration currently creates learner accounts only.</p></section>}
+      {success && <p role="status">{success}</p>}
       <div className={s.toolbar}>
         <form onSubmit={e => e.preventDefault()}>
           <input
@@ -287,11 +298,11 @@ function StaffList({
             onChange={e => setFilter(e.target.value)}
           />
         </form>
-        {config.create && (
+        {canCreate && (
           <button className="primary" onClick={() => setCreate(!create)}>
             {create
               ? 'Close form'
-              : config.create === 'course'
+              : canInvite ? '+ Add user' : config.create === 'course'
               ? '+ Create course'
               : config.create === 'invitation'
               ? '+ Invite someone'
@@ -301,8 +312,9 @@ function StaffList({
       </div>
       {create && (
         <CreateRecord
-          config={config}
+          config={createConfig}
           onDone={() => {
+            setSuccess(createConfig.create === 'invitation' ? 'Invitation sent. The recipient must open their email link to finish registration.' : 'Record created.');
             setCreate(false);
             q.reload();
           }}
@@ -339,8 +351,8 @@ function StaffList({
                       ))}
                       {config.detail && (
                         <td>
-                          {typeof row.id === 'string' && (
-                            <Link href={`${config.detail}/${row.id}`}>
+                          {typeof at(row, config.idPath ?? 'id') === 'string' && (
+                            <Link href={`${config.detail}/${encodeURIComponent(String(at(row, config.idPath ?? 'id')))}`}>
                               Open →
                             </Link>
                           )}
@@ -354,11 +366,19 @@ function StaffList({
           ) : (
             <div className={s.empty}>
               <strong>
-                {filter ? 'No matching results.' : 'Nothing here yet.'}
+                {filter ? 'No matching results.' : config.title + ' will appear here.'}
               </strong>
               {filter
                 ? 'Try a different filter.'
-                : 'Records will appear here when they are available from your platform.'}
+                : config.endpoint === '/admin/courses' ? 'Invite an instructor to create a course. Submitted courses will be available here for review.'
+                : config.endpoint === '/admin/payments' ? 'Payments appear after learners complete checkout. Review payment integration setup before accepting paid enrollments.'
+                : config.endpoint === '/admin/refunds' ? 'Refund requests appear here when a learner requests a refund on an eligible order.'
+                : config.endpoint === '/admin/certificates' ? 'Certificates appear after learners meet their course completion requirements and certificates are issued.'
+                : config.endpoint === '/admin/audit-logs' ? 'The backend has returned no audit events. Critical admin changes should be recorded here by the server.'
+                : config.endpoint === '/admin/support/tickets' ? 'Support tickets submitted by learners and instructors will appear here.'
+                : canCreate ? 'Use the action above to add your first record.' : 'The API returned no records for this section.'}
+              {!filter && config.endpoint === '/admin/courses' && <p><Link href="/admin/invitations">Invite an instructor →</Link></p>}
+              {!filter && config.endpoint === '/admin/payments' && <p><Link href="/admin/integrations/payments">Review payment setup →</Link></p>}
             </div>
           )}
           <MoreResults {...q} />
@@ -377,6 +397,7 @@ function CreateRecord({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('learner');
+  const [inviteMessage, setInviteMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
@@ -392,7 +413,7 @@ function CreateRecord({
             config.create === 'course'
               ? { title: name.trim() }
               : config.create === 'invitation'
-              ? { email: email.trim(), role }
+              ? { email: email.trim(), role, ...(inviteMessage.trim() ? {message: inviteMessage.trim()} : {}) }
               : { name: name.trim() };
           const result = await apiRequest<{ id: string }>(config.endpoint, {
             auth: true,
@@ -435,10 +456,12 @@ function CreateRecord({
             Role
             <select value={role} onChange={e => setRole(e.target.value)}>
               {['learner', 'instructor', 'manager', 'admin'].map(r => (
-                <option key={r}>{r}</option>
+                <option key={r} value={r}>{({learner: 'Student', instructor: 'Instructor', manager: 'Institutional manager', admin: 'Administrator'} as Record<string, string>)[r]}</option>
               ))}
             </select>
           </label>
+          <label>Message (optional)<textarea maxLength={500} value={inviteMessage} onChange={e => setInviteMessage(e.target.value)} placeholder="Tell them why you are inviting them…"/></label>
+          <p>The selected role determines their platform access. The recipient must accept the invitation before using their workspace.</p>
         </>
       ) : (
         <label>
@@ -452,7 +475,7 @@ function CreateRecord({
           />
         </label>
       )}
-      <button disabled={busy}>{busy ? 'Saving…' : 'Create'}</button>
+      <button className="primary" disabled={busy}>{busy ? 'Saving…' : config.create === 'invitation' ? 'Send invitation' : 'Create'}</button>
       {error && <p role="alert">{error}</p>}
     </form>
   );
@@ -544,6 +567,19 @@ function StaffDetail({
                     </div>
                   ))}
               </div>
+            </section>
+          )}
+          {config.endpoint === '/admin/integrations' && (
+            <section className={s.panel}>
+              <h2>Connection status</h2>
+              <p>{q.data.configured ? 'Configuration is present.' : 'Configuration is missing.'} {q.data.enabled ? 'This integration is enabled.' : 'This integration is disabled.'}</p>
+              {typeof q.data.lastError === 'string' && <p role="alert">{q.data.lastError}</p>}
+              <p>Connection checks use the live service. An unconfigured service cannot process real requests.</p>
+              <h3>Configuration</h3>
+              <dl>{Object.entries((q.data.config as Row) ?? {}).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{labelFor(value)}</dd></div>)}</dl>
+              <h3>Credential availability</h3>
+              <dl>{Object.entries((q.data.secrets as Row) ?? {}).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value ? 'Configured' : 'Missing'}</dd></div>)}</dl>
+              <p>Ask the platform administrator to configure missing credentials through the approved deployment process. Credential values are never returned here.</p>
             </section>
           )}
           {area === 'admin' && isCourse && (

@@ -1,4 +1,5 @@
 {
+  "checkedAt": "2026-12-06T21:19:19.638988+00:00",
   "base": "https://16-170-53-222.sslip.io",
   "readOnly": true,
   "schemaDialect": "Draft 2020-12 (OpenAPI 3.1)",
@@ -7,421 +8,421 @@
       "path": "/v1/admin/announcements",
       "status": 401,
       "errors": [],
-      "requestId": "fa305066-9456-4161-879f-daf99bb524ff"
+      "requestId": "b9523c9c-21c7-4b5e-b203-907b73be4f80"
     },
     {
       "path": "/v1/admin/at-risk",
       "status": 401,
       "errors": [],
-      "requestId": "95d84384-6579-412a-aa8c-9ccf30ded437"
+      "requestId": "6a27ec78-79ac-4330-afbe-39bd4bd089aa"
     },
     {
       "path": "/v1/admin/attention",
       "status": 401,
       "errors": [],
-      "requestId": "4760f6b5-7596-4a21-ba5b-ea5e96ddb914"
+      "requestId": "231466c9-7c69-478f-8ea2-914c1e3f2faf"
     },
     {
       "path": "/v1/admin/audit-logs",
       "status": 401,
       "errors": [],
-      "requestId": "ac2efc71-e4e6-41c0-aa8d-7da10b63aa2a"
+      "requestId": "49c438cd-f2ab-4657-9cd8-b917087b3323"
     },
     {
       "path": "/v1/admin/badges",
       "status": 401,
       "errors": [],
-      "requestId": "72598be5-d1b2-49ef-9fda-1769796ec535"
+      "requestId": "e60de064-ed56-4dff-a7b9-cd5f2cf46236"
     },
     {
       "path": "/v1/admin/categories",
       "status": 401,
       "errors": [],
-      "requestId": "8a5c9993-d759-4eb9-a0b5-61c04fd8c2be"
+      "requestId": "1c2d011f-107e-4687-aca9-dcf03e0af470"
     },
     {
       "path": "/v1/admin/certificates",
       "status": 401,
       "errors": [],
-      "requestId": "e650510b-ced3-4a4b-a038-53b46257a0e7"
+      "requestId": "970b711d-dd18-4169-b70b-a0060eb83d95"
     },
     {
       "path": "/v1/admin/cohorts",
       "status": 401,
       "errors": [],
-      "requestId": "4e88a01b-68cc-404d-96fd-d0599d7666d4"
+      "requestId": "9f32cdab-3f36-47f7-9925-d4ff0b38f161"
     },
     {
       "path": "/v1/admin/courses",
       "status": 401,
       "errors": [],
-      "requestId": "f50fe9d3-3003-48d4-86d5-cacefccfef11"
+      "requestId": "3249fd0e-d73a-4d52-9265-fb7edfd26b96"
     },
     {
       "path": "/v1/admin/dashboard",
       "status": 401,
       "errors": [],
-      "requestId": "651233d9-5c50-4b7d-90d8-980d78308181"
+      "requestId": "b6afe235-a57c-4223-952f-3c409176cc7b"
     },
     {
       "path": "/v1/admin/exports",
       "status": 401,
       "errors": [],
-      "requestId": "b49f65bc-357b-455e-9005-34914ff197d5"
+      "requestId": "fdf10a8a-1a08-4e77-af3f-d0ee1df8284d"
     },
     {
       "path": "/v1/admin/help/articles",
       "status": 401,
       "errors": [],
-      "requestId": "8a61f9e2-919f-4325-8ea7-304fac0b6550"
+      "requestId": "15914083-558d-4158-a697-7b767bbb28a1"
     },
     {
       "path": "/v1/admin/integrations",
       "status": 401,
       "errors": [],
-      "requestId": "15169138-ed6a-4371-aeca-e5db468418ea"
+      "requestId": "7512ab3c-785b-4f85-95cc-020187af0780"
     },
     {
       "path": "/v1/admin/invitations",
       "status": 401,
       "errors": [],
-      "requestId": "492e9c2c-194a-480b-b83b-f088495b9b08"
+      "requestId": "ff33999c-d9e5-4a21-bb0c-2e262bb610fc"
     },
     {
       "path": "/v1/admin/learner-picker",
       "status": 401,
       "errors": [],
-      "requestId": "05f44093-c1d6-413f-b61c-3b0531fba508"
+      "requestId": "80be1efe-f719-4a6c-81c2-7bb76b4e76aa"
     },
     {
       "path": "/v1/admin/payments",
       "status": 401,
       "errors": [],
-      "requestId": "04f270b9-9652-4b16-9483-de816a772ff4"
+      "requestId": "5267e3ce-5365-4147-87af-6063c5a2e287"
     },
     {
       "path": "/v1/admin/privacy-requests",
       "status": 401,
       "errors": [],
-      "requestId": "f7c3f339-1274-451f-b5f2-3952371bd8a1"
+      "requestId": "84760bd7-74e0-41cd-9d1d-76b2a7470768"
     },
     {
       "path": "/v1/admin/promo-codes",
       "status": 401,
       "errors": [],
-      "requestId": "7ca905c0-7ac8-49eb-a866-c9d92a9b18ee"
+      "requestId": "e86fc98b-cf36-4c36-b5d9-199569afde12"
     },
     {
       "path": "/v1/admin/receipts",
       "status": 401,
       "errors": [],
-      "requestId": "589b5179-5d96-4952-b057-164979708d72"
+      "requestId": "f29acfec-d8e4-4bea-80dd-0a9b74d6c188"
     },
     {
       "path": "/v1/admin/refunds",
       "status": 401,
       "errors": [],
-      "requestId": "9543c76a-1b0c-4d2d-bcc0-a47721b52e23"
+      "requestId": "06b4cfa8-26c9-427c-8694-f5a2155936e0"
     },
     {
       "path": "/v1/admin/roles",
       "status": 401,
       "errors": [],
-      "requestId": "40de0416-f3e2-4942-ad9d-68a0b29fa5de"
+      "requestId": "502bdc11-17b6-4820-afd7-e38c5cd37899"
     },
     {
       "path": "/v1/admin/settings",
       "status": 401,
       "errors": [],
-      "requestId": "71ca0207-4d65-4422-ae27-c0a8071030c4"
+      "requestId": "48ba36be-4279-4ef5-8f0c-4fa401109bab"
     },
     {
       "path": "/v1/admin/sso-connections",
       "status": 401,
       "errors": [],
-      "requestId": "7a16fd66-f141-4cef-b41c-65b4b9001a21"
+      "requestId": "6dfd1223-6900-4cf1-a24f-997f661e1796"
     },
     {
       "path": "/v1/admin/support/tickets",
       "status": 401,
       "errors": [],
-      "requestId": "5261a1e4-d9f3-4dee-a578-35f9fd62f62a"
+      "requestId": "0ba0db31-f9d0-4178-b6c1-d2f82a3c17b5"
     },
     {
       "path": "/v1/admin/tags",
       "status": 401,
       "errors": [],
-      "requestId": "64732bd2-11bc-41b6-b10f-33298994146c"
+      "requestId": "fe195fe0-04a0-4f36-a331-06c54cb20a92"
     },
     {
       "path": "/v1/admin/users",
       "status": 401,
       "errors": [],
-      "requestId": "a304781f-e39d-43e1-ae04-cb67edb3925e"
+      "requestId": "2f154acf-467b-46af-b689-2254ba2b2e67"
     },
     {
       "path": "/v1/categories",
       "status": 200,
       "errors": [],
-      "requestId": "d7255125-fef8-44b8-8a3a-308856036f98"
+      "requestId": "4e7381fc-0780-4ae0-8d32-3ae8faf375e0"
     },
     {
       "path": "/v1/config",
       "status": 200,
       "errors": [],
-      "requestId": "0f8e52b0-14c1-472c-8a6b-08349d14fe50"
+      "requestId": "1d3de7f2-9bbb-4eae-91f0-f802ad962a08"
     },
     {
       "path": "/v1/conversations",
       "status": 401,
       "errors": [],
-      "requestId": "5be87565-5db8-4b20-a222-31456b7ec6d3"
+      "requestId": "81126bc1-c72f-4d30-b881-90fbf894c162"
     },
     {
       "path": "/v1/courses",
       "status": 200,
       "errors": [],
-      "requestId": "1c3fc7a5-6ab7-4aea-9f5b-e17ac3b7ab19"
+      "requestId": "62206ce0-e4b5-49a4-b809-cc8b60fd1399"
     },
     {
       "path": "/v1/courses/facets",
       "status": 200,
       "errors": [],
-      "requestId": "e02d9f6d-9298-42b8-821a-7e3659050188"
+      "requestId": "b258bae2-af7f-4b98-b259-6b9e033c1267"
     },
     {
       "path": "/v1/courses/featured",
       "status": 200,
       "errors": [],
-      "requestId": "1f0b7892-3074-427c-bad2-18ab33a3f421"
+      "requestId": "c7e3c3d1-ca85-48af-9ebd-7ceb34a1b30c"
     },
     {
       "path": "/v1/courses/recommended",
       "status": 401,
       "errors": [],
-      "requestId": "b13f63bf-608f-4db1-8de9-5f86f6b51b53"
+      "requestId": "3dcaebaa-d80c-479b-8753-cb8096d49b95"
     },
     {
       "path": "/v1/health/live",
       "status": 200,
       "errors": [],
-      "requestId": "127fd70e-889f-4456-9b6a-58965f5bd156"
+      "requestId": "cfcd77be-bf40-4fca-a010-11ae943e4ed3"
     },
     {
       "path": "/v1/health/ready",
       "status": 200,
       "errors": [],
-      "requestId": "30d4ad0e-d81d-4370-a490-671b164b7b5d"
+      "requestId": "d85bcba3-0ac9-49dc-9ed4-0a6b45b648f8"
     },
     {
       "path": "/v1/help/articles",
       "status": 200,
       "errors": [],
-      "requestId": "84955532-e97f-4a3a-b76f-37dec5d68b69"
+      "requestId": "71957d1f-fdfe-4503-825a-94c380852a60"
     },
     {
       "path": "/v1/help/categories",
       "status": 200,
       "errors": [],
-      "requestId": "6052a0f9-0fc1-42ae-bd3e-9763f432f687"
+      "requestId": "5136367c-29f8-4202-9999-2863ab1ba9d2"
     },
     {
       "path": "/v1/instructor/announcements",
       "status": 401,
       "errors": [],
-      "requestId": "0a4ea48f-2cf5-48e7-8ce8-f77202e98717"
+      "requestId": "e02a0635-9e46-456b-8b79-be91b51f880b"
     },
     {
       "path": "/v1/instructor/courses",
       "status": 401,
       "errors": [],
-      "requestId": "8763ec22-947e-4093-b9c1-f9ac348b0baa"
+      "requestId": "e1fcb17b-89d5-4f26-aa44-4f3ebffc56a4"
     },
     {
       "path": "/v1/instructor/dashboard",
       "status": 401,
       "errors": [],
-      "requestId": "61da7fcc-abe3-4a70-a878-18fb46dc5187"
+      "requestId": "812a0cbe-5471-4092-aade-038d4302abec"
     },
     {
       "path": "/v1/instructor/discussions",
       "status": 401,
       "errors": [],
-      "requestId": "d5bd8dcd-8837-4c39-bbed-cbcb37cfda62"
+      "requestId": "edf1fb56-ec99-4195-bb58-ccdf60329972"
     },
     {
       "path": "/v1/instructor/live-sessions",
       "status": 401,
       "errors": [],
-      "requestId": "1e52ce88-3bdf-47eb-a08c-234a76a4059f"
+      "requestId": "f6bdb25d-db0f-4e1e-8147-835f0b4a77fd"
     },
     {
       "path": "/v1/instructor/students",
       "status": 401,
       "errors": [],
-      "requestId": "583daf45-e04f-45a6-8f15-ef942ff60849"
+      "requestId": "545f6afb-e4e6-4522-95b4-e32f1165f8a9"
     },
     {
       "path": "/v1/instructor/submissions",
       "status": 401,
       "errors": [],
-      "requestId": "18539d60-81e8-4dc3-8b4f-35a630acbd61"
+      "requestId": "40beba37-4e69-4462-8ae4-9ea17469ee50"
     },
     {
       "path": "/v1/me",
       "status": 401,
       "errors": [],
-      "requestId": "ced44ab0-6e15-45cc-9238-29261c693a50"
+      "requestId": "6b5f32fc-8741-4305-acc7-b16e14e1b10e"
     },
     {
       "path": "/v1/me/beams-token",
       "status": 401,
       "errors": [],
-      "requestId": "2668600f-8ace-4e6e-8ed9-1922dafd8aa6"
+      "requestId": "638a0269-2b82-4118-8f31-aa9ce99630b8"
     },
     {
       "path": "/v1/me/bookings",
       "status": 401,
       "errors": [],
-      "requestId": "e80aeaa5-6564-4b52-89b3-38ebf6af511e"
+      "requestId": "797c9647-0350-4e3a-b7be-dc4ed2cc66b5"
     },
     {
       "path": "/v1/me/cart",
       "status": 401,
       "errors": [],
-      "requestId": "566b2cf8-3080-4890-bb96-297c77fa41b1"
+      "requestId": "d96987ef-427e-49c3-b5d0-9217b5ffd1e4"
     },
     {
       "path": "/v1/me/certificates",
       "status": 401,
       "errors": [],
-      "requestId": "a25aaa1f-084c-40c3-b2bd-9b1923bd760a"
+      "requestId": "b03eb039-9533-4f99-9390-637f7122f37c"
     },
     {
       "path": "/v1/me/enrollments",
       "status": 401,
       "errors": [],
-      "requestId": "b8d90a14-4206-49b3-8d4d-8dc388a5f971"
+      "requestId": "288edc66-ec8a-41bc-acf1-4ce5a05e4a09"
     },
     {
       "path": "/v1/me/grades",
       "status": 401,
       "errors": [],
-      "requestId": "f729ec78-3f29-4aa2-83c8-a307b0a90621"
+      "requestId": "aab6efd7-9c1f-4d95-8573-8b68c7d45e65"
     },
     {
       "path": "/v1/me/home",
       "status": 401,
       "errors": [],
-      "requestId": "a6807c3b-73c5-4946-9a63-8eab2ceeca3e"
+      "requestId": "62c7e920-eb17-478b-95e3-0e5abbd83ca9"
     },
     {
       "path": "/v1/me/identities",
       "status": 401,
       "errors": [],
-      "requestId": "7164639a-bed6-4b37-a650-769c076ef799"
+      "requestId": "4941baf6-812d-4dd2-baf0-4e59a4734355"
     },
     {
       "path": "/v1/me/instructor-profile",
       "status": 401,
       "errors": [],
-      "requestId": "5382a156-5089-404b-9f19-92cc596ff99a"
+      "requestId": "fb28db42-98d8-4f5a-97a5-b3ee1a6f7569"
     },
     {
       "path": "/v1/me/interests",
       "status": 401,
       "errors": [],
-      "requestId": "68aca1b7-07eb-4546-9d21-0f0c34975ade"
+      "requestId": "3b905b22-a473-4385-9725-9d55fe87b30f"
     },
     {
       "path": "/v1/me/notification-preferences",
       "status": 401,
       "errors": [],
-      "requestId": "e3624b90-fc00-40f0-9775-39cab4988c42"
+      "requestId": "eaba41e5-c32e-4aa2-b797-89c24b36f89e"
     },
     {
       "path": "/v1/me/orders",
       "status": 401,
       "errors": [],
-      "requestId": "3cb616b6-8085-473d-bb33-dab9a0b95157"
+      "requestId": "d08045c4-6139-4cec-8352-4d510ae7ad53"
     },
     {
       "path": "/v1/me/payment-methods",
       "status": 401,
       "errors": [],
-      "requestId": "30f75847-fb18-4c38-8052-103f96173ce5"
+      "requestId": "d6c739ff-dae3-410d-9fef-2cc848eee371"
     },
     {
       "path": "/v1/me/privacy-requests",
       "status": 401,
       "errors": [],
-      "requestId": "9aac2814-98a6-4402-9861-b9901755a748"
+      "requestId": "1ed2e2d1-9068-44ed-8af5-a26f462d07ad"
     },
     {
       "path": "/v1/me/refunds",
       "status": 401,
       "errors": [],
-      "requestId": "52cb29ef-a50c-4cae-b9b9-4b74f46f4e66"
+      "requestId": "99f5426e-dcde-4d2c-9b23-46755b36ece7"
     },
     {
       "path": "/v1/me/security",
       "status": 401,
       "errors": [],
-      "requestId": "75d0bc15-cf07-494d-a0f2-aba1e6d40894"
+      "requestId": "b80eff92-c2fd-4ca3-a5fe-2ccfd3d74937"
     },
     {
       "path": "/v1/me/sessions",
       "status": 401,
       "errors": [],
-      "requestId": "36456462-f7f2-4765-b955-417027fb7af5"
+      "requestId": "2cb3ae0c-5188-461a-9ad2-875f10cb8584"
     },
     {
       "path": "/v1/me/wishlist",
       "status": 401,
       "errors": [],
-      "requestId": "2a19c031-f119-485d-81fb-009a1392f63e"
+      "requestId": "f1867ad8-b302-4bf9-973b-fe2e7624d474"
     },
     {
       "path": "/v1/notifications",
       "status": 401,
       "errors": [],
-      "requestId": "5027a36d-1a65-48fe-8e8f-a0e3171bfa26"
+      "requestId": "ec385a24-bd1b-4065-81cd-c03de8ec5625"
     },
     {
       "path": "/v1/notifications/unread-count",
       "status": 401,
       "errors": [],
-      "requestId": "409007f6-729e-4c50-9c36-0d8c87d98898"
+      "requestId": "295fcfcc-6b62-4a7f-a8dc-82e6af5c6204"
     },
     {
       "path": "/v1/support/tickets",
       "status": 401,
       "errors": [],
-      "requestId": "dd345750-f9b1-4fa0-bebe-d1eeede94ab0"
+      "requestId": "7e8dda97-870b-459d-83c8-b01284580ed7"
     },
     {
       "path": "/v1/support/topics",
       "status": 200,
       "errors": [],
-      "requestId": "ca0a276e-4892-447b-bd99-b8f9708ed8d2"
+      "requestId": "92cff1d0-5f6b-4de1-8bf9-8638e14ba976"
     },
     {
       "path": "/v1/courses/suggestions?q=python&limit=6",
       "status": 200,
       "errors": [],
-      "requestId": "795cf9e8-3f0f-48c7-934d-adeccb01e083"
+      "requestId": "5c1bf5bb-6092-4ec6-8575-31b2c1f52755"
     },
     {
       "path": "/v1/legal/terms",
       "status": 200,
       "errors": [],
-      "requestId": "33414d0e-1777-4124-9422-576c62584000"
+      "requestId": "bf67bc87-4004-4d87-8891-eb2dd5968108"
     },
     {
       "path": "/v1/legal/privacy",
       "status": 200,
       "errors": [],
-      "requestId": "f539db7b-f3c5-4e9d-be6e-b5d06cf326db"
+      "requestId": "20ce80d9-76ea-48f9-94fb-dd39cd587999"
     }
   ]
 }

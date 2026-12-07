@@ -1,0 +1,136 @@
+{
+  "checkedAt": "2026-12-07T14:19:12.034170+00:00",
+  "role": "admin",
+  "results": [
+    {
+      "path": "/v1/admin/dashboard",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/attention",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/badges",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/users",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/learner-picker",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/invitations",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/roles",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/courses",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/categories",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/tags",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/payments",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/receipts",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/refunds",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/promo-codes",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/audit-logs",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/integrations",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/sso-connections",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/settings",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/support/tickets",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/help/articles",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/announcements",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/privacy-requests",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/cohorts",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/at-risk",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/exports",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/certificates",
+      "status": 200,
+      "errors": []
+    }
+  ]
+}

@@ -101,3 +101,18 @@ The live `https://yizelearn.com/yz/...` checks returned:
 - `remaining-apis.md`: complete updated handoff with requirements and instructor flow appended.
 
 Commands: `npm --prefix web run audit:api`, `npm --prefix web run audit:api:expanded`, and `npm --prefix web run audit:docs`. The contract-diff command uses the saved snapshot as baseline; pass `-- --update` only when deliberately advancing that baseline. Response validation is `python web/scripts/audit-response-schemas.py` with Python `jsonschema` installed in an isolated environment.
+
+## Follow-up: tutor registration and course creation
+
+The latest recheck still reports **367 operations, no contract changes, 41/41 matched checks, 67/67 expanded checks and 70/70 response-schema checks passing**. These are public responses and anonymous authorization checks, not evidence of authenticated instructor operations.
+
+- `POST /v1/auth/signup` with `termsAccepted: false` returned **422**. This was a deliberate non-creating validation check with a generated `example.com` address; it did not create an account or test email delivery/verification.
+- Anonymous `POST /v1/instructor/courses` returned **401**. No draft was created or published.
+- The documented public signup still creates a **learner**, with no caller-selected role. The request schema rejects unspecified properties and has an optional `inviteToken`.
+- Instructor access is documented through an invitation or an existing authorized instructor account. No public instructor application, self-enrollment or promotion operation was added.
+- Draft creation requires `instructor+create_courses`. Course creation, uploads, review submission and publication remain **unverified** without a legitimate instructor account or invitation and email verification access.
+- Catalogue courses/categories and help articles remain empty. Terms and privacy remain placeholder/test content.
+
+A request for an instructor test account or invitation is pending. Do not classify tutor onboarding or course delivery as end-to-end ready on the basis of these anonymous checks. Evidence for the two non-creating POST checks is in `web/docs/api-registration-course-audit.json`.
+
+The production website's proxy, anonymous workspace guards and invalid-playback checks also passed. The live `/signup?as=teach` form was checked in a browser: Google sign-in is present after client hydration, and the page explicitly says registration does not enable teaching access. The old raw-HTML Google-button assertion produced a false failure for the client-rendered signup page; the script now checks that page's HTTP response and leaves its rendered controls to the browser check. The live `/teach/start` page confirms that instructor access requires a separate invitation.
