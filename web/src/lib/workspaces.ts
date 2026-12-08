@@ -6,6 +6,7 @@ export const workspaceLinks: Record<
   learner: [
     ['/dashboard', 'Overview', 'grid'],
     ['/dashboard/courses', 'My courses', 'book'],
+    ['/dashboard/live', 'Live classes', 'chart'],
     ['/dashboard/wishlist', 'Wishlist', 'heart'],
     ['/checkout', 'Cart & checkout', 'cart'],
     ['/dashboard/orders', 'Orders', 'chart'],
