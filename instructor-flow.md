@@ -1,5 +1,7 @@
 # Instructor onboarding and course publication — web flow
 
+> **December 8, 2026:** live class and payment statements below are out of date. See the December 8 update at the top of [remaining-apis.md](remaining-apis.md).
+
 **Current authority:** live OpenAPI contract, version 1.0.0. See [requirements-status.md](requirements-status.md) and [remaining-apis.md](remaining-apis.md). The role-acquisition policy is not decided by the existence of an Instructor role in the requirements.
 
 ## Entry points
