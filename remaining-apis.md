@@ -1,5 +1,55 @@
 # Remaining APIs — backend handoff for the yizelearn WEB APP
 
+## Update — December 8, 2026
+
+**Where this section differs from anything below, or from backend-readiness-2026-12-07.md, this section is current.**
+
+### Live classes: BigBlueButton replaces Zoom
+
+**Status:** built and deployed, but **no BigBlueButton server is connected yet**. `/v1/config` still reports `zoom` as the default, so new classes use Zoom until one is connected. Classes scheduled before the switch must be rescheduled. It has been tested against a stand-in, **not a real BigBlueButton server**; in-page video in particular is unproven.
+
+**Server:** BigBlueButton needs its own machine: Ubuntu 24.04, 8 cores, 16 GB RAM, 500 GB disk with recording (50 GB without), 250 Mbit/s. The API server (2 vCPU, 2 GB RAM) cannot run it. Setup steps: `deploy/bigbluebutton.md` in the backend repository. To connect it, an admin saves `serverUrl` and `sharedSecret` on the `bbb` integration (`PUT /v1/admin/integrations/bbb`), then calls `POST /v1/admin/integrations/bbb/test-and-enable`. Both calls need `X-Step-Up-Token`.
+
+**Client rules once connected:**
+
+- Endpoints and request shapes are unchanged. `provider` is `bbb`.
+- The instructor's join opens the room. A learner's join returns 409 `join_not_open` unless the instructor is in the room, so offer "try again".
+- Open `joinUrl` as given, in a new tab or in an iframe with `allow="camera; microphone; display-capture; fullscreen; autoplay"`. There is no `embedUrl`.
+- Ask for a new link on every join. Do not store or share it. The room closes 5 minutes after the instructor leaves, and old links stop working.
+- By default 5 classes can run at overlapping times; beyond that, scheduling returns 409 `no_live_host_available`.
+- Attendance is read from the room about once a minute. **Recordings are not imported into yizelearn yet.**
+
+**Website screens added** (live now):
+
+- Learner, `/dashboard/live`: book, join the waiting list, cancel and join.
+- Instructor, `/instructor/live-sessions`: schedule, start, end, cancel and see who booked.
+- Still to build: rescheduling, recordings and skill-check sessions. The native apps were not changed or checked.
+
+### Payments
+
+- Paystack **test** keys are set; the admin integrations list reports `payments` as `connected`.
+- Allowed payment return addresses: `https://yizelearn.com/`, `https://www.yizelearn.com/`, `yizelearn://`.
+- Fixed: an unfinished Paystack payment now stays `pending`, reading an order checks it with Paystack, and the website shows the order that was paid for on return.
+- Still to do: set the Paystack test webhook URL to `https://16-170-53-222.sslip.io/v1/webhooks/paystack`, and run a full purchase on the live site (there is no course to buy yet).
+
+### Making someone an instructor
+
+- **New email address:** `POST /v1/admin/invitations`.
+- **Existing account:** an invitation returns `user_exists`. Use `PATCH /v1/admin/users/{userId}` with `{"role":"instructor"}` and the header `X-Step-Up-Token` (from `POST /v1/auth/step-up`). The user is signed out and signs in again with the new role.
+- **Public instructor sign-up or application:** not built. It needs a decision: invitation only, or application and approval.
+
+### Still open
+
+| Item | State today | Needed |
+| --- | --- | --- |
+| Content | No categories, tags or courses | Real categories and a first course |
+| Help and legal | No help articles; terms and privacy are placeholder text | Approved wording |
+| Push notifications | `/v1/me/beams-token` returns 503: no Beams settings on the server | Pusher Beams instance ID and secret key (send the secret privately) |
+| SSO, plagiarism checker, SCORM/xAPI | `not_set_up` | Decide whether launch needs them |
+| Not built | Google ID-token route for the personalized button, instructor tag lookup, course prerequisites, audio lessons, badge awarding, SMS | Agree contracts before building |
+
+---
+
 > **December 7 authenticated update:** See [backend-readiness-2026-12-07.md](backend-readiness-2026-12-07.md) for the presentation handoff. Real admin login and all 26 static admin GETs returned 200. Beams token issuance returns 503; payments and several integrations are not configured. Instructor endpoints correctly reject the admin role. Native admin still has placeholder auth/data and needs frontend migration. Earlier unauthenticated results below are historical evidence.
 
 
