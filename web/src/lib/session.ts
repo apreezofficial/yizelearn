@@ -37,7 +37,7 @@ const FRIENDLY: Record<string, string> = {
   validation_failed: 'Please check the highlighted details and try again.',
   oauth_state_mismatch: 'That provider sign-in expired or was already used. Please try again.',
   sso_not_configured: 'Google sign-in is currently unavailable. Please try again later or sign in with email.',
-  provider_unavailable: 'The sign-in provider did not respond. Please try again in a moment.',
+  provider_unavailable: 'The provider did not respond. Please try again in a moment.',
 };
 
 async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
