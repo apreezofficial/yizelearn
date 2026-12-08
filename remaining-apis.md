@@ -4,9 +4,11 @@
 
 **Where this section differs from anything below, or from backend-readiness-2026-12-07.md, this section is current.**
 
-### Live classes: BigBlueButton replaces Zoom
+### Live classes: Zoom today, BigBlueButton built, choice pending
 
-**Status:** built and deployed, but **no BigBlueButton server is connected yet**. `/v1/config` still reports `zoom` as the default, so new classes use Zoom until one is connected. Classes scheduled before the switch must be rescheduled. It has been tested against a stand-in, **not a real BigBlueButton server**; in-page video in particular is unproven.
+**Zoom today:** the connected account is on the **free Basic plan**, so every class stops at **40 minutes** and one class can run at a time. Do not run real classes until this is resolved. Options are Zoom Pro (one licence per teacher; teachers may not share one without Zoom's written approval, and the backend needs a change before a second teacher) or our own BigBlueButton server. Cost comparison: `deploy/bigbluebutton.md` in the backend repository. **Awaiting the project owner's decision.**
+
+**BigBlueButton status:** built and deployed, but **no BigBlueButton server is connected yet**. `/v1/config` still reports `zoom` as the default, so new classes use Zoom until one is connected. Classes scheduled before the switch must be rescheduled. It has been tested against a stand-in, **not a real BigBlueButton server**; in-page video in particular is unproven.
 
 **Server:** BigBlueButton needs its own machine: Ubuntu 24.04, 8 cores, 16 GB RAM, 500 GB disk with recording (50 GB without), 250 Mbit/s. The API server (2 vCPU, 2 GB RAM) cannot run it. Setup steps: `deploy/bigbluebutton.md` in the backend repository. To connect it, an admin saves `serverUrl` and `sharedSecret` on the `bbb` integration (`PUT /v1/admin/integrations/bbb`), then calls `POST /v1/admin/integrations/bbb/test-and-enable`. Both calls need `X-Step-Up-Token`.
 
@@ -17,7 +19,7 @@
 - Open `joinUrl` as given, in a new tab or in an iframe with `allow="camera; microphone; display-capture; fullscreen; autoplay"`. There is no `embedUrl`.
 - Ask for a new link on every join. Do not store or share it. The room closes 5 minutes after the instructor leaves, and old links stop working.
 - By default 5 classes can run at overlapping times; beyond that, scheduling returns 409 `no_live_host_available`.
-- Attendance is read from the room about once a minute. **Recordings are not imported into yizelearn yet.**
+- Attendance is read from the room about once a minute. **Recordings are not playable in yizelearn yet, with either provider.**
 
 **Website screens added** (live now):
 

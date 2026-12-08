@@ -1,5 +1,7 @@
 # yizelearn web app — requirements and release readiness
 
+> **December 8, 2026:** live class and payment statements below are out of date. See the December 8 update at the top of [remaining-apis.md](remaining-apis.md).
+
 This is the implementation checklist for the supplied platform requirements. **It is not a declaration that the platform meets all requirements.** The repository contains the web client and other application code; we do not have the backend repository, production infrastructure or authorized test identities for the four roles.
 
 **December 6 evidence:** the original 41 route/status checks and expanded 67 checks now pass; 70 sampled JSON responses match the contract. This closes the previous anonymous route-response mismatch finding, not the authenticated end-to-end acceptance requirements. The contract now has 367 operations, adds Beams tokens and signed file/live-join links, and reports Zoom connected as the default provider. Catalogue/help article content remains empty and legal copy remains placeholder.
