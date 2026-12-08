@@ -95,6 +95,10 @@
     "title": "Your saved courses",
     "description": "Find the courses you have saved to your yizelearn wishlist."
   },
+  "/dashboard/live": {
+    "title": "Your live classes and bookings",
+    "description": "Book a live class from your courses, see when it starts and join your instructor on yizelearn."
+  },
   "/dashboard/orders": {
     "title": "Your orders and payment history",
     "description": "Review course purchases, payment status and order details in your account."

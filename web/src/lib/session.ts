@@ -38,6 +38,14 @@ const FRIENDLY: Record<string, string> = {
   oauth_state_mismatch: 'That provider sign-in expired or was already used. Please try again.',
   sso_not_configured: 'Google sign-in is currently unavailable. Please try again later or sign in with email.',
   provider_unavailable: 'The provider did not respond. Please try again in a moment.',
+  join_not_open: 'The class is not open yet. It opens 10 minutes before the start, once your instructor is in.',
+  join_closed: 'This class has ended.',
+  live_provider_not_connected: 'Live classes are not set up yet.',
+  no_live_host_available: 'Every live room is taken at that time. Pick another time.',
+  session_in_past: 'Choose a start time in the future.',
+  class_full: 'This class is full.',
+  already_booked: 'You have already booked this class.',
+  booking_closed: 'Booking for this class has closed.',
 };
 
 async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
