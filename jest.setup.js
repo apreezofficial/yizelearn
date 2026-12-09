@@ -15,3 +15,4 @@ jest.mock('react-native-haptic-feedback', () => ({__esModule: true, default: {tr
 global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
 
 jest.mock('react-native-inappbrowser-reborn', () => ({InAppBrowser: {isAvailable: jest.fn(async () => true), open: jest.fn(async () => ({type: 'dismiss'})), close: jest.fn()}}));
+jest.mock('@react-native-clipboard/clipboard', () => ({__esModule:true,default:{getString:jest.fn(async()=> '')}}));

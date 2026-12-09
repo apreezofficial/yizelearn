@@ -2,21 +2,22 @@
 import {useCallback, useEffect, useState} from 'react';
 import {subscribeNotifications} from './notification-events';
 import {apiRequest, useSession} from './session';
-export function useApi<T>(path: string | null, auth = true) {
+export function useApi<T>(path: string | null, auth = true, keepPrevious = false) {
   const session = useSession();
   const [revision, setRevision] = useState(0);
-  const key = `${path}|${auth ? session?.user.id ?? '' : 'public'}|${revision}`;
+  const identity = `${path}|${auth ? session?.user.id ?? '' : 'public'}`;
+  const key = `${identity}|${revision}`;
   const enabled = !!path && (!auth || !!session);
-  const [result, setResult] = useState<{key: string; data?: T; error?: string}>({key: ''});
+  const [result, setResult] = useState<{key: string; identity?: string; data?: T; error?: string}>({key: ''});
   useEffect(() => {
     if (!enabled || !path) return;
     const controller = new AbortController();
-    apiRequest<T>(path, {auth, signal: controller.signal}).then(data => {if (!controller.signal.aborted) setResult({key, data});}, error => {if (!controller.signal.aborted) setResult({key, error: error instanceof Error ? error.message : 'Unable to load this information.'});});
+    apiRequest<T>(path, {auth, signal: controller.signal}).then(data => {if (!controller.signal.aborted) setResult({key, identity, data});}, error => {if (!controller.signal.aborted) setResult(previous => ({key, identity, data: keepPrevious && previous.identity === identity ? previous.data : undefined, error: error instanceof Error ? error.message : 'Unable to load this information.'}));});
     return () => controller.abort();
-  }, [path, auth, enabled, key]);
+  }, [path, auth, enabled, key, identity, keepPrevious]);
   useEffect(()=>{if(!path||!/^\/(notifications(?:[/?]|$)|me\/home(?:[?]|$))/.test(path))return;return subscribeNotifications(()=>setRevision(v=>v+1));},[path]);
   const reload = useCallback(() => setRevision(v => v + 1), []);
-  return {session, data: result.key === key ? result.data : undefined, error: result.key === key ? result.error : undefined, loading: enabled && result.key !== key, reload};
+  return {session, data: result.key === key || (enabled && keepPrevious && result.identity === identity) ? result.data : undefined, error: result.key === key ? result.error : undefined, loading: enabled && result.key !== key, reload};
 }
 
 export function usePagedApi<T>(path: string | null, auth = true) {

@@ -16,12 +16,15 @@ const RESEND_SECONDS = 30;
 /** Six boxes backed by one hidden input, so paste and one-time-code autofill both work. */
 function CodeBoxes({code, onChange, label}: {code: string; onChange: (value: string) => void; label: string}) {
   const ref = useRef<HTMLInputElement>(null);
+  const [notice,setNotice] = useState('');
   useEffect(() => { ref.current?.focus(); }, []);
-  return <div className={s.codeRow} onClick={() => ref.current?.focus()}>
-    {Array.from({length: 6}, (_, i) => <span key={i} className={`${s.box} ${i === code.length ? s.boxOn : ''}`}>{code[i] ?? ''}</span>)}
-    <input ref={ref} className={s.hidden} inputMode="numeric" autoComplete="one-time-code" maxLength={6} aria-label={label} value={code} onChange={e => onChange(e.target.value)} />
-  </div>;
+  const paste = (text: string) => {const match=text.trim().match(/^(?:\d[\s-]*){6}$/);if(!match){setNotice('Copy the six-digit code, then paste it here.');return;}setNotice('');onChange(text.replace(/\D/g,''));ref.current?.focus();};
+  return <><div className={s.codeRow} onClick={() => ref.current?.focus()}>
+    {Array.from({length: 6}, (_, i) => <span aria-hidden="true" key={i} className={`${s.box} ${i === code.length ? s.boxOn : ''}`}>{code[i] ?? ''}</span>)}
+    <input ref={ref} className={s.hidden} inputMode="numeric" autoComplete="one-time-code" aria-label={label} value={code} onPaste={e=>{e.preventDefault();paste(e.clipboardData.getData('text'));}} onChange={e => onChange(e.target.value.replace(/\D/g,'').slice(0,6))} />
+  </div><button type="button" className={s.pasteCode} onClick={async()=>{try{paste(await navigator.clipboard.readText());}catch{setNotice('Clipboard access is unavailable. Press and hold the code field, or use Ctrl/Cmd + V.');ref.current?.focus();}}}><SolidIcon icon={CheckmarkCircle02Icon} size={16}/>Paste code</button>{notice&&<p className={s.fieldError} role="status">{notice}</p>}</>;
 }
+
 type Step = 'form' | 'verify' | 'mfa' | 'forgot' | 'reset' | 'done';
 
 /**
@@ -51,7 +54,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   const [who] = useState<SessionUser | null>(null);
 
   const emailOk = EMAIL.test(email.trim());
-  const emailError = touched && email.trim() && !emailOk ? 'Enter a full email address, like name@example.com' : '';
+  const emailError = touched && email.trim() && !emailOk ? 'Enter a full email address, like ap@example.com' : '';
   const pwOk = password.length >= 8 && password.trim().toLowerCase() !== email.trim().toLowerCase();
   const ready = emailOk && (signup ? name.trim().length > 1 && pwOk && agree : password.length > 0);
 
