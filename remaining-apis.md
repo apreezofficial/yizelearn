@@ -1,5 +1,26 @@
 # Remaining APIs — backend handoff for the yizelearn WEB APP
 
+## Update — December 9, 2026
+
+**Where this section differs from anything below, this section is current.**
+
+### Instructor sign-up is built (live on the API and the website)
+
+- A signed-in learner opens `/teach/start`, fills in the application (headline, what they want to teach, experience, optional link) and sends it. The site shows "Your application is with our team" afterwards. Signed-out visitors are told to create an account first, then apply.
+- Admins review at `/admin/instructor-applications` (in the admin menu): approve or reject, with an optional note that is emailed to the applicant. Approving sets the role to `instructor`, fills the instructor profile from the application and ends the person's sessions, so they log in again to see the teaching workspace. A rejected person sees the note and can apply again.
+- It is application plus approval, not open self-service, on purpose: instructors can schedule live classes and create courses. It can be relaxed later by approving automatically.
+- API: `GET` and `POST /v1/me/instructor-application`; `GET /v1/admin/instructor-applications`; `POST /v1/admin/instructor-applications/{applicationId}/approve` and `/reject`. New error code `application_pending` (409). Invitation-based instructor sign-up still works.
+
+### Content on production
+
+- Course categories now exist: Content management, Animation, Communication, Leadership, Customer service, Business writing.
+- Help: six **draft** articles exist (booking and joining a live class, refunds, upload limits, contacting support, applying to teach, lesson video files) plus a "Teaching on yizelearn" help category. They are drafts so nothing public changes until the owner has read them. There is no help screen in the admin menu yet; publishing is `PATCH /v1/admin/help/articles/{id}` with `published: true`.
+- Still empty, on purpose: **courses** (instructors create them; no made-up courses), **tags** (no approved list; instructors have no tag lookup route yet, which is a contract gap), and the **terms and privacy text** (placeholders until the owner supplies approved wording).
+
+### Push notifications still need credentials
+
+The backend is ready, but `POST` of a Beams token answers 503 because `PUSHER_BEAMS_INSTANCE_ID` and `PUSHER_BEAMS_SECRET_KEY` are not set on the server. The owner must create a Pusher Beams instance and give us those two values (through a file, not chat). The website side also needs the Beams web SDK and a service worker.
+
 ## Update — December 8, 2026
 
 **Where this section differs from anything below, or from backend-readiness-2026-12-07.md, this section is current.**
