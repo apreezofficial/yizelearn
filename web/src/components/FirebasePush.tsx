@@ -1,0 +1,10 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {apiRequest,getSession,useSession} from '@/lib/session';
+import {invalidateNotifications} from '@/lib/notification-events';
+import {messaging,onMessage,pushToken,removePushToken} from '@/lib/firebase-push';
+export function FirebasePush(){const session=useSession();const id=session?.user.id;const[status,setStatus]=useState('');const[busy,setBusy]=useState(false);const[enabled,setEnabled]=useState('');
+ useEffect(()=>{if(!id)return;let off:(()=>void)|undefined;let stopped=false;messaging().then(m=>{if(!stopped)off=onMessage(m,()=>invalidateNotifications());}).catch(()=>{});return()=>{stopped=true;off?.();};},[id]);
+ if(!id)return null;
+ return <aside style={{position:'fixed',bottom:16,left:16,zIndex:45,maxWidth:300,padding:12,borderRadius:14,background:'var(--surface,white)',border:'1px solid #d8dedf',boxShadow:'0 4px 18px #132a4618'}} aria-label="Push notifications"><button disabled={busy||enabled===id} onClick={async()=>{setBusy(true);setStatus('');try{if(!('Notification' in window))throw new Error('This browser does not support notifications.');const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Notifications are blocked. You can change this in browser settings.');const token=await pushToken();if(getSession()?.user.id!==id){await removePushToken();return;}const device=await apiRequest<{id:string}>('/me/devices',{auth:true,method:'POST',body:{platform:'web',pushToken:token,deviceName:'Web browser'}});try{sessionStorage.setItem(`yz-push-device:${id}`,device.id);}catch{}if(getSession()?.user.id===id){setEnabled(id);setStatus('Notifications enabled on this browser.');}}catch(e){setStatus(e instanceof Error?e.message:'Unable to enable notifications.');}finally{setBusy(false);}}}>{busy?'Connecting notifications…':enabled===id?'Notifications enabled':'Enable push notifications'}</button>{status&&<p role="status" style={{fontSize:12,lineHeight:1.5,marginBottom:0}}>{status}</p>}</aside>;
+}
