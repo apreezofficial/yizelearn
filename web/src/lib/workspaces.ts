@@ -38,6 +38,7 @@ export const workspaceLinks: Record<
     ['/admin/courses', 'Course reviews', 'book'],
     ['/admin/categories', 'Categories', 'grid'],
     ['/admin/invitations', 'Invitations', 'message'],
+    ['/admin/instructor-applications', 'Instructor applications', 'users'],
     ['/admin/payments', 'Payments', 'cart'],
     ['/admin/refunds', 'Refunds', 'chart'],
     ['/admin/certificates', 'Certificates', 'award'],

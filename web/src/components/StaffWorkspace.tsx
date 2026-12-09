@@ -19,6 +19,7 @@ import { InstructorProfile } from './InstructorProfile';
 import { CohortWorkspace } from './CohortWorkspace';
 import { InstructorStudio } from './InstructorStudio';
 import { InstructorLive } from './LiveClasses';
+import { InstructorApplications } from './InstructorApplications';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
 import s from './Workspace.module.css';
 type Row = Record<string, unknown>;
@@ -79,6 +80,8 @@ export function StaffWorkspace({
     return <InstructorProfile />;
   if (area === 'instructor' && segments[0] === 'live-sessions')
     return <InstructorLive />;
+  if (area === 'admin' && segments[0] === 'instructor-applications')
+    return <InstructorApplications />;
   if (area === 'admin' && segments[0] === 'cohorts')
     return <CohortWorkspace area="admin" id={segments[1]} />;
   const sectionKey =
