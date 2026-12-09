@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-08T18:21:53.426907+00:00",
+  "checkedAt": "2026-12-09T12:57:36.038700+00:00",
   "role": "admin",
   "results": [
     {
@@ -24,6 +24,11 @@
     },
     {
       "path": "/v1/admin/learner-picker",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "path": "/v1/admin/instructor-applications",
       "status": 200,
       "errors": []
     },

@@ -27,6 +27,10 @@ How it works: a device registers its Firebase token with `POST /v1/me/devices` (
 - **Apps:** `google-services.json` and `GoogleService-Info.plist`, and the Apple APNs key uploaded in the Firebase console so iOS works.
 - **First end-to-end test:** register a real token from the website, then trigger any notification (for example, grade an assignment) and watch it arrive.
 
+> **Latest December 9 update:** instructor application/approval APIs are now documented, six categories exist and audit logs have records. Push has moved from Beams to Firebase FCM device registration; frontend migration and actual delivery verification are required. See `api-recheck-2026-12-09.md` for the current issue/action list. Earlier missing-instructor-route/empty-category statements below are historical.
+
+> **December 9 live recheck:** see [api-recheck-2026-12-09.md](api-recheck-2026-12-09.md). Admin login and 26 static admin reads succeed; Beams remains 503. Payments/Zoom/email report connected. Public course content and instructor test access remain outstanding. These findings supersede older readiness summaries below.
+
 ## Update — December 8, 2026
 
 **Where this section differs from anything below, or from backend-readiness-2026-12-07.md, this section is current.**

@@ -1,14 +1,28 @@
 {
-  "checkedAt": "2026-12-08T18:15:23.264Z",
+  "checkedAt": "2026-12-09T12:57:03.392Z",
   "base": "https://16-170-53-222.sslip.io",
   "version": "1.0.0",
-  "pathCount": 300,
-  "operationCount": 367,
-  "sha256": "4c202ff363c28188a2d5b0d73dc69802aaf98446ff1e044ea2c2320c67848207",
+  "pathCount": 303,
+  "operationCount": 371,
+  "sha256": "0cebfea8867763cbfbab01ffaf1244451f12613c382b95cbf99fa64168c64e97",
   "baselineAvailable": true,
-  "addedOperations": [],
-  "removedOperations": [],
+  "addedOperations": [
+    "GET /v1/me/instructor-application",
+    "POST /v1/me/instructor-application",
+    "GET /v1/admin/instructor-applications",
+    "POST /v1/admin/instructor-applications/{applicationId}/approve",
+    "POST /v1/admin/instructor-applications/{applicationId}/reject"
+  ],
+  "removedOperations": [
+    "GET /v1/me/beams-token"
+  ],
   "changedOperations": [
+    {
+      "operation": "POST /v1/me/devices",
+      "changedFields": [
+        "description"
+      ]
+    },
     {
       "operation": "POST /v1/me/bookings/{bookingId}/join",
       "changedFields": [
@@ -16,5 +30,75 @@
       ]
     }
   ],
-  "schemaChanges": []
+  "schemaChanges": [
+    {
+      "name": "ApplicationStatus",
+      "addedProperties": [],
+      "removedProperties": [],
+      "addedEnumValues": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    {
+      "name": "InstructorApplicationInput",
+      "addedProperties": [
+        "headline",
+        "bio",
+        "topics",
+        "website"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "InstructorApplication",
+      "addedProperties": [
+        "id",
+        "status",
+        "headline",
+        "bio",
+        "topics",
+        "website",
+        "decisionNote",
+        "decidedAt",
+        "createdAt"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "MeInstructorApplication",
+      "addedProperties": [
+        "application",
+        "canApply"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "InstructorApplicationDecisionRequest",
+      "addedProperties": [
+        "note"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "AdminInstructorApplication",
+      "addedProperties": [],
+      "removedProperties": [],
+      "addedEnumValues": []
+    },
+    {
+      "name": "AdminInstructorApplicationPage",
+      "addedProperties": [
+        "data",
+        "page"
+      ],
+      "removedProperties": [],
+      "addedEnumValues": []
+    }
+  ]
 }
