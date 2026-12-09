@@ -185,3 +185,14 @@ body { top: 0 !important; }
 
 .support-form label:has(> input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
 .support-form input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--blue700); }
+
+/* iOS zooms focused editable controls when their computed text is below 16px.
+   Keep mobile form text readable without disabling browser/pinch zoom. */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  html body textarea,
+  html body select,
+  html body [contenteditable="true"] {
+    font-size: max(16px, 1rem) !important;
+  }
+}

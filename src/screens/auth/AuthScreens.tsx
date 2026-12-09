@@ -1,3 +1,4 @@
+import {PasteCode} from '../../components/PasteCode';
 import React, {useEffect, useRef, useState} from 'react';
 import {BrandMark} from '../../components/BrandLogo';
 import {ActivityIndicator, Alert, Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputInstance, type TextInputProps, View} from 'react-native';
@@ -32,7 +33,7 @@ export function LoginScreen({onBack, onSignUp, onSso, onForgot, onSignedIn, onNe
   const [busy, setBusy] = useState(false);
   const [touched, setTouched] = useState(false);
   const valid = EMAIL.test(email.trim());
-  const emailError = touched && email.trim() && !valid ? 'Enter a full email address, like name@example.com' : undefined;
+  const emailError = touched && email.trim() && !valid ? 'Enter a full email address, like ap@example.com' : undefined;
   const ready = valid && password.length > 0;
 
   const submit = async () => {
@@ -60,7 +61,7 @@ export function LoginScreen({onBack, onSignUp, onSso, onForgot, onSignedIn, onNe
     <Text style={[font, styles.subtitle]}>Log in to keep learning</Text>
 
     {!!error && <View style={styles.notice}><Notice tone="danger" title="We couldn't log you in" message={error} /></View>}
-    <Field label="Email" value={email} onChangeText={v => { setEmail(v); setError(''); }} onBlur={() => setTouched(true)} error={emailError} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+    <Field label="Email" value={email} onChangeText={v => { setEmail(v); setError(''); }} onBlur={() => setTouched(true)} error={emailError} placeholder="ap@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
     <Field label="Password" value={password} onChangeText={v => { setPassword(v); setError(''); }} onSubmitEditing={submit} placeholder="Your password" secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />
     <Pressable onPress={onForgot} style={styles.forgot} accessibilityRole="button"><Text style={[font, styles.link]}>Forgot password?</Text></Pressable>
     <Primary label="Log in" disabled={!ready} busy={busy} onPress={submit} />
@@ -112,7 +113,7 @@ export function SignUpScreen({onBack, onLogin, onSent}: SignUpProps) {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <BrandLogo />
       <Field label="Full name" value={name} onChangeText={setName} placeholder="Your full name" autoCapitalize="words" autoComplete="name" textContentType="name" error={fields.fullName?.[0]} />
-      <Field label="Email" value={email} onChangeText={setEmail} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={fields.email?.[0]} />
+      <Field label="Email" value={email} onChangeText={setEmail} placeholder="ap@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" error={fields.email?.[0]} />
       <Field label="Password" value={password} onChangeText={setPassword} placeholder="At least 8 characters" secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" error={fields.password?.[0] ?? (password && !passwordOk ? 'Use at least 8 characters, and not your email address.' : undefined)} />
       <Pressable onPress={() => setAgreed(v => !v)} style={styles.check} accessibilityRole="checkbox" accessibilityState={{checked: agreed}}>
         <View style={[styles.box, agreed && styles.boxOn]}>{agreed && <Icon name="check" size={16} color={colors.onSky} />}</View>
@@ -228,7 +229,7 @@ export function ForgotPasswordScreen({onBack, onDone}: {onBack: () => void; onDo
     {step === 'email' ? <>
       <Text style={[font, styles.title]}>Reset your password</Text>
       <Text style={[font, styles.subtitle]}>Enter your email and we will send you a code.</Text>
-      <Field label="Email" value={email} onChangeText={v => { setEmail(v); setError(''); }} onSubmitEditing={send} placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+      <Field label="Email" value={email} onChangeText={v => { setEmail(v); setError(''); }} onSubmitEditing={send} placeholder="ap@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       {!!error && <Text style={[font, styles.error]}>{error}</Text>}
       <Primary label="Send code" disabled={!valid} busy={busy} onPress={send} />
     </> : <>
@@ -245,12 +246,12 @@ export function ForgotPasswordScreen({onBack, onDone}: {onBack: () => void; onDo
 // Six boxes that fill as you type. One hidden input does the typing, so the keyboard and autofill work as usual.
 function CodeInput({value, onChange, onComplete}: {value: string; onChange: (value: string) => void; onComplete: (value: string) => void}) {
   const input = useRef<TextInputInstance>(null);
-  return <Pressable onPress={() => input.current?.focus()} style={styles.codeRow} accessibilityLabel="Enter the 6-digit code">
+  return <><Pressable onPress={() => input.current?.focus()} style={styles.codeRow} accessibilityLabel="Enter the 6-digit code">
     {Array.from({length: 6}, (_, i) => <View key={i} style={[styles.codeBox, i === value.length && styles.codeBoxActive]}><Text style={[font, styles.codeDigit]}>{value[i] ?? ''}</Text></View>)}
-    <TextInput ref={input} value={value} autoFocus maxLength={6} keyboardType="number-pad" autoComplete="sms-otp" textContentType="oneTimeCode"
+    <TextInput ref={input} value={value} autoFocus keyboardType="number-pad" autoComplete="sms-otp" textContentType="oneTimeCode"
       onChangeText={text => { const digits = text.replace(/\D/g, '').slice(0, 6); onChange(digits); if (digits.length === 6) onComplete(digits); }}
       style={styles.hiddenInput} />
-  </Pressable>;
+  </Pressable><PasteCode onPaste={digits=>{onChange(digits);input.current?.focus();}}/></>;
 }
 
 type FieldProps = Pick<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'textContentType' | 'onBlur' | 'onSubmitEditing' | 'secureTextEntry'> & {label: string};

@@ -501,6 +501,8 @@ function StaffDetail({
     session?.user.role === area
       ? `${config.endpoint}/${encodeURIComponent(id)}`
       : null,
+    true,
+    area === 'instructor' && config.endpoint === '/instructor/courses',
   );
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -547,6 +549,7 @@ function StaffDetail({
         <>
           {area === 'instructor' && isCourse ? (
             <InstructorStudio
+              key={`${session?.user.id}:${id}`}
               course={q.data as unknown as InstructorCourse}
               reload={q.reload}
             />

@@ -22,6 +22,13 @@ import { QuizEditor, AssignmentEditor } from './InstructorAssessments';
 import s from './InstructorStudio.module.css';
 
 type Tab = 'basics' | 'curriculum' | 'thumbnail' | 'pricing' | 'publish';
+const setupSteps: {key:Tab;title:string;help:string}[] = [
+ {key:'basics',title:'Course details',help:'Tell learners who this course is for, what they will learn and which category it belongs to. Save your details before continuing.'},
+ {key:'curriculum',title:'Lessons & activities',help:'Create a section (module), add lessons inside it, then open each lesson to upload content or build its quiz/assignment. Save each lesson.'},
+ {key:'thumbnail',title:'Cover image',help:'Choose a clear image for the catalogue. Wait for upload processing and attach it to your course before moving on.'},
+ {key:'pricing',title:'Price',help:'Choose your currency and price. Enter zero for a free course. Discounts are optional; save pricing before continuing.'},
+ {key:'publish',title:'Review & submit',help:'Check the server’s readiness list. Fix each missing item, then submit your course to the team for review.'},
+];
 export function InstructorStudio({
   course,
   reload,
@@ -30,6 +37,11 @@ export function InstructorStudio({
   reload: () => void;
 }) {
   const [tab, setTab] = useState<Tab>('basics');
+  const [visited,setVisited]=useState<Tab[]>(['basics']);
+  const go=(next:Tab)=>{setTab(next);setVisited(items=>items.includes(next)?items:[...items,next]);};
+  const index=setupSteps.findIndex(step=>step.key===tab);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const move=(next:Tab)=>{go(next);requestAnimationFrame(()=>{heading.current?.focus();heading.current?.scrollIntoView({block:'start',behavior:'auto'});});};
   return (
     <>
       <section className={s.intro}>
@@ -45,24 +57,13 @@ export function InstructorStudio({
           <p role="status">Review feedback: {course.reviewNote}</p>
         )}
       </section>
-      <nav className={s.tabs} aria-label="Course setup">
-        {(
-          ['basics', 'curriculum', 'thumbnail', 'pricing', 'publish'] as Tab[]
-        ).map((t, i) => (
-          <button
-            key={t}
-            aria-current={tab === t ? 'page' : undefined}
-            onClick={() => setTab(t)}
-          >
-            {i + 1}. {t[0].toUpperCase() + t.slice(1)}
-          </button>
-        ))}
-      </nav>
-      {tab === 'basics' ? (
-        <Basics key={course.updatedAt} course={course} reload={reload} />
-      ) : tab === 'curriculum' ? (
+      <nav className={s.steps} aria-label="Course setup steps">{setupSteps.map((step,i)=><button key={step.key} aria-current={tab===step.key?'step':undefined} onClick={()=>move(step.key)}><span>{i+1}</span><strong>{step.title}</strong></button>)}</nav>
+      <section className={s.guidance}><p className={s.stepLabel}>STEP {index+1} OF {setupSteps.length}</p><h2 ref={heading} tabIndex={-1}>{setupSteps[index].title}</h2><p>{setupSteps[index].help}</p><small>Your course stays a draft until you submit it. Switching steps keeps this page’s form entries; save each form before leaving or refreshing the page.</small></section>
+      <div hidden={tab!=='basics'}>{visited.includes('basics') && (
+        <Basics key={course.id} course={course} reload={reload} />
+      )}</div><div hidden={tab!=='curriculum'}>{visited.includes('curriculum') && (
         <Curriculum courseId={course.id} />
-      ) : tab === 'thumbnail' ? (
+      )}</div><div hidden={tab!=='thumbnail'}>{visited.includes('thumbnail') && (
         <section>
           <h2>Course thumbnail</h2>
           {course.thumbnailUrl && (
@@ -81,11 +82,10 @@ export function InstructorStudio({
             }}
           />
         </section>
-      ) : tab === 'pricing' ? (
+      )}</div><div hidden={tab!=='pricing'}>{visited.includes('pricing') && (
         <PricingPanel courseId={course.id} />
-      ) : (
-        <Publishing course={course} reload={reload} go={setTab} />
-      )}
+      )}</div>{tab==='publish'&&<Publishing course={course} reload={reload} go={move} />}
+      <footer className={s.stepFooter}><button className={s.quiet} disabled={index===0} onClick={()=>move(setupSteps[index-1].key)}>Previous step</button><span>Step {index+1} of {setupSteps.length}</span>{index<setupSteps.length-1&&<button className="primary" onClick={()=>move(setupSteps[index+1].key)}>Continue to {setupSteps[index+1].title.toLowerCase()}</button>}</footer>
     </>
   );
 }
@@ -266,6 +266,7 @@ function Curriculum({ courseId }: { courseId: string }) {
   return (
     <section>
       <h2>Build your curriculum</h2>
+      <div className={s.guideCard}><strong>Start with one section and one lesson.</strong><ol><li>Add a section below, for example “Getting started”.</li><li>Inside that section, add a lesson and choose its content type.</li><li>Open the lesson, add its content and save it. For videos, wait for processing to finish.</li><li>Repeat for the rest of your course, then check Review &amp; submit.</li></ol></div>
       <p>
         Organize modules, add lessons and prepare their content before
         publishing.
@@ -403,10 +404,10 @@ function Curriculum({ courseId }: { courseId: string }) {
         }}
       >
         <label>
-          New module title
+          New section title
           <input name="title" required maxLength={120} />
         </label>
-        <button disabled={busy}>Add module</button>
+        <button disabled={busy}>Add section</button>
       </form>
       {message && <p role="status">{message}</p>}
     </section>
@@ -701,7 +702,7 @@ function PricingForm({
         setBusy(true);
         setMessage('');
         try {
-          if (!Number.isSafeInteger(amountMinor))
+          if (!Number.isSafeInteger(amountMinor) || amountMinor < 0)
             throw new Error('Enter a valid price.');
           await apiRequest(`/instructor/courses/${courseId}/pricing`, {
             auth: true,
@@ -826,6 +827,7 @@ function Publishing({
   return (
     <section>
       <h2>Ready for review?</h2>
+      <button className={s.quiet} disabled={q.loading||busy} onClick={q.reload}>Refresh readiness checks</button>
       <p>
         Your course must pass these checks before it can be submitted.
         Publication is confirmed by the review service.

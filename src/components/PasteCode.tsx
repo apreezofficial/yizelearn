@@ -1,0 +1,5 @@
+import React,{useState} from 'react';
+import {Pressable,Text,StyleSheet} from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+export function PasteCode({onPaste,disabled=false}:{onPaste:(code:string)=>void;disabled?:boolean}){const[notice,setNotice]=useState('');return <><Pressable disabled={disabled} accessibilityRole="button" accessibilityLabel="Paste verification code" onPress={async()=>{try{const text=(await Clipboard.getString()).trim();if(!/^(?:\d[\s-]*){6}$/.test(text)){setNotice('Copy your six-digit code first.');return;}setNotice('');onPaste(text.replace(/\D/g,''));}catch{setNotice('Press and hold the code field to paste.');}}} style={s.button}><Text style={s.text}>Paste code</Text></Pressable>{!!notice&&<Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>}</>;}
+const s=StyleSheet.create({button:{alignSelf:'center',paddingVertical:10,paddingHorizontal:16,backgroundColor:'#EDF3FB',borderRadius:12,marginBottom:16,marginTop:8},text:{color:'#3769A7',fontSize:14,fontWeight:'600'},notice:{color:'#647080',textAlign:'center',fontSize:13,marginBottom:12}});

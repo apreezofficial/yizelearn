@@ -64,3 +64,6 @@
 .forgot { margin: 14px 0 0; text-align: center; }
 
 .social { display: grid; gap: 12px; }
+
+.pasteCode {display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 20px;padding:9px 14px;border:1px solid #d9e0e8;border-radius:10px;background:#edf3fb;color:#3769a7;font:inherit;font-size:13px;font-weight:650;cursor:pointer;}
+.pasteCode:focus-visible {outline:3px solid #e8bb58;outline-offset:3px;}
