@@ -20,6 +20,7 @@
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-haptic-feedback": "^3.0.0",
+    "react-native-inappbrowser-reborn": "^3.7.1",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-shake": "^6.11.0",
     "react-native-svg": "^15.16.0",

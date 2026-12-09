@@ -52,6 +52,8 @@
 
 ---
 
+> **December 8 update:** Paystack now reports connected/enabled. Beams still returns 503; catalogue/help collections remain empty. See [api-recheck-2026-12-08.md](api-recheck-2026-12-08.md) for current authenticated evidence, in-app payment changes, receipt implementation and untested purchase acceptance steps. Older payment-not-configured findings below are historical.
+
 > **December 7 authenticated update:** See [backend-readiness-2026-12-07.md](backend-readiness-2026-12-07.md) for the presentation handoff. Real admin login and all 26 static admin GETs returned 200. Beams token issuance returns 503; payments and several integrations are not configured. Instructor endpoints correctly reject the admin role. Native admin still has placeholder auth/data and needs frontend migration. Earlier unauthenticated results below are historical evidence.
 
 

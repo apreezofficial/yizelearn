@@ -1,13 +1,20 @@
 {
-  "checkedAt": "2026-12-06T21:17:58.062Z",
+  "checkedAt": "2026-12-08T18:15:23.264Z",
   "base": "https://16-170-53-222.sslip.io",
   "version": "1.0.0",
   "pathCount": 300,
   "operationCount": 367,
-  "sha256": "9fb4345019ffbcc0869a11f1d795fdf9bd2982e5d3d49cfe3d68e0ca319b14ed",
+  "sha256": "4c202ff363c28188a2d5b0d73dc69802aaf98446ff1e044ea2c2320c67848207",
   "baselineAvailable": true,
   "addedOperations": [],
   "removedOperations": [],
-  "changedOperations": [],
+  "changedOperations": [
+    {
+      "operation": "POST /v1/me/bookings/{bookingId}/join",
+      "changedFields": [
+        "description"
+      ]
+    }
+  ],
   "schemaChanges": []
 }

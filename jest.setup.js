@@ -13,3 +13,5 @@ jest.mock('@callstack/liquid-glass', () => {
 jest.mock('react-native-haptic-feedback', () => ({__esModule: true, default: {trigger: jest.fn()}, HapticFeedbackTypes: {}}));
 // Tests never reach the real backend: any request fails as if offline, unless a test installs its own fetch.
 global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+
+jest.mock('react-native-inappbrowser-reborn', () => ({InAppBrowser: {isAvailable: jest.fn(async () => true), open: jest.fn(async () => ({type: 'dismiss'})), close: jest.fn()}}));

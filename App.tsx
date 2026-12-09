@@ -1,6 +1,6 @@
 import {usePusherNotifications} from './src/realtime/usePusherNotifications';
 import React, {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Alert, BackHandler, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
+import {ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
 import {useGlass} from './src/theme/system';
 import {ApiConnectionBanner} from './src/components/ApiConnectionBanner';
 import {InstructorDashboardScreen} from './src/screens/instructor/InstructorDashboardScreen';
@@ -22,7 +22,7 @@ import {CourseScreen, CourseUnavailableScreen} from './src/screens/public/Course
 import {ExploreScreen} from './src/screens/public/ExploreScreen';
 import {LandingScreen} from './src/screens/public/LandingScreen';
 import {ForgotPasswordScreen, LoginScreen, SsoScreen, SignUpScreen, VerifyCodeScreen} from './src/screens/auth/AuthScreens';
-import {authApi, cartApi, ordersApi, wishlistApi} from './src/api/endpoints';
+import {authApi, cartApi, wishlistApi, type OrderResult} from './src/api/endpoints';
 import {toCart, toCourse, type CartView} from './src/api/mappers';
 import {useCatalog} from './src/hooks/useCatalog';
 import {useCourseDetail} from './src/hooks/useCourseDetail';
@@ -45,7 +45,7 @@ import {OnboardingScreen} from './src/screens/public/OnboardingScreen';
 import {CartScreen} from './src/screens/public/CartScreen';
 import {PaymentCheckoutScreen} from './src/screens/public/PaymentCheckoutScreen';
 import {PaymentReceivedScreen} from './src/screens/public/PaymentReceivedScreen';
-import {cartTotals, createOrder, isDeclined, type Order} from './src/screens/public/cart';
+import {cartTotals} from './src/screens/public/cart';
 import {useScreenCapturePolicy, type CapturePolicy} from './src/native/screenSecurity';
 import {initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors} from './src/theme/tokens';
@@ -120,7 +120,7 @@ function AppContent() {
   const [cart, setCart] = useState<string[]>([]);
   const [cartFrom, setCartFrom] = useState<Page>('Course');
   const [promo, setPromo] = useState<string>();
-  const [order, setOrder] = useState<Order>();
+  const [order, setOrder] = useState<OrderResult>();
   // Guests sign in by email code; afterAuth is where they land once verified.
   const [afterAuth, setAfterAuth] = useState<Page>('Dashboard');
   const [pending, setPending] = useState<{email: string; name?: string; challenge?: string}>({email: ''});
@@ -176,25 +176,15 @@ function AppContent() {
   const removeFromCart = (c: Course) => { setCart(list => list.filter(id => id !== c.id)); if (serverCart) serverCall(async () => applyCart(toCart(await cartApi.remove(c.id)))); };
   const applyPromo = serverCart ? async (code: string) => { try { applyCart(toCart(await cartApi.applyPromo(code))); return undefined; } catch (e) { return (e as Error).message; } } : undefined;
   const changePromo = (code?: string) => { if (code) { setPromo(code); return; } setPromo(undefined); if (serverCart) serverCall(async () => applyCart(toCart(await cartApi.removePromo()))); };
-  // Real courses are paid for on the server's hosted Paystack page; sample courses keep the demo checkout.
-  const payForCart = async () => {
-    try {
-      const order = await ordersApi.create(promo);
-      const url = order.payment?.next?.authorizationUrl;
-      if (!url) { Alert.alert('Payment could not start', order.payment?.failureMessage ?? 'The payment page did not open. Try again.'); return; }
-      await Linking.openURL(url);
-      const done = await ordersApi.settle(order.id);
-      if (done.status === 'paid') { Alert.alert('Payment received', 'Your courses are unlocked. Find them under Learning.'); await syncAccount(); }
-      else if (done.status === 'pending') Alert.alert('Still waiting for your bank', 'We will unlock your courses as soon as the payment is confirmed.');
-      else Alert.alert('Payment did not go through', done.payment?.failureMessage ?? 'No money was taken. Your courses are still in your cart.');
-    } catch (e) { Alert.alert('Could not start the payment', (e as Error).message); }
-  };
   const startCheckout = () => {
     if (role === 'Guest') { needSignIn('Checkout'); return; }
-    if (serverCart?.items.some(c => isUuid(c.id))) { payForCart(); return; }
     nav('Checkout');
   };
-  const pay = (method: Parameters<typeof createOrder>[2], cardNumber: string) => { if (method === 'card' && isDeclined(cardNumber)) return false; setOrder(createOrder(cartItems, totals.total, method, cardNumber)); setCart([]); setServerCart(undefined); setPromo(undefined); nav('Receipt'); return true; };
+  const paymentConfirmed = async (paidOrder: OrderResult) => {
+    setOrder(paidOrder);
+    nav('Receipt');
+    await syncAccount();
+  };
   const needSignIn = (next: Page) => { setAfterAuth(next); nav('Login'); };
   // The account decides the role: learners get the student app; instructor and admin accounts get theirs.
   // After signing in, fold what you saved and carted as a guest into your account and load what was already there.
@@ -215,12 +205,12 @@ function AppContent() {
     if (user.role === 'student') void syncAccount();
   };
   const signedIn = (user: User) => { applyUser(user); reset(afterAuth); };
-  const signOut = () => { setNotificationUserId(undefined); setLogoutOpen(false); authApi.logout(); setRole('Guest'); setServerCart(undefined); setSaved([]); setWishCourses([]); setCart([]); setPromo(undefined); reset('Landing'); };
+  const signOut = () => { setOrder(undefined); setNotificationUserId(undefined); setLogoutOpen(false); authApi.logout(); setRole('Guest'); setServerCart(undefined); setSaved([]); setWishCourses([]); setCart([]); setPromo(undefined); reset('Landing'); };
   // A saved session (once storage is connected) signs the person straight back in; an expired one signs them out.
   useEffect(() => {
     let live = true;
     session.restore().then(tokens => { if (tokens) authApi.me().then(user => { if (live) { applyUser(user); setPage(p => (p === 'Onboarding' ? 'Dashboard' : p)); } }).catch(() => {}); });
-    const off = session.subscribe(signedInNow => { if (!signedInNow && live) { setNotificationUserId(undefined); setRole('Guest'); history.current = []; setPage(p => (p === 'Onboarding' ? p : 'Landing')); } });
+    const off = session.subscribe(signedInNow => { if (!signedInNow && live) { setOrder(undefined); setNotificationUserId(undefined); setRole('Guest'); history.current = []; setPage(p => (p === 'Onboarding' ? p : 'Landing')); } });
     return () => { live = false; off(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -272,7 +262,7 @@ function AppContent() {
     : undefined;
   const screen = publicScreen ? publicScreen
     : role === 'Guest' ? <Pending title="Log in to continue" message="Log in with your email to keep going." actionLabel="Log in" onAction={() => needSignIn('Dashboard')} />
-    : role === 'Student' ? page === 'Help' ? <HelpCentreScreen onBack={() => nav('Account')} /> : page === 'Profile' ? <ProfileScreen onBack={() => nav('Account')} /> : page === 'Payments' ? <PaymentsScreen onBack={() => nav('Account')} /> : page === 'Privacy' ? <PrivacyScreen onBack={() => nav('Account')} /> : page === 'Connected' ? <ConnectedAccountsScreen onBack={() => nav('Account')} /> : page === 'Soon' ? <Pending title={soonTitle} message="This section is waiting on its design." actionLabel="Back to account" onAction={() => nav('Account')} onBack={() => nav('Account')} /> : page === 'Grades' ? <GradesScreen onBack={() => nav('Account')} onAssessment={() => nav('Assessment')} onCourses={() => nav('Learning')} /> : page === 'Assessment' ? <AssessmentScreen onBack={() => nav('Grades')} /> : page === 'Conversation' ? <ConversationScreen conversationId={thread} onBack={() => nav('Inbox')} /> : page === 'Quiz' ? <QuizQuestionScreen onBack={() => nav('Player')} onNext={() => nav('Result')} /> : page === 'Checkout' ? <PaymentCheckoutScreen courseCount={cartItems.length} total={totals.total} onBack={() => nav('Cart')} onPay={pay} onSupport={openReport} /> : page === 'Notifications' ? <NotificationsScreen onBack={() => goBack('Dashboard')} /> : page === 'Player' ? <CoursePlayerScreen onBack={() => nav('Dashboard')} onQuiz={() => nav('Quiz')} onReport={openReport} /> : page === 'Result' ? <ResultScreen onBack={() => nav('Dashboard')} onContinue={() => nav('Player')} onReview={() => nav('Quiz')} /> : page === 'Receipt' && order ? <PaymentReceivedScreen order={order} onStartLearning={() => nav('Dashboard')} /> : page === 'Certificates' ? <CertificatesScreen onBack={() => nav('Account')} onLearn={() => nav('Learning')} /> : page === 'Learning' ? <MyCourseScreen enrolments={learning.enrolments} wishlist={wishlist} onOpen={openCourse} onExplore={() => nav('Explore')} /> : page === 'Inbox' ? <MessagesScreen onOpen={id => { setThread(id); nav('Conversation'); }} onExplore={() => nav('Explore')} /> : page === 'Account' ? <AccountScreen onGrades={() => nav('Grades')} onCertificates={() => nav('Certificates')} onNotifications={() => nav('Notifications')} onHelp={() => nav('Help')} onSoon={title => { if (settingsPages[title]) { nav(settingsPages[title]); return; } setSoonTitle(title); nav('Soon'); }} onLogout={() => setLogoutOpen(true)} onReport={openReport} /> : <StudentHomeScreen recommended={learning.recommended.length ? learning.recommended : courses} categories={catalog.categories} continueLearning={learning.continueLearning} loading={learning.loading} hasUnread={learning.hasUnread} onResume={resumeLearning} onExplore={() => nav('Explore')} onCourse={openCourse} onNotifications={() => nav('Notifications')} />
+    : role === 'Student' ? page === 'Help' ? <HelpCentreScreen onBack={() => nav('Account')} /> : page === 'Profile' ? <ProfileScreen onBack={() => nav('Account')} /> : page === 'Payments' ? <PaymentsScreen onBack={() => nav('Account')} /> : page === 'Privacy' ? <PrivacyScreen onBack={() => nav('Account')} /> : page === 'Connected' ? <ConnectedAccountsScreen onBack={() => nav('Account')} /> : page === 'Soon' ? <Pending title={soonTitle} message="This section is waiting on its design." actionLabel="Back to account" onAction={() => nav('Account')} onBack={() => nav('Account')} /> : page === 'Grades' ? <GradesScreen onBack={() => nav('Account')} onAssessment={() => nav('Assessment')} onCourses={() => nav('Learning')} /> : page === 'Assessment' ? <AssessmentScreen onBack={() => nav('Grades')} /> : page === 'Conversation' ? <ConversationScreen conversationId={thread} onBack={() => nav('Inbox')} /> : page === 'Quiz' ? <QuizQuestionScreen onBack={() => nav('Player')} onNext={() => nav('Result')} /> : page === 'Checkout' ? <PaymentCheckoutScreen courseCount={cartItems.length} total={totals.total} onBack={() => nav('Cart')} onPaid={paymentConfirmed} initialOrder={order?.status === 'pending' ? order : undefined} onOrderChange={setOrder} onSupport={openReport} /> : page === 'Notifications' ? <NotificationsScreen onBack={() => goBack('Dashboard')} /> : page === 'Player' ? <CoursePlayerScreen onBack={() => nav('Dashboard')} onQuiz={() => nav('Quiz')} onReport={openReport} /> : page === 'Result' ? <ResultScreen onBack={() => nav('Dashboard')} onContinue={() => nav('Player')} onReview={() => nav('Quiz')} /> : page === 'Receipt' && order ? <PaymentReceivedScreen order={order} onStartLearning={() => nav('Dashboard')} /> : page === 'Certificates' ? <CertificatesScreen onBack={() => nav('Account')} onLearn={() => nav('Learning')} /> : page === 'Learning' ? <MyCourseScreen enrolments={learning.enrolments} wishlist={wishlist} onOpen={openCourse} onExplore={() => nav('Explore')} /> : page === 'Inbox' ? <MessagesScreen onOpen={id => { setThread(id); nav('Conversation'); }} onExplore={() => nav('Explore')} /> : page === 'Account' ? <AccountScreen onGrades={() => nav('Grades')} onCertificates={() => nav('Certificates')} onNotifications={() => nav('Notifications')} onHelp={() => nav('Help')} onSoon={title => { if (settingsPages[title]) { nav(settingsPages[title]); return; } setSoonTitle(title); nav('Soon'); }} onLogout={() => setLogoutOpen(true)} onReport={openReport} /> : <StudentHomeScreen recommended={learning.recommended.length ? learning.recommended : courses} categories={catalog.categories} continueLearning={learning.continueLearning} loading={learning.loading} hasUnread={learning.hasUnread} onResume={resumeLearning} onExplore={() => nav('Explore')} onCourse={openCourse} onNotifications={() => nav('Notifications')} />
     : role === 'Administrator' ? <AdminDashboardScreen onInstructor={() => {setRole('Instructor'); nav('Dashboard');}} />
     : page === 'Grading' ? <GradingScreen onBack={() => nav('Dashboard')} onGrade={() => nav('Grade')} /> : page === 'Grade' ? <Grade onBack={() => nav('Grading')} /> : page === 'Courses' ? <CoursesScreen onSetup={() => nav('Setup')} /> : page === 'Students' ? <Students /> : page === 'Messages' ? <Messages /> : page === 'More' ? <More onStudent={() => {setRole('Student'); nav('Dashboard');}} onAdmin={() => {setRole('Administrator'); nav('Dashboard');}} /> : page === 'Setup' ? <Setup onBack={() => nav('Courses')} onCurriculum={() => nav('Curriculum')} /> : page === 'Curriculum' ? <CurriculumScreen onBack={() => nav('Setup')} onLesson={() => nav('Lesson')} /> : page === 'Lesson' ? <Lesson onBack={() => nav('Curriculum')} /> : <InstructorDashboardScreen onOpenGrading={() => nav('Grading')} />;
   const publicTabs = role === 'Guest' ? guestTabs : role === 'Student' ? studentTabs : undefined;
