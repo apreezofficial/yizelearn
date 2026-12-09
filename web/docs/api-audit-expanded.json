@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-06T21:18:11.721Z",
+  "checkedAt": "2026-12-08T18:15:48.212Z",
   "base": "https://16-170-53-222.sslip.io",
   "readOnly": true,
   "scope": "Anonymous GET routes without resource IDs or required query values; no webhook callbacks or mutation workflows.",
@@ -10,8 +10,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "7138057a-e490-4e3e-8ed7-cab7e19d3d59",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "cfc71638-3448-47e9-9324-5743d68e642b",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -20,8 +20,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "d3d2a350-54de-4fa4-9add-25f57d2a5144",
-      "date": "Sun, 06 Dec 2026 21:18:06 GMT",
+      "requestId": "f552ab91-5779-42b9-86de-ffd2ce699f9b",
+      "date": "Tue, 08 Dec 2026 18:15:43 GMT",
       "code": "unauthenticated"
     },
     {
@@ -30,8 +30,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "4b6aba00-8eb9-4da5-b442-5d18a0d2ff47",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "1d211b87-f6a7-4ccb-9249-eaa44dcf1a78",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -40,8 +40,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "268d84bc-6638-43fa-b6b5-0cf447d7138d",
-      "date": "Sun, 06 Dec 2026 21:18:04 GMT",
+      "requestId": "293adfca-523b-4ca7-b6cc-4f0974ba04e3",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -50,8 +50,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "6ba45e22-c3cc-4894-9e57-96279eeb7075",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "4cf3c614-e6bf-43fa-9fac-6c2265ecf542",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -60,8 +60,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a5bdece8-1133-4626-9c5e-bafc2cc8b777",
-      "date": "Sun, 06 Dec 2026 21:18:03 GMT",
+      "requestId": "05832de7-24f4-44d5-b91d-c47941496f52",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -70,8 +70,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "45a7748c-b899-42e3-9e86-77e1c303444c",
-      "date": "Sun, 06 Dec 2026 21:18:06 GMT",
+      "requestId": "0a54a8a3-97d4-4b04-80c6-b50e2950f48d",
+      "date": "Tue, 08 Dec 2026 18:15:43 GMT",
       "code": "unauthenticated"
     },
     {
@@ -80,8 +80,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "c75394ed-54a8-43c7-a773-2b9ae34b94bd",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "f70a1e7e-d33e-4dff-9cb9-eccd7569f59f",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -90,8 +90,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "b86fb8f3-f500-4bc3-8eee-7f2d67a54ab0",
-      "date": "Sun, 06 Dec 2026 21:18:03 GMT",
+      "requestId": "f8691dce-26c9-46a2-8c05-f75e8ec3a11f",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -100,8 +100,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "beac0f1f-581b-4a3d-9fd3-8b6d1d443517",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "f60fe246-dbd3-4a4f-b1c0-3f34112c568e",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -110,8 +110,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a9daeb10-6807-4cc1-bab7-ab02e576bb78",
-      "date": "Sun, 06 Dec 2026 21:18:06 GMT",
+      "requestId": "a7d53880-2188-463d-b716-8d68fe3ffaab",
+      "date": "Tue, 08 Dec 2026 18:15:43 GMT",
       "code": "unauthenticated"
     },
     {
@@ -120,8 +120,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "6a761b71-b825-406c-89eb-7a62e0f674ef",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "492b3ad6-4316-4c9d-9962-e588d1805674",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -130,8 +130,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "57f9b71f-cae8-46ac-92b8-b46782f807fb",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "e9f4465c-bf86-4536-b370-818df57ab01d",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -140,8 +140,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "54db81bf-d9e7-4917-9b6b-2b3618ef1c94",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "c8ccfa7e-9ed0-4ba2-bf48-112437407d71",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -150,8 +150,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "9a1e1f48-6415-4cd2-8373-1c2de76faa8e",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "348b377a-d191-4d0d-94a4-fd61d58253e2",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -160,8 +160,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "74d52e9c-e660-47ba-aca8-4cb8580a1177",
-      "date": "Sun, 06 Dec 2026 21:18:03 GMT",
+      "requestId": "e08a4590-cafd-4789-9c34-f1eb35c628ec",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -170,8 +170,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "4fdae03e-9505-4cd1-a69f-7f34dc4b4f02",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "89363921-ba6f-4919-b7bd-3a2e4830b152",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -180,8 +180,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "f03447df-7b2d-4f40-836d-5a0948a30dc5",
-      "date": "Sun, 06 Dec 2026 21:18:04 GMT",
+      "requestId": "6b8132ae-8c58-4642-a253-86f33057c0b4",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -190,8 +190,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "fc8d2ea8-ed31-4f04-a6d6-5a4eef781427",
-      "date": "Sun, 06 Dec 2026 21:18:04 GMT",
+      "requestId": "da0f2f40-93d0-4439-bcbc-b7a7c56ffcc0",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -200,8 +200,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "c22ae933-2a0d-4092-8dcb-a51ed862f010",
-      "date": "Sun, 06 Dec 2026 21:18:04 GMT",
+      "requestId": "6822d8f7-d71d-4222-9fc7-1e9223518981",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -210,8 +210,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "89c2d707-367c-4ed4-97df-ac64990b9997",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "911626fb-f6f0-4889-928d-ec5b3dfbbcbc",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -220,8 +220,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "8ded59ef-f141-477a-8f06-cf273ddee917",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "ae405183-bb52-4426-b904-74180850f84d",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -230,8 +230,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "2a4d81c9-f968-4e1a-be74-229114114a08",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "3e015973-cdab-4b97-bb2e-dd50221c3c15",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -240,8 +240,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "1bcf3917-6cf1-494b-9ae7-8bf3c8aaf3ea",
-      "date": "Sun, 06 Dec 2026 21:18:05 GMT",
+      "requestId": "44a478de-d4ea-48a9-9fc5-062281ceb2b8",
+      "date": "Tue, 08 Dec 2026 18:15:42 GMT",
       "code": "unauthenticated"
     },
     {
@@ -250,8 +250,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "0e6da9dd-408d-4ebe-b728-e7d2d391459c",
-      "date": "Sun, 06 Dec 2026 21:18:03 GMT",
+      "requestId": "71dfad79-f844-4942-83b3-d52239486eda",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -260,8 +260,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "50085681-435a-4d2c-ba10-16c4d9b38c37",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "aab20fa6-9ba7-41a3-9bb1-727d16cdf44f",
+      "date": "Tue, 08 Dec 2026 18:15:41 GMT",
       "code": "unauthenticated"
     },
     {
@@ -270,8 +270,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "96454ca1-51a4-485a-88e0-7b0469a3029d",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "7cc4a984-6f5c-4097-8a41-a3099b04c5f6",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "records": 0
     },
     {
@@ -280,8 +280,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "1c649191-eb5d-40b9-a619-f410fd42f2f7",
-      "date": "Sun, 06 Dec 2026 21:17:58 GMT"
+      "requestId": "b9ec3b39-df44-4d03-9b93-ca92c1e8f24d",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT"
     },
     {
       "path": "/v1/conversations",
@@ -289,8 +289,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "eda5aa40-77b9-4cd1-adfb-2f5da18b9cb7",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "b1e0cd63-ba01-4a5e-b2a2-0a445d1ffbc2",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -299,8 +299,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "58295bf7-f64a-4c6b-af2c-24cd5432ab1f",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "76740540-aa26-48f1-83a8-0bf6fd2072ee",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "records": 0
     },
     {
@@ -309,8 +309,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "a234b5b5-1be1-41b6-bbbd-5e6c3a76ed0a",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT"
+      "requestId": "45e452f8-6ee4-4f3c-bbf9-94aef8382823",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT"
     },
     {
       "path": "/v1/courses/featured",
@@ -318,8 +318,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "41dda094-8621-4b34-a2a7-be6c0efb33fe",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "57ab65dd-0dbe-4dd9-98b7-340e0209d2c9",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "records": 0
     },
     {
@@ -328,8 +328,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "9ea0f03e-ece5-4923-be4c-44613117270f",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "e7f9a595-ad81-4976-8784-8d39411ea98a",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -338,8 +338,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "33bb5f77-87f6-4441-818d-cef85c61f606",
-      "date": "Sun, 06 Dec 2026 21:17:58 GMT"
+      "requestId": "9e6953e9-7265-4b63-a15a-6d673be05c4c",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT"
     },
     {
       "path": "/v1/health/ready",
@@ -347,8 +347,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "ce9253ff-71fa-4ba2-a975-25a372abdcc3",
-      "date": "Sun, 06 Dec 2026 21:17:58 GMT"
+      "requestId": "13d9faef-029c-4dcf-83ab-2ca81371d36e",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT"
     },
     {
       "path": "/v1/help/articles",
@@ -356,8 +356,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "88da9b7b-360a-495b-8e3a-4c484a49968d",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "3eced8bd-87da-4aae-a6b8-13bc01857033",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "records": 0
     },
     {
@@ -366,8 +366,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "a5792c87-2ad1-46ae-a160-17d5e4b1b39d",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "e460adfe-1806-4cbd-b51c-2178a5781ef4",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "records": 6
     },
     {
@@ -376,8 +376,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "37e66a6e-cb5b-4aa2-98f5-3b909a3fd8a4",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "ffc5fd9c-5b12-4c08-b804-c0cca4873c89",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -386,8 +386,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "28a6c90d-c9f8-4fae-942f-2ddceab14d6d",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "ec32fbb1-2823-4940-b221-efd1e66388be",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -396,8 +396,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "e3b2c053-ad84-4513-ad23-340db721215b",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "ae60b9e4-75b4-4354-9282-993e189b7bed",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -406,8 +406,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a35cf084-8081-40d0-aca2-fac225f73f18",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "4e1d510f-8673-4eb3-ae9c-014fd8baef79",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -416,8 +416,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "a6fc7941-31cb-4a68-8210-105291d6881f",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "0b651a27-285b-4245-8665-f880acfaab09",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -426,8 +426,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "572102da-5c52-4209-b80d-4dace8bd84c1",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "7350236a-c94f-4c1b-8154-53a6cb5687c9",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -436,8 +436,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "320fd799-32d6-4aa1-8395-b4da10dbb7d3",
-      "date": "Sun, 06 Dec 2026 21:18:02 GMT",
+      "requestId": "b34020d9-122f-42bb-9c24-2a5c94e67f0b",
+      "date": "Tue, 08 Dec 2026 18:15:40 GMT",
       "code": "unauthenticated"
     },
     {
@@ -446,8 +446,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "fe8cc89c-6b41-4f63-8f70-6fb8b7349a05",
-      "date": "Sun, 06 Dec 2026 21:17:58 GMT",
+      "requestId": "bee3cf96-a576-492a-969c-0cf6fae55021",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT",
       "code": "unauthenticated"
     },
     {
@@ -456,8 +456,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "91849bf9-1779-431f-81fa-b0a2e226784e",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "a7c0f8e9-d3c5-41e5-acce-73dc6bd4d3b9",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "code": "unauthenticated"
     },
     {
@@ -466,8 +466,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "0e85d18e-0c37-432c-b9c0-388757ba8b0e",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "066ac05f-413a-4fce-b093-baa3c0c1ed8d",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -476,8 +476,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "4615eb61-1e2f-46e5-b661-67835241db14",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "507757ae-13c2-4c5f-973b-0a0a060bfdca",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -486,8 +486,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "16342985-5de9-4448-b625-a5756cd6de42",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "3bf04d09-2190-432a-9815-dc026618e18b",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -496,8 +496,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "865feb2e-b207-4263-824f-ce0b6707e609",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "ea65a26d-9f75-47e7-a345-b8cdb2f269fb",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -506,8 +506,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "9a0c6e8e-2fd0-486e-8b66-f1e5c4a601ad",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "5cf547b2-de2d-41b1-b318-b7b7170bfde9",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -516,8 +516,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "5c8540e4-9bdd-4f94-bc13-fd2601ae4121",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "40373f66-15d2-4cd1-9c13-4c931ccc10f6",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -526,8 +526,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "5557413c-c740-4cf7-b17c-3d8b928476f0",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "27291882-bf8a-4768-8e8e-eb1d3f255c8f",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "code": "unauthenticated"
     },
     {
@@ -536,8 +536,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "ccea8381-92de-4007-9a92-5d92d8f67a06",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "040ae7bc-5176-4961-92ee-3518dc80129b",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT",
       "code": "unauthenticated"
     },
     {
@@ -546,8 +546,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "c7d23ee7-b8f8-4b9f-b653-d1c0383db817",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "7b7e06e9-048d-4d67-8c90-68a51c37d354",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT",
       "code": "unauthenticated"
     },
     {
@@ -556,8 +556,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "957b4431-15ff-406e-b139-23265d7532ae",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "04ed4286-a6be-4457-8522-f7055bb10c01",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "code": "unauthenticated"
     },
     {
@@ -566,8 +566,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "f4cfed2d-4a16-411b-b8e7-1c53783b6c3d",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "4774655f-7032-4f8c-aa0b-a905e163e7e9",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -576,8 +576,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "fc169ee1-1bfc-4c44-a318-45a2997c88d6",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "f866a63d-f306-4080-b33f-61cd8fab7772",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "code": "unauthenticated"
     },
     {
@@ -586,8 +586,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "9c2b028e-085e-4af2-abc1-b8286d1b70d4",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "d06ee216-05c0-487a-973f-37258d112ee3",
+      "date": "Tue, 08 Dec 2026 18:15:37 GMT",
       "code": "unauthenticated"
     },
     {
@@ -596,8 +596,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "6208a53a-7791-447f-bec9-71129c27935b",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "deb9044c-bdce-4a94-950a-8fbf3739e524",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -606,8 +606,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "b747c925-4fc0-4e77-a155-0371fde7195f",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "9adc4e63-3453-4157-9b6f-7ff40d4d6f9f",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT",
       "code": "unauthenticated"
     },
     {
@@ -616,8 +616,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "deb85113-b4a0-46ef-98f7-b3cff4454676",
-      "date": "Sun, 06 Dec 2026 21:17:59 GMT",
+      "requestId": "ff7b9c67-27ff-49a0-8424-ac447e011598",
+      "date": "Tue, 08 Dec 2026 18:15:36 GMT",
       "code": "unauthenticated"
     },
     {
@@ -626,8 +626,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "f59352ed-c398-43ec-bc13-852c64e2be6e",
-      "date": "Sun, 06 Dec 2026 21:18:00 GMT",
+      "requestId": "3125cd16-a8e2-402c-8a38-48b8a2f2cf0e",
+      "date": "Tue, 08 Dec 2026 18:15:38 GMT",
       "code": "unauthenticated"
     },
     {
@@ -636,8 +636,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "2500e1e4-6511-42a0-98d2-4932d8c8ced2",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "5d9c3d46-4504-4e40-93b9-cbebfb8f64d9",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -646,8 +646,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "fc8d8911-baa2-4bec-b348-78ceb160b0d2",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "89730cd1-8bbf-4c20-91cf-f85487e1a4a3",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -656,8 +656,8 @@
       "reserved": false,
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "23bc371c-045a-46b4-ad0c-3ccbb40abc82",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "cf40c147-ee88-43b3-807c-cdf0deb7809a",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "code": "unauthenticated"
     },
     {
@@ -666,8 +666,8 @@
       "reserved": false,
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "910a572a-b411-4a67-b445-3418767906e9",
-      "date": "Sun, 06 Dec 2026 21:18:01 GMT",
+      "requestId": "1bc166f5-ef14-42db-98ae-59462cda5e4c",
+      "date": "Tue, 08 Dec 2026 18:15:39 GMT",
       "records": 7
     }
   ],
@@ -676,31 +676,31 @@
       "path": "/yz/config",
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "136664f3-c51c-416f-87b8-4e268e5e919b",
-      "date": "Sun, 06 Dec 2026 21:18:09 GMT"
+      "requestId": "7e84e436-7d41-49be-b74a-079ac9078faa",
+      "date": "Tue, 08 Dec 2026 18:15:46 GMT"
     },
     {
       "path": "/yz/courses?limit=1",
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "fdd3a26b-8e4b-4ead-9275-c6a89e5a07e1",
-      "date": "Sun, 06 Dec 2026 21:18:10 GMT",
+      "requestId": "7f521119-c8af-4558-80f3-e089e5afa0b1",
+      "date": "Tue, 08 Dec 2026 18:15:47 GMT",
       "records": 0
     },
     {
       "path": "/yz/help/articles?limit=1",
       "status": 200,
       "contentType": "application/json; charset=utf-8",
-      "requestId": "7935608d-2e96-4aa0-b6ed-a6c685f8c998",
-      "date": "Sun, 06 Dec 2026 21:18:11 GMT",
+      "requestId": "14650be7-2ae2-47f7-ba2f-2f60e537b18b",
+      "date": "Tue, 08 Dec 2026 18:15:47 GMT",
       "records": 0
     },
     {
       "path": "/yz/instructor/dashboard",
       "status": 401,
       "contentType": "application/problem+json; charset=utf-8",
-      "requestId": "f0f4aaf6-08c6-4f87-b394-9c36ba21eaa3",
-      "date": "Sun, 06 Dec 2026 21:18:11 GMT",
+      "requestId": "2c4be926-f692-4959-ba38-4131947a666b",
+      "date": "Tue, 08 Dec 2026 18:15:47 GMT",
       "code": "unauthenticated"
     }
   ]

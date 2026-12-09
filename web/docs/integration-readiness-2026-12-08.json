@@ -1,0 +1,42 @@
+{
+  "integrations": [
+    {
+      "key": "sso",
+      "status": "not_set_up",
+      "enabled": false
+    },
+    {
+      "key": "scorm_xapi",
+      "status": "not_set_up",
+      "enabled": false
+    },
+    {
+      "key": "zoom",
+      "status": "connected",
+      "enabled": true
+    },
+    {
+      "key": "bbb",
+      "status": "not_set_up",
+      "enabled": false
+    },
+    {
+      "key": "email_sms",
+      "status": "connected",
+      "enabled": true
+    },
+    {
+      "key": "plagiarism_checker",
+      "status": "not_set_up",
+      "enabled": false
+    },
+    {
+      "key": "payments",
+      "status": "connected",
+      "enabled": true
+    }
+  ],
+  "checkedAt": "2026-12-08T18:29:51.025708+00:00",
+  "role": "admin",
+  "readOnly": true
+}

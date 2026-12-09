@@ -105,6 +105,7 @@ export type HelpArticleCard = {id: string; title: string; category?: {id: string
 export type HelpBlock = {type: string; text?: string | null; level?: number; items?: string[]; tone?: string};
 export type HelpArticle = HelpArticleCard & {blocks: HelpBlock[]; shareUrl: string};
 export type TicketTopic = 'payments' | 'account' | 'courses' | 'certificates' | 'quizzes_and_grades' | 'technical' | 'course_upload' | 'other';
+export type PaymentReceipt = {id: string; orderId: string; number: number; issuedAt: string; total: {amountMinor: number; currency: string}; method: string; cardLast4: string | null; pdfUrl: string | null; emailedAt: string | null};
 export type OrderSummary = {id: string; number: number; status: string; itemCount: number; titles: string[]; total: {amountMinor: number; currency: string}; paymentMethod: string | null; cardLast4: string | null; createdAt: string; receiptAvailable: boolean};
 export type PrivacyRequest = {id: string; type: 'data_export' | 'delete_account'; status: 'open' | 'done'; dueAt: string; downloadUrl: string | null};
 
@@ -121,14 +122,14 @@ export const ticketsApi = {
 export const accountApi = {
   orders: () => request<Page<OrderSummary>>(`/me/orders${qs({limit: 50})}`),
   cards: () => request<Page<{id: string; brand: string; last4: string; expMonth: number; expYear: number; isDefault?: boolean}>>('/me/payment-methods'),
-  receipt: (orderId: string) => request<{number: number; issuedAt: string; total: {amountMinor: number; currency: string}; method: string; cardLast4: string | null; pdfUrl: string | null}>(`/me/orders/${orderId}/receipt`),
+  receipt: (orderId: string) => request<PaymentReceipt>(`/me/orders/${orderId}/receipt`),
   privacyRequest: (type: PrivacyRequest['type'], reason?: string) => request<PrivacyRequest>('/me/privacy-requests', {method: 'POST', idempotent: true, body: {type, reason}}),
 };
 
 // Paying for the cart. The server returns a hosted Paystack page; card details are entered there, never in the app.
-export type OrderResult = {id: string; status: 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded' | 'partially_refunded'; payment?: {failureMessage?: string | null; next?: {authorizationUrl?: string | null} | null} | null};
+export type OrderResult = {id: string; items?: {title: string}[]; number: number; total: {amountMinor: number; currency: string}; receiptAvailable: boolean; status: 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded' | 'partially_refunded'; payment?: {failureMessage?: string | null; next?: {authorizationUrl?: string | null; bankTransfer?: {bankName: string; accountName: string; accountNumber: string; amount: {amountMinor: number; currency: string}; reference: string; expiresAt: string} | null} | null} | null};
 export const ordersApi = {
-  create: (promoCode?: string) => request<OrderResult>('/me/orders', {method: 'POST', idempotent: true, body: {paymentMethod: 'card', returnUrl: 'yizelearn://payment', promoCode}}),
+  create: (paymentMethod: 'card' | 'bank_transfer', key: string) => request<OrderResult>('/me/orders', {method: 'POST', headers: {'Idempotency-Key': key}, body: {paymentMethod, saveCard: false, returnUrl: 'yizelearn://payment'}}),
   get: (id: string) => request<OrderResult>(`/me/orders/${id}`),
   /** Poll every 2 seconds, up to a minute, until the payment settles. */
   settle: async (id: string): Promise<OrderResult> => {

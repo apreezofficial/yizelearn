@@ -1,0 +1,26 @@
+.wrap {width:100%;max-width:640px;margin:28px auto;color:var(--ink,#172738);}
+.paper {overflow:hidden;border:1px solid #dadfdc;border-radius:22px;background:white;box-shadow:0 12px 36px #132a460b;border-bottom:8px solid #e8bb58;}
+.header {padding:30px;background:#132a46;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.header>span {font-size:10px;letter-spacing:.18em;color:#dae7f4;margin-left:auto;}
+.badge {display:inline-flex;align-items:center;gap:6px;border-radius:24px;padding:7px 12px;background:#e1f2e8;color:#1e6546;font-size:12px;}
+.badge svg {width:16px;height:16px;}
+.body {padding:36px;}
+.kicker {font-size:10px;letter-spacing:.16em;color:#66717b;font-weight:700;}
+.body h2 {font-size:clamp(32px,6vw,48px);letter-spacing:-.04em;line-height:1.15;margin:14px 0;}
+.lead {color:#66717b;}
+.details {margin:28px 0;padding:22px 0;border-top:1px dashed #cbd2d3;border-bottom:1px dashed #cbd2d3;display:grid;gap:18px;}
+.details>div {display:flex;justify-content:space-between;gap:20px;}
+.details dt {font-size:13px;color:#66717b;}
+.details dd {font-size:13px;font-weight:650;text-align:right;margin:0;overflow-wrap:anywhere;}
+.courses h3 {font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#66717b;}
+.courses p {line-height:1.6;font-weight:600;}
+.total {display:flex;justify-content:space-between;gap:20px;padding-top:24px;margin-top:24px;border-top:1px dashed #cbd2d3;}
+.total strong {font-size:24px;}
+.footer {margin-top:36px;text-align:center;font-size:14px;}
+.footer p {color:#66717b;font-size:12px;}
+.actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;}
+.actions button,.loading button {padding:12px 18px;border-radius:12px;border:1px solid #d5dadb;background:white;color:#172738;font:inherit;font-weight:650;cursor:pointer;}
+.actions button:first-child {background:#3769a7;color:white;border-color:#3769a7;}
+.actions button:disabled {opacity:.5;cursor:wait;}
+@media(max-width:540px){.body {padding:24px;}.header {padding:24px;}.header>span {margin-left:0;}.details>div {flex-direction:column;gap:6px;}.details dd {text-align:left;}}
+@media print { :global(body *) {visibility:hidden;} .wrap,.wrap * {visibility:visible;} .wrap {position:absolute;left:0;top:0;max-width:100%;margin:0;} .actions,.wrap>p {display:none;} .paper {box-shadow:none;break-inside:avoid;} }

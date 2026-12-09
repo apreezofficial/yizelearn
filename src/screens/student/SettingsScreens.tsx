@@ -1,5 +1,8 @@
+import {PaymentReceipt} from '../../components/PaymentReceipt';
+import {Sheet} from '../../components/Sheet';
+import type {PaymentReceipt as ReceiptData} from '../../api/endpoints';
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions} from 'react-native';
+import {ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions} from 'react-native';
 import {Icon, type IconName} from '../../components/Icon';
 import {BottomButton, PrimaryAction, TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
@@ -7,7 +10,6 @@ import {haptic} from '../../theme/system';
 import {errorCodes, isErrorWithCode, pick as pickFile, types} from '@react-native-documents/picker';
 import {accountApi, uploadsApi, type OrderSummary} from '../../api/endpoints';
 import {session} from '../../api/session';
-import {formatNaira} from '../../data/catalog';
 import {learner} from '../../data/learning';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
@@ -76,6 +78,7 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
 
 export function PaymentsScreen({onBack}: {onBack: () => void}) {
+  const [receipt, setReceipt] = useState<{data: ReceiptData; titles: string[]}>();
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [cards, setCards] = useState<{id: string; brand: string; last4: string; expMonth: number; expYear: number}[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'signed-out'>(session.isSignedIn() ? 'loading' : 'signed-out');
@@ -84,21 +87,21 @@ export function PaymentsScreen({onBack}: {onBack: () => void}) {
     Promise.all([accountApi.orders(), accountApi.cards().catch(() => ({data: []}))]).then(([o, c]) => { setOrders(o.data); setCards(c.data); setState('ready'); }, () => setState('error'));
   }, []);
   const paid = orders.filter(o => o.status === 'paid' || o.receiptAvailable);
-  const total = paid.reduce((sum, o) => sum + o.total.amountMinor / 100, 0);
+  const totalsByCurrency = paid.reduce<Record<string, number>>((sums, o) => {sums[o.total.currency] = (sums[o.total.currency] ?? 0) + o.total.amountMinor; return sums;}, {});
   const openReceipt = async (o: OrderSummary) => {
     try {
       const r = await accountApi.receipt(o.id);
-      if (r.pdfUrl) await Linking.openURL(r.pdfUrl);
-      else Alert.alert(`Receipt #${r.number}`, `${o.titles.join(', ')}\n${formatNaira(r.total.amountMinor / 100)}${r.cardLast4 ? ` · Card •••• ${r.cardLast4}` : ''}\n${fmtDate(r.issuedAt)}`);
+      setReceipt({data:r,titles:o.titles});
     } catch (e) { Alert.alert('Could not open the receipt', e instanceof Error ? e.message : 'Try again.'); }
   };
   return <View style={styles.screen}>
+    <Sheet visible={!!receipt} onClose={() => setReceipt(undefined)} tall><ScrollView contentContainerStyle={{paddingVertical:20}}>{receipt && <PaymentReceipt receipt={receipt.data} titles={receipt.titles}/>}<PrimaryAction label="Close receipt" outline onPress={() => setReceipt(undefined)}/></ScrollView></Sheet>
     <TitleBar title="Payments and receipts" onBack={onBack} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Rise style={styles.board}>
         <View style={styles.swirl} />
-        <Text style={[font, styles.boardLabel]}>Total spent on learning</Text>
-        <Text style={[font, styles.boardValue]}>{formatNaira(total)}</Text>
+        <Text style={[font, styles.boardLabel]}>Payments in this list</Text>
+        {Object.entries(totalsByCurrency).map(([currency, minor]) => <Text key={currency} style={[font, styles.boardValue]}>{new Intl.NumberFormat('en',{style:'currency',currency}).format(minor / 100)}</Text>)}
         <Text style={[font, styles.boardMeta]}>{paid.length} {paid.length === 1 ? 'order' : 'orders'} paid</Text>
       </Rise>
       {state === 'loading' && <ActivityIndicator color={colors.blue700} style={{marginTop: 24}} />}
@@ -123,7 +126,7 @@ export function PaymentsScreen({onBack}: {onBack: () => void}) {
               <Text style={[font, styles.rowTitle]} numberOfLines={1}>{o.titles.join(', ') || `Order #${o.number}`}</Text>
               <Text style={[font, styles.rowMeta]}>{fmtDate(o.createdAt)} · {o.cardLast4 ? `Card •••• ${o.cardLast4}` : o.paymentMethod === 'bank_transfer' ? 'Bank transfer' : o.status}</Text>
             </View>
-            <Text style={[font, styles.amount]}>{formatNaira(o.total.amountMinor / 100)}</Text>
+            <Text style={[font, styles.amount]}>{new Intl.NumberFormat('en',{style:'currency',currency:o.total.currency}).format(o.total.amountMinor / 100)}</Text>
           </Pressable>)}
         </Section>
       </>}
