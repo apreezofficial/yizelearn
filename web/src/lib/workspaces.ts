@@ -13,6 +13,7 @@ export const workspaceLinks: Record<
     ['/dashboard/certificates', 'Certificates', 'award'],
     ['/dashboard/notifications', 'Notifications', 'bell'],
     ['/dashboard/account', 'My profile', 'profile'],
+    ['/teach/start', 'Apply to teach', 'book'],
     ['/dashboard/feedback', 'Share feedback', 'message'],
     ['/dashboard/support', 'Help & support', 'message'],
   ].map(([href, label, icon]) => ({ href, label, icon })),

@@ -235,6 +235,7 @@ function StaffOverview({ area }: { area: StaffArea }) {
                 ? [
                     ['/admin/users', 'Add a user'],
                     ['/admin/invitations', 'Invite an instructor'],
+                    ['/admin/instructor-applications', 'Review instructor applications'],
                     ['/admin/categories', 'Add course categories'],
                     ['/admin/courses', 'Review courses'],
                     ['/admin/support/tickets', 'Open support inbox'],
