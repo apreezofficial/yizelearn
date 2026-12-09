@@ -1,3 +1,4 @@
+import {disconnectPush} from '../realtime/useFirebaseNotifications';
 import {ApiError, request} from './client';
 import type {ApiAuthResult, ApiCart, ApiCategory, ApiCourseCard, ApiCourseDetail, ApiCurriculum, ApiEnrollment, ApiHomeFeed, ApiReviews, ApiTokens, Page} from './contract';
 import {session} from './session';
@@ -36,6 +37,7 @@ export const authApi = {
     return toUser({...m, landing: m.landing ?? 'learner_home'});
   },
   logout: async () => {
+    await disconnectPush();
     const tokens = session.get();
     try { if (tokens) await request<void>('/auth/logout', {method: 'POST', body: {refreshToken: tokens.refreshToken}}); } catch { /* signed out here either way */ }
     await session.clear();

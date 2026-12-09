@@ -1,3 +1,4 @@
+import {AppState} from 'react-native';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {catalogApi} from '../api/endpoints';
 import {toCourse} from '../api/mappers';
@@ -25,6 +26,10 @@ export function useCatalog(): Catalog {
       if (alive.current) setState({courses: sampleCourses, categories: [...sampleCategories], loading: false, source: 'sample'});
     }
   }, []);
-  useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
+  useEffect(() => {
+    alive.current = true; void load();
+    const subscription = AppState.addEventListener('change', state => {if (state === 'active') {void load();}});
+    return () => {alive.current = false; subscription.remove();};
+  }, [load]);
   return {...state, refresh: () => { void load(); }};
 }

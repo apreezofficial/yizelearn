@@ -43,7 +43,7 @@ export function InstructorStudio({
   const heading=useRef<HTMLHeadingElement>(null);
   const move=(next:Tab)=>{go(next);requestAnimationFrame(()=>{heading.current?.focus();heading.current?.scrollIntoView({block:'start',behavior:'auto'});});};
   return (
-    <>
+    <div className={s.studio}>
       <section className={s.intro}>
         <h2>Your course studio</h2>
         <p>
@@ -86,7 +86,7 @@ export function InstructorStudio({
         <PricingPanel courseId={course.id} />
       )}</div>{tab==='publish'&&<Publishing course={course} reload={reload} go={move} />}
       <footer className={s.stepFooter}><button className={s.quiet} disabled={index===0} onClick={()=>move(setupSteps[index-1].key)}>Previous step</button><span>Step {index+1} of {setupSteps.length}</span>{index<setupSteps.length-1&&<button className="primary" onClick={()=>move(setupSteps[index+1].key)}>Continue to {setupSteps[index+1].title.toLowerCase()}</button>}</footer>
-    </>
+    </div>
   );
 }
 function Basics({
@@ -244,6 +244,7 @@ function Basics({
 function Curriculum({ courseId }: { courseId: string }) {
   const q = useApi<CurriculumAuthoring>(
     `/instructor/courses/${courseId}/curriculum`,
+    true, true,
   );
   const [open, setOpen] = useState('');
   const [message, setMessage] = useState('');
@@ -276,7 +277,7 @@ function Curriculum({ courseId }: { courseId: string }) {
       ) : (
         <>
           {!q.data.modules.length && (
-            <p>Your course has no modules yet. Add your first module below.</p>
+            <p>No sections yet. Give your first section a name below, then add a lesson inside it.</p>
           )}
           {q.data.modules.map((m, index) => (
             <div key={m.id} className={s.module}>
@@ -313,6 +314,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                 </div>
               </div>
               <ul className={s.lessons}>
+                {!m.lessons.length && <li className={s.emptySection}>This section is empty. Add its first lesson using the form below.</li>}
                 {m.lessons.map(l => (
                   <li key={l.id}>
                     <div className={s.lesson}>
@@ -320,9 +322,10 @@ function Curriculum({ courseId }: { courseId: string }) {
                         <strong>{l.title}</strong>
                         <small>
                           {l.type} ·{' '}
-                          {l.isPublished ? 'Published lesson' : 'Draft'}
-                          {l.isPreview ? ' · Public preview' : ''}
+                          {l.isPublished ? 'Included in course' : 'Hidden from learners'}
+                          {l.isPreview ? ' · Free preview enabled' : ''}
                         </small>
+                        <small className={s.contentStatus}>{lessonContent(l)}</small>
                       </span>
                       <button
                         className={s.quiet}
@@ -348,7 +351,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                   const f = new FormData(e.currentTarget);
                   const form = e.currentTarget;
                   run(async () => {
-                    await apiRequest(`/instructor/modules/${m.id}/lessons`, {
+                    const created = await apiRequest<LessonAuthoring>(`/instructor/modules/${m.id}/lessons`, {
                       auth: true,
                       method: 'POST',
                       body: {
@@ -357,13 +360,14 @@ function Curriculum({ courseId }: { courseId: string }) {
                       },
                     });
                     form.reset();
+                    setOpen(created.id);
                   });
                 }}
               >
                 <div className={s.two}>
                   <label>
                     Lesson title
-                    <input name="title" required maxLength={160} />
+                    <input name="title" required maxLength={160} placeholder="e.g. Welcome and what you will learn" />
                   </label>
                   <label>
                     Lesson type
@@ -381,7 +385,8 @@ function Curriculum({ courseId }: { courseId: string }) {
                     </select>
                   </label>
                 </div>
-                <button disabled={busy}>Add lesson</button>
+                <p className={s.hint}>Choose Video for a recorded class, Document for reading material, Quiz for questions, or Assignment for work learners submit. The new lesson opens so you can add its content.</p>
+                <button disabled={busy}>{busy ? 'Saving…' : 'Create lesson & add content'}</button>
               </form>
             </div>
           ))}
@@ -405,13 +410,20 @@ function Curriculum({ courseId }: { courseId: string }) {
       >
         <label>
           New section title
-          <input name="title" required maxLength={120} />
+          <input name="title" required maxLength={120} placeholder="e.g. Getting started" />
         </label>
-        <button disabled={busy}>Add section</button>
+        <p className={s.hint}>A section groups related lessons. Creating a section does not add learning content yet.</p>
+        <button disabled={busy}>{busy ? 'Saving…' : 'Add section'}</button>
       </form>
       {message && <p role="status">{message}</p>}
     </section>
   );
+}
+function lessonContent(lesson: LessonAuthoring): string {
+  if (lesson.type === 'video') return lesson.video ? (lesson.video.processingStatus === 'ready' ? 'Video attached' : `Video processing: ${lesson.video.processingStatus}`) : 'Action needed: upload a lesson video';
+  if (lesson.type === 'document') return lesson.document ? 'Document attached' : 'Action needed: upload a lesson document';
+  if (lesson.type === 'quiz') return lesson.quizId ? 'Open lesson to review quiz questions' : 'Quiz setup unavailable — reload and try again';
+  return lesson.assessmentId ? 'Open lesson to review assignment instructions' : 'Assignment setup unavailable — reload and try again';
 }
 function LessonEditor({
   lesson,
@@ -424,6 +436,7 @@ function LessonEditor({
   const [busy, setBusy] = useState(false);
   return (
     <>
+      <div className={s.editorIntro}><h3>Edit “{lesson.title}”</h3><p>{lessonContent(lesson)}. Save lesson settings here; upload and quiz forms save separately below.</p></div>
       <form
         className="support-form"
         onSubmit={async e => {
@@ -432,6 +445,8 @@ function LessonEditor({
           setBusy(true);
           setMessage('');
           try {
+            const notes = String(f.get('notes')).split('\n').map(x => x.trim()).filter(Boolean);
+            if (notes.length > 6 || notes.some(note => note.length > 200)) throw new Error('Use up to 6 board notes, with no more than 200 characters per note.');
             await apiRequest(`/instructor/lessons/${lesson.id}`, {
               auth: true,
               method: 'PATCH',
@@ -471,7 +486,7 @@ function LessonEditor({
             type="checkbox"
             defaultChecked={lesson.isPreview}
           />{' '}
-          Allow public preview
+          <span>Offer this lesson as a free preview<small className={s.fieldHelp}>Anyone browsing the course can access this lesson without enrolling.</small></span>
         </label>
         <label>
           <input
@@ -479,10 +494,10 @@ function LessonEditor({
             type="checkbox"
             defaultChecked={lesson.isPublished}
           />{' '}
-          Include this lesson in the published curriculum
+          <span>Include this lesson when the course goes live<small className={s.fieldHelp}>This makes the lesson available in the course after approval. It does not publish the course or upload its content.</small></span>
         </label>
         <label>
-          Board notes · one per line
+          Board notes (optional) · one per line
           <textarea
             name="notes"
             defaultValue={lesson.boardNotes.join('\n')}
@@ -490,9 +505,10 @@ function LessonEditor({
           />
         </label>
         <p className={s.hint}>Up to 6 notes, each at most 200 characters.</p>
-        <button disabled={busy}>Save lesson</button>
+        <button disabled={busy}>{busy ? 'Saving settings…' : 'Save lesson settings'}</button>
         {message && <p role="status">{message}</p>}
       </form>
+      {(lesson.video || lesson.document) && <p className={s.attached}>Current file: {lesson.video?.fileName ?? lesson.document?.fileName}. Choosing another file replaces the lesson’s main content after it is attached.</p>}
       {['video', 'document'].includes(lesson.type) && (
         <UploadControl
           purpose={lesson.type === 'video' ? 'lesson_video' : 'lesson_document'}
@@ -506,6 +522,7 @@ function LessonEditor({
           }}
         />
       )}
+      <details className={s.optionalResource}><summary>Optional: add a downloadable resource</summary><p className={s.hint}>Extra worksheets or reference files. These do not replace the main lesson video or document.</p>
       <UploadControl
         purpose="lesson_resource"
         resourceId={lesson.id}
@@ -518,6 +535,9 @@ function LessonEditor({
           reload();
         }}
       />
+      </details>
+      {lesson.type === 'quiz' && !lesson.quizId && <p role="alert">The server has not provided a quiz editor for this lesson. Reload the curriculum; if it remains unavailable, contact support.</p>}
+      {lesson.type === 'assignment' && !lesson.assessmentId && <p role="alert">The server has not provided an assignment editor for this lesson. Reload the curriculum; if it remains unavailable, contact support.</p>}
       {lesson.quizId && <QuizEditor id={lesson.quizId} />}{' '}
       {lesson.assessmentId && <AssignmentEditor id={lesson.assessmentId} />}
     </>
@@ -569,8 +589,7 @@ export function UploadControl({
           : 'Downloadable resource'}
       </h3>
       <p className={s.hint}>
-        Files are stored and processed by the media service. Processing must
-        finish before the file can be attached.
+        {purpose === 'lesson_video' ? 'Choose the video learners will watch. Keep this page open while it uploads. When processing finishes, the video is attached to this lesson.' : purpose === 'lesson_document' ? 'Choose the reading material for this lesson. It will be attached after upload and processing.' : purpose === 'lesson_resource' ? 'Choose an extra file learners can download alongside the lesson.' : 'Choose a file below. It will be attached when upload and processing are complete.'}
       </p>
       <input
         type="file"
@@ -810,6 +829,13 @@ function PricingForm({
     </form>
   );
 }
+const checkHelp: Record<PublishChecklist['items'][number]['key'], {done: string; todo: string}> = {
+  curriculum_has_lessons: {done: 'The server accepted your curriculum. Review the lesson content before submitting.', todo: 'Add a lesson, attach its video or document (or configure its quiz/assignment), and save its settings. A lesson title and the “Include” switch alone do not confirm that its content is ready. If content is attached but this check still fails after refreshing, the backend must explain or correct the readiness result.'},
+  quizzes_added: {done: 'The server accepted the quiz requirement.', todo: 'Choose Quiz when adding a lesson, open its editor, add questions and correct answers, then save the quiz.'},
+  pricing_set: {done: 'Course pricing has been saved.', todo: 'Choose a currency and save your price. Enter 0 for a free course; a free course still needs its pricing saved.'},
+  catalog_details_complete: {done: 'The server accepted your course details.', todo: 'Save your course title, description, category and learning outcomes in Course details, then refresh these checks.'},
+  thumbnail_added: {done: 'A cover image is attached to your course.', todo: 'Upload a cover image and wait until it is attached. Selecting a file alone does not complete this step.'},
+};
 function Publishing({
   course,
   reload,
@@ -822,36 +848,32 @@ function Publishing({
   const q = useApi<PublishChecklist>(
     `/instructor/courses/${course.id}/publish-checklist`,
   );
+  const curriculum = useApi<CurriculumAuthoring>(`/instructor/courses/${course.id}/curriculum`);
+  const lessons = curriculum.data?.modules.flatMap(section => section.lessons);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   return (
     <section>
       <h2>Ready for review?</h2>
-      <button className={s.quiet} disabled={q.loading||busy} onClick={q.reload}>Refresh readiness checks</button>
-      <p>
-        Your course must pass these checks before it can be submitted.
-        Publication is confirmed by the review service.
-      </p>
+      <button className={s.quiet} disabled={q.loading||busy} onClick={() => {q.reload(); curriculum.reload();}}>Refresh readiness checks</button>
+      <p>Review each requirement below. “Complete” means the server has accepted that requirement; “Needs attention” means you must make a change. Submitting sends your course for approval, and does not make it public immediately.</p>
       {!q.data ? (
         <ApiState {...q} />
       ) : (
         <>
-          <p>
-            {q.data.ready} of {q.data.total} checks complete
-          </p>
+          <div className={s.readiness}><strong>{q.data.ready} of {q.data.total} requirements complete</strong><progress max={Math.max(q.data.total, 1)} value={q.data.ready} aria-label="Course readiness" /><p>{q.data.canPublish ? 'Your course is ready to submit for review.' : 'Complete the items marked Needs attention, then refresh these checks.'}</p></div>
+          {lessons && <p className={s.hint}>Saved curriculum: {curriculum.data!.modules.length} sections · {lessons.length} lessons · {lessons.filter(lesson => lesson.isPublished).length} marked for inclusion.</p>}
+          {lessons && lessons.length > 0 && q.data.items.some(item => item.key === 'curriculum_has_lessons' && !item.ok) && <div className={s.attached} role="status"><strong>Your lessons are saved, but the server has not accepted the curriculum check.</strong><p>Review the content status beside each lesson, save any missing content, and refresh these checks. If every lesson is configured and this still fails, support needs to inspect the backend readiness result. You do not need to create the same lessons again.</p></div>}
           <ul className={s.checks}>
             {q.data.items.map(item => (
               <li key={item.key}>
-                <span>
-                  <WorkspaceIcon kind={item.ok ? 'check' : 'alert'} />
-                  {item.label}
-                </span>
+                <div className={s.checkDetail}><span><WorkspaceIcon kind={item.ok ? 'check' : 'alert'} /><strong>{item.label}</strong></span><b className={item.ok ? s.complete : s.needsAttention}>{item.ok ? 'Complete' : 'Needs attention'}</b><p>{checkHelp[item.key]?.[item.ok ? 'done' : 'todo'] ?? 'Review this requirement and refresh the checks after saving.'}</p></div>
                 {!item.ok && item.fixTarget && (
                   <button
                     className={s.quiet}
                     onClick={() => go(item.fixTarget as Tab)}
                   >
-                    Complete this step
+                    {item.fixTarget === 'curriculum' ? 'Review lessons' : item.fixTarget === 'basics' ? 'Edit course details' : item.fixTarget === 'pricing' ? 'Set course price' : 'Add cover image'}
                   </button>
                 )}
               </li>

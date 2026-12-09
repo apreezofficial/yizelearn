@@ -1,7 +1,7 @@
 'use client';
 
-import {useSearchParams} from 'next/navigation';
-import {useRef, useState} from 'react';
+import {useRouter, useSearchParams} from 'next/navigation';
+import {useRef, useState, useTransition} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowLeft01Icon, ArrowRight01Icon, GridViewIcon, Search01Icon} from '@/components/SolidIcon';
 import {type Course} from '@/lib/courses';
@@ -44,6 +44,8 @@ export function Catalog(props: Data) {
 
 function CatalogView({courses, categories}: Data) {
   const params = useSearchParams();
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
   const cat = params.get('category');
   const [tab, setTabRaw] = useState<Tab>(categories.some(c => c.name === cat || c.slug === cat) ? (categories.find(c => c.name === cat || c.slug === cat)!.name) : 'All');
   const [q, setQRaw] = useState(params.get('q') ?? '');
@@ -82,6 +84,7 @@ function CatalogView({courses, categories}: Data) {
       <button className={s.searchBtn} aria-label="Search"><SolidIcon icon={Search01Icon} size={20} strokeWidth={2.4} /></button>
     </form>
 
+    <div className={s.refreshBar}><button className={s.refreshButton} disabled={refreshing} onClick={() => startRefresh(() => router.refresh())}>{refreshing ? 'Refreshing courses…' : 'Refresh courses'}</button><span role="status">{refreshing ? 'Checking the latest catalogue…' : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'} available`}</span></div>
     <div className={s.content}>
       {browsing ? <>
         {!courses.length && <div className={s.empty}><h1>No courses published yet</h1><p>Please check back soon.</p></div>}{popular.length > 0 && <Row title="Popular right now" sub="The courses learners start most" items={popular} />}
