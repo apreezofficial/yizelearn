@@ -29,7 +29,7 @@ How it works: a device registers its Firebase token with `POST /v1/me/devices` (
 
 > **Latest December 9 update:** instructor application/approval APIs are now documented, six categories exist and audit logs have records. Push has moved from Beams to Firebase FCM device registration; frontend migration and actual delivery verification are required. See `api-recheck-2026-12-09.md` for the current issue/action list. Earlier missing-instructor-route/empty-category statements below are historical.
 
-> **December 9 live recheck:** see [api-recheck-2026-12-09.md](api-recheck-2026-12-09.md). Admin login and 26 static admin reads succeed; Beams remains 503. Payments/Zoom/email report connected. Public course content and instructor test access remain outstanding. These findings supersede older readiness summaries below.
+> **December 9 live recheck:** see [api-recheck-2026-12-09.md](api-recheck-2026-12-09.md). Admin login and 26 static admin reads succeed; Beams has been removed and replaced by Firebase device registration. Payments/Zoom/email report connected. Public course content and instructor test access remain outstanding. These findings supersede older readiness summaries below.
 
 ## Update — December 8, 2026
 

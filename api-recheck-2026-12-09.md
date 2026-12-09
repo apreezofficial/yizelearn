@@ -10,7 +10,7 @@
 
 ## Backend actions still needed
 
-1. **Verify Firebase push configuration and delivery.** Beams was replaced with Firebase Cloud Messaging: `POST /v1/me/devices` now accepts device FCM tokens. Supply the web/native Firebase client configuration and confirm server credentials and delivery. The docs say pushes are silently skipped when server push is not configured, so stored notifications alone do not prove delivery. Frontend must migrate from the existing Pusher implementation. The removed Beams endpoint returning 404 is expected under this new contract.
+1. **Verify Firebase push configuration and delivery.** Beams was replaced with Firebase Cloud Messaging: `POST /v1/me/devices` now accepts device FCM tokens. Backend deployment notes now confirm the Firebase sender and service-account credentials are deployed. Supply the web/native Firebase client configuration and verify actual device delivery. The docs say pushes are silently skipped when server push is not configured, so stored notifications alone do not prove delivery. Frontend must migrate from the existing Pusher implementation. The removed Beams endpoint returning 404 is expected under this new contract.
 2. **Publish the help articles.** Admin has six articles, but `/v1/help/articles` still returns zero. Publish the intended public articles, or explain/fix the visibility filtering.
 3. **Replace legal placeholder content.** Terms and privacy still return test/placeholder wording. Publish approved documents and align their versions with signup/config.
 4. **Publish a real course and add required tags.** Categories are populated, but public/admin courses and tags remain empty. If courses already exist, investigate production visibility/status/filtering.
