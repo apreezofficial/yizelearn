@@ -147,7 +147,9 @@ export async function finishGoogle(q: URLSearchParams): Promise<AuthResult> {
 }
 
 export async function logOut() {
+  await Promise.race([import('./firebase-push').then(m=>m.removePushToken()).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,3000))]);
   const s = read();
+  if(s){try{const device=sessionStorage.getItem(`yz-push-device:${s.user.id}`);if(device){await Promise.race([call(`/me/devices/${encodeURIComponent(device)}`,{method:'DELETE',token:s.accessToken}),new Promise(resolve=>setTimeout(resolve,3000))]);sessionStorage.removeItem(`yz-push-device:${s.user.id}`);}}catch{/* Server logout invalidates this session regardless. */}}
   write(null);
   if (s) { try { await call<void>('/auth/logout', {token: s.accessToken, body: {refreshToken: s.refreshToken}}); } catch { /* already signed out here */ } }
 }
