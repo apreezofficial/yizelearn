@@ -14,12 +14,12 @@
 ### Content on production
 
 - Course categories now exist: Content management, Animation, Communication, Leadership, Customer service, Business writing.
-- Help: six **draft** articles exist (booking and joining a live class, refunds, upload limits, contacting support, applying to teach, lesson video files) plus a "Teaching on yizelearn" help category. They are drafts so nothing public changes until the owner has read them. There is no help screen in the admin menu yet; publishing is `PATCH /v1/admin/help/articles/{id}` with `published: true`.
+- Help: six **draft** articles exist (booking and joining a live class, refunds, upload limits, contacting support, applying to teach, lesson video files) plus a "Teaching on yizelearn" help category. They are drafts so nothing public changes until the owner has read them. There is no help screen in the admin menu yet; publishing is `PUT /v1/admin/help/articles/{articleId}` with `published: true`.
 - Still empty, on purpose: **courses** (instructors create them; no made-up courses), **tags** (no approved list; instructors have no tag lookup route yet, which is a contract gap), and the **terms and privacy text** (placeholders until the owner supplies approved wording).
 
 ### Push notifications still need credentials
 
-The backend is ready, but `POST` of a Beams token answers 503 because `PUSHER_BEAMS_INSTANCE_ID` and `PUSHER_BEAMS_SECRET_KEY` are not set on the server. The owner must create a Pusher Beams instance and give us those two values (through a file, not chat). The website side also needs the Beams web SDK and a service worker.
+The backend is ready, but `GET /v1/me/beams-token` answers 503 because `PUSHER_BEAMS_INSTANCE_ID` and `PUSHER_BEAMS_SECRET_KEY` are not set on the server. The owner must create a Pusher Beams instance and give us those two values (through a file, not chat). The website side also needs the Beams web SDK and a service worker.
 
 ## Update — December 8, 2026
 
