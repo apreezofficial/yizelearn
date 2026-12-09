@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useRef, useState, useTransition} from 'react';
@@ -79,8 +80,8 @@ function CatalogView({courses, categories}: Data) {
 
     <form className={s.pill} role="search" onSubmit={e => e.preventDefault()}>
       <label className={s.seg}><span>What</span><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search skills or topics" aria-label="Search courses" /></label>
-      <label className={s.seg}><span>Level</span><select value={level} onChange={e => setLevel(e.target.value)}>{levels.map(l => <option key={l}>{l}</option>)}</select></label>
-      <label className={s.seg}><span>Price</span><select value={price} onChange={e => setPrice(Number(e.target.value))}>{prices.map(v => <option key={v} value={v}>{v ? `Up to ${currency ?? ""} ${v.toLocaleString()}` : 'Any price'}</option>)}</select></label>
+      <label className={s.seg}><span>Level</span><CustomSelect value={level} onValueChange={value => setLevel(value)}>{levels.map(l => <option key={l}>{l}</option>)}</CustomSelect></label>
+      <label className={s.seg}><span>Price</span><CustomSelect value={price} onValueChange={value => setPrice(Number(value))}>{prices.map(v => <option key={v} value={v}>{v ? `Up to ${currency ?? ""} ${v.toLocaleString()}` : 'Any price'}</option>)}</CustomSelect></label>
       <button className={s.searchBtn} aria-label="Search"><SolidIcon icon={Search01Icon} size={20} strokeWidth={2.4} /></button>
     </form>
 

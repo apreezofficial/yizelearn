@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '@/lib/session';
 import { useApi, usePagedApi } from '@/lib/use-api';
@@ -186,14 +187,14 @@ function Basics({
       <div className={s.two}>
         <label>
           Level
-          <select name="level" defaultValue={course.level ?? ''}>
+          <CustomSelect name="level" defaultValue={course.level ?? ''}>
             <option value="">Choose a level</option>
             {['beginner', 'intermediate', 'advanced'].map(x => (
               <option key={x} value={x}>
                 {x.replaceAll('_', ' ')}
               </option>
             ))}
-          </select>
+          </CustomSelect>
         </label>
         <label>
           Language code
@@ -208,7 +209,7 @@ function Basics({
       </div>
       <label>
         Category
-        <select name="category" defaultValue={course.category?.id ?? ''}>
+        <CustomSelect name="category" defaultValue={course.category?.id ?? ''}>
           <option value="">Choose a category</option>
           {course.category &&
             !cats.items.some(c => c.id === course.category?.id) && (
@@ -219,7 +220,7 @@ function Basics({
               {c.name}
             </option>
           ))}
-        </select>
+        </CustomSelect>
       </label>
       {cats.error && <ApiState {...cats} />}
       <MoreResults {...cats} />
@@ -371,7 +372,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                   </label>
                   <label>
                     Lesson type
-                    <select name="type">
+                    <CustomSelect name="type">
                       {(
                         [
                           'video',
@@ -382,7 +383,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                       ).map(t => (
                         <option key={t}>{t}</option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </label>
                 </div>
                 <p className={s.hint}>Choose Video for a recorded class, Document for reading material, Quiz for questions, or Assignment for work learners submit. The new lesson opens so you can add its content.</p>

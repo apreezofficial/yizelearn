@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -179,14 +180,14 @@ function StaffOverview({ area }: { area: StaffArea }) {
       {area === 'instructor' && (
         <div className={s.toolbar}>
           <span>Activity period</span>
-          <select
+          <CustomSelect
             aria-label="Activity period"
             value={range}
-            onChange={e => setRange(e.target.value)}
+            onValueChange={value => setRange(value)}
           >
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>
-          </select>
+          </CustomSelect>
         </div>
       )}
       {!q.data ? (
@@ -461,11 +462,11 @@ function CreateRecord({
           </label>
           <label>
             Role
-            <select value={role} onChange={e => setRole(e.target.value)}>
+            <CustomSelect value={role} onValueChange={value => setRole(value)}>
               {['learner', 'instructor', 'manager', 'admin'].map(r => (
                 <option key={r} value={r}>{({learner: 'Student', instructor: 'Instructor', manager: 'Institutional manager', admin: 'Administrator'} as Record<string, string>)[r]}</option>
               ))}
-            </select>
+            </CustomSelect>
           </label>
           <label>Message (optional)<textarea maxLength={500} value={inviteMessage} onChange={e => setInviteMessage(e.target.value)} placeholder="Tell them why you are inviting them…"/></label>
           <p>The selected role determines their platform access. The recipient must accept the invitation before using their workspace.</p>

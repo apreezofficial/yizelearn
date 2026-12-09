@@ -19,6 +19,7 @@
     "@heroicons/react": "^2.2.0",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
+    "@radix-ui/react-select": "^2.4.4",
     "firebase": "^13.4.0",
     "hls.js": "^1.7.4",
     "next": "16.5.0",

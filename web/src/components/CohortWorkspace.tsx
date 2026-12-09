@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -222,7 +223,7 @@ function CohortDetail({ id, root }: { id: string; root: string }) {
             >
               <label>
                 Assign a published course
-                <select name="course" required defaultValue="">
+                <CustomSelect name="course" required defaultValue="">
                   <option value="" disabled>
                     Choose a course
                   </option>
@@ -233,7 +234,7 @@ function CohortDetail({ id, root }: { id: string; root: string }) {
                         {c.title}
                       </option>
                     ))}
-                </select>
+                </CustomSelect>
               </label>
               {available.error && <ApiState {...available} />}
               <MoreResults {...available} />
@@ -343,10 +344,10 @@ function ReleaseEditor({
         <>
           <label>
             Release lessons
-            <select name="mode" defaultValue={release.mode}>
+            <CustomSelect name="mode" defaultValue={release.mode}>
               <option value="all_at_once">All at once</option>
               <option value="one_module_a_week">One module each week</option>
-            </select>
+            </CustomSelect>
           </label>
           <label>
             Weekly schedule start date

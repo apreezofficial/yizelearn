@@ -1,4 +1,5 @@
 import type {Metadata, Viewport} from 'next';
+import {Suspense} from 'react';
 import {siteUrl} from '@/lib/metadata';
 import {Fredoka, Inter} from 'next/font/google';
 import {CookieConsent} from '@/components/CookieConsent';
@@ -34,5 +35,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" className={`${sans.variable} ${logo.variable}`}><body><RealtimeNotifications/><FirebasePush/><SiteSchema/>{children}<Help /><CookieConsent /><PrefsHost /><Translator /></body></html>;
+  return <html lang="en" className={`${sans.variable} ${logo.variable}`}><body><RealtimeNotifications/><Suspense fallback={null}><FirebasePush/></Suspense><SiteSchema/>{children}<Suspense fallback={null}><Help /></Suspense><CookieConsent /><PrefsHost /><Translator /></body></html>;
 }
