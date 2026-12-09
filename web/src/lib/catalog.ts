@@ -14,7 +14,7 @@ import {toCourse} from './catalog-mapper';
 /** Read every published course using the documented cursor pagination. Empty and unavailable are distinct states. */
 export async function getCatalog(): Promise<CatalogData> {
   'use cache';
-  cacheLife('minutes');
+  cacheLife({stale: 30, revalidate: 15, expire: 300});
   try {
     const [cats, list] = await Promise.all([
       apiGetAll<ApiCategory>('/categories'), apiGetAll<ApiCourseCard>('/courses', {sort: 'popular'}),
@@ -22,7 +22,6 @@ export async function getCatalog(): Promise<CatalogData> {
     const courses = list.map(toCourse);
     return {source: 'api', courses, categories: cats.map(c => ({name: c.name, slug: c.slug, topics: [], count: c.courseCount}))};
   } catch (error) {
-    cacheLife({stale: 0, revalidate: 5, expire: 30});
     return {source: 'api', courses: [], categories: [], error: error instanceof Error ? error.message : 'The catalogue is unavailable.'};
   }
 }
@@ -32,7 +31,7 @@ const paragraphs = (s: string | null) => (s ?? '').split(/\n{2,}/).map(x => x.tr
 /** One course page from the API, including curriculum, reviews and similar courses. */
 export async function getCourseView(id: string): Promise<CourseView | null> {
   'use cache';
-  cacheLife('minutes');
+  cacheLife({stale: 30, revalidate: 15, expire: 300});
   if (!isUuid(id)) return null;
   try {
     const [d, cur, rev, sim] = await Promise.all([

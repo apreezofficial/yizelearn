@@ -1,3 +1,4 @@
+import {useFirebaseNotifications} from './src/realtime/useFirebaseNotifications';
 import {usePusherNotifications} from './src/realtime/usePusherNotifications';
 import React, {useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
@@ -134,6 +135,7 @@ function AppContent() {
     history.current = isTab(p) ? [] : [...history.current.filter(h => h !== p), page];
     setPage(p);
   };
+  useFirebaseNotifications(notificationUserId, () => nav('Notifications'));
   const reset = (p: Page) => { history.current = []; setPage(p); };
   // Returns to whichever page opened this one, e.g. Notifications from Home or from Account.
   const goBack = (fallback: Page) => setPage(history.current.pop() ?? fallback);

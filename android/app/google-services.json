@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "440813266454",
+    "project_id": "yizelearn",
+    "storage_bucket": "yizelearn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:440813266454:android:1ede1f46c2f9b104613737",
+        "android_client_info": {
+          "package_name": "com.yizelearn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "440813266454-onssb3sdvjapbedurkmt4nfg6qv4ns4v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAapK1xjwGgxtIXGN3hF2Y49oCFyNddwEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "440813266454-onssb3sdvjapbedurkmt4nfg6qv4ns4v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:440813266454:android:1a5469e7785a02e3613737",
+        "android_client_info": {
+          "package_name": "com.yizelearn.instructor"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "440813266454-onssb3sdvjapbedurkmt4nfg6qv4ns4v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAapK1xjwGgxtIXGN3hF2Y49oCFyNddwEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "440813266454-onssb3sdvjapbedurkmt4nfg6qv4ns4v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
