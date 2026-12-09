@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import {useState} from 'react';
 import {ApiProblem, apiRequest, useSession} from '@/lib/session';
@@ -127,8 +128,8 @@ function Schedule({courses, onDone}: {courses: {id: string; title: string}[]; on
   }}>
     <h2>Schedule a class</h2>
     <label>Class title<input name="title" required minLength={3} maxLength={120} /></label>
-    <label>Course<select name="courseId" required defaultValue=""><option value="" disabled>Choose a course</option>{courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
-    <label>Type<select name="kind" defaultValue="general"><option value="general">Open class</option><option value="revision_class">Revision class (counts toward the certificate, 10 to 20 learners)</option></select></label>
+    <label>Course<CustomSelect name="courseId" required defaultValue=""><option value="" disabled>Choose a course</option>{courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</CustomSelect></label>
+    <label>Type<CustomSelect name="kind" defaultValue="general"><option value="general">Open class</option><option value="revision_class">Revision class (counts toward the certificate, 10 to 20 learners)</option></CustomSelect></label>
     <label>Starts<input name="startsAt" type="datetime-local" required /></label>
     <label>Length in minutes<input name="durationMin" type="number" required min={15} max={480} defaultValue={60} /></label>
     <label>Seats<input name="capacity" type="number" required min={1} max={200} defaultValue={20} /></label>

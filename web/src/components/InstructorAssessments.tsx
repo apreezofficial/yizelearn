@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import { useState } from 'react';
 import { apiRequest } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
@@ -223,14 +224,14 @@ function QuestionForm({
     >
       <label>
         Question type
-        <select
+        <CustomSelect
           value={type}
-          onChange={e => setType(e.target.value as QuestionInput['type'])}
+          onValueChange={value => setType(value as QuestionInput['type'])}
         >
           <option value="multiple_choice">Multiple choice</option>
           <option value="true_false">True or false</option>
           <option value="short_answer">Short answer</option>
-        </select>
+        </CustomSelect>
       </label>
       <label>
         Question
@@ -292,13 +293,13 @@ function QuestionForm({
       ) : type === 'true_false' ? (
         <label>
           Correct answer
-          <select
+          <CustomSelect
             name="boolean"
             defaultValue={initial?.correctBoolean === false ? 'false' : 'true'}
           >
             <option value="true">True</option>
             <option value="false">False</option>
-          </select>
+          </CustomSelect>
         </label>
       ) : (
         <label>

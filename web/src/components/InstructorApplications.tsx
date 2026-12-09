@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import {useState} from 'react';
 import {apiRequest, useSession} from '@/lib/session';
@@ -67,7 +68,7 @@ export function InstructorApplications() {
   const [status, setStatus] = useState('pending');
   const q = usePagedApi<Reviewed>(allowed ? `/admin/instructor-applications?status=${status}&limit=20` : null);
   return <AccountFrame area="admin" title="Instructor applications">
-    <label>Show<select value={status} onChange={e => setStatus(e.target.value)}><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+    <label>Show<CustomSelect value={status} onValueChange={value => setStatus(value)}><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></CustomSelect></label>
     {!q.data ? <ApiState {...q} /> : <>
       {q.items.map(x => <section key={x.id} className={s.progressCard}>
         <h3>{x.applicant.fullName}</h3>

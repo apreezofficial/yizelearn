@@ -24,10 +24,12 @@ export function AccountFrame({
   title,
   children,
   area = 'learner',
+  description,
 }: {
   title: string;
   children: React.ReactNode;
   area?: WorkspaceArea;
+  description?: string;
 }) {
   const session = useSession();
   const path = usePathname();
@@ -215,7 +217,7 @@ export function AccountFrame({
                   : 'PLATFORM OPERATIONS'}
               </p>
               <h1>{title}</h1>
-              <p>{descriptions[area]}</p>
+              <p>{description ?? ({Orders: 'Your purchases, payment updates and receipts, together in one place.', Certificates: 'Celebrate the skills you have earned. Download and share your achievements.', Wishlist: 'Keep the courses that caught your eye, ready for your next chapter.', 'Support tickets': 'A little help goes a long way. Follow your conversations with our support team.'} as Record<string,string>)[title] ?? descriptions[area]}</p>
             </div>
             <span className={s.mode}>
               {area === 'learner'

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import {useEffect, useRef, useState} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {Award01Icon, ArrowDown01Icon, Calendar03Icon, CheckmarkCircle02Icon, Clock01Icon, FavouriteIcon, Globe02Icon, InfinityIcon, PlayIcon, SmartPhone01Icon, StarIcon, Tick02Icon, VideoReplayIcon} from '@/components/SolidIcon';
@@ -44,16 +45,17 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
 
   const card = <aside className={s.buy}>
     <div className={s.preview} data-tone={c.tone}>
-      {d.modules.flatMap(m=>m.lectures).find(l=>l.preview) ? <Link href={`/lessons/${d.modules.flatMap(m=>m.lectures).find(l=>l.preview)!.id}`} aria-label="Preview this course"><SolidIcon icon={iconFor(c.category)} size={72} strokeWidth={1.3}/><span className={s.play}><SolidIcon icon={PlayIcon} size={26}/></span><em>Preview this course</em></Link> : <span>No preview available</span>}
+      {c.thumbnailUrl && <Image className={s.coverImage} src={c.thumbnailUrl} alt="" fill unoptimized sizes="(max-width: 760px) 100vw, 340px"/>}
+      {d.modules.flatMap(m=>m.lectures).find(l=>l.preview) ? <Link href={`/lessons/${d.modules.flatMap(m=>m.lectures).find(l=>l.preview)!.id}`} aria-label="Preview this course"><SolidIcon icon={iconFor(c.category)} size={72} strokeWidth={1.3}/><span className={s.play}><SolidIcon icon={PlayIcon} size={26}/></span><em>Preview this course</em></Link> : <div className={s.previewFallback}><span className={s.courseCategory}>{c.category}</span><strong>{c.title}</strong><span className={s.previewCaption}>Course overview · {c.level}</span></div>}
     </div>
     <div className={s.buyBody}>
       <p className={s.price}><b>{c.price === 0 ? 'Free' : formatMoney(c.priceMoney)}</b>{c.was && <><s>{formatMoney(c.listPriceMoney!)}</s><span>{off}% off</span></>}</p>
       <EnrollButton courseId={c.id} className={s.enroll}/>
       <button className={s.wish} onClick={toggleWish} aria-pressed={wished}><SolidIcon icon={wished ? Tick02Icon : FavouriteIcon} size={18} strokeWidth={2} />{wished ? 'Saved to wishlist' : 'Save to wishlist'}</button>
-      <p className={s.fine}>Pay once, in the currency you choose. Keep access after you finish. <Link href="/terms">Refund policy</Link></p>
+      <p className={s.fine}>One purchase. Keep learning at your own pace. <Link href="/terms">Refund policy</Link></p>
       <h4>This course includes</h4>
       <ul>
-        <li><SolidIcon icon={VideoReplayIcon} size={17} />{hours} {hours === 1 ? 'hour' : 'hours'} of short video lessons</li>
+        <li><SolidIcon icon={VideoReplayIcon} size={17} />{hours > 0 ? `${hours} ${hours === 1 ? 'hour' : 'hours'} of learning content` : lectures > 0 ? `${lectures} ${lectures === 1 ? 'lesson' : 'lessons'} in this course` : 'Self-paced learning'}</li>
         <li><SolidIcon icon={SmartPhone01Icon} size={17} />Learn on iPhone and Android</li>
         <li><SolidIcon icon={InfinityIcon} size={17} />Keep access after you finish</li>
         {d.hasCertificate && <li><SolidIcon icon={Award01Icon} size={17} />Certificate of completion</li>}
@@ -98,17 +100,17 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
         {d.modules.length > 0 && <section>
           <h2>Course content</h2>
           <div className={s.contentHead}>
-            <span>{d.modules.length} sections · {lectures} lessons · {dur(totalMinutes(d))} total length</span>
+            <span>{d.modules.length} sections · {lectures} lessons · {totalMinutes(d) > 0 ? `${dur(totalMinutes(d))} total length` : 'Learn at your own pace'}</span>
             <button onClick={() => setOpen(allOpen ? [] : d.modules.map((_, i) => i))}>{allOpen ? 'Collapse all sections' : 'Expand all sections'}</button>
           </div>
           <div className={s.acc}>
             {d.modules.map((m, i) => <div key={m.title} className={s.mod}>
               <button aria-expanded={open.includes(i)} onClick={() => toggle(i)}>
                 <SolidIcon icon={ArrowDown01Icon} size={18} strokeWidth={2.2} className={open.includes(i) ? s.flip : ''} />
-                <b>{m.title}</b><span>{m.lectures.length} lessons · {dur(m.lectures.reduce((a, l) => a + l.minutes, 0))}</span>
+                <b>{m.title}</b><span>{m.lectures.length} {m.lectures.length === 1 ? 'lesson' : 'lessons'}{m.lectures.some(l => l.minutes > 0) ? ` · ${dur(m.lectures.reduce((a, l) => a + l.minutes, 0))}` : ''}</span>
               </button>
               <div className={`${s.panel} ${open.includes(i) ? s.panelOpen : ''}`}><div><ul>
-                {m.lectures.map(l => <li key={l.title}><SolidIcon icon={VideoReplayIcon} size={16} /><span>{l.title}</span>{l.preview && <Link href={`/lessons/${l.id}`} className={s.prev}>Preview</Link>}<em>{String(l.minutes).padStart(2, '0')}:00</em></li>)}
+                {m.lectures.map(l => <li key={l.title}><SolidIcon icon={VideoReplayIcon} size={16} /><span>{l.title}</span>{l.preview && <Link href={`/lessons/${l.id}`} className={s.prev}>Preview</Link>}{l.minutes > 0 && <em>{dur(l.minutes)}</em>}</li>)}
               </ul></div></div>
             </div>)}
           </div>

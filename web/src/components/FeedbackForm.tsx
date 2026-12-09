@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 import { useState } from 'react';
 import { apiRequest } from '@/lib/session';
 import { AccountFrame } from './AccountFrame';
@@ -40,12 +41,12 @@ export function FeedbackForm() {
         <h2>Help make yizelearn better</h2>
         <label>
           What would you like to share?
-          <select name="category">
+          <CustomSelect name="category">
             <option value="bug">Report a problem</option>
             <option value="idea">Suggest a feature</option>
             <option value="praise">Share something you like</option>
             <option value="other">Something else</option>
-          </select>
+          </CustomSelect>
         </label>
         <label>
           Your feedback

@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 
 import {useState, type FormEvent} from 'react';
 import {EMAIL} from '@/lib/session';
@@ -45,9 +46,9 @@ export function SupportForm() {
       </label>
     </div>
     <label>Topic
-      <select value={topic || topics[0]?.value || ''} onChange={e => setTopic(e.target.value)}>
+      <CustomSelect value={topic || topics[0]?.value || ''} onValueChange={value => setTopic(value)}>
         {topics.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-      </select>
+      </CustomSelect>
     </label>
     <label>Subject
       <input value={subject} onChange={e => setSubject(e.target.value)} aria-invalid={!!errors.subject} />

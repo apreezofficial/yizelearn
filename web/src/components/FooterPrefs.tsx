@@ -1,4 +1,5 @@
 'use client';
+import {CustomSelect} from './CustomSelect';
 
 import {useEffect, useRef, useState} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
@@ -65,10 +66,10 @@ function Popup({start, onClose}: {start: Tab; onClose: () => void}) {
           <div className={s.grid2}>{popular.map(l => <button key={l.code} translate="no" disabled={l.ready === false} aria-pressed={language === l.code} className={`${s.opt} ${language === l.code ? s.optOn : ''}`} onClick={() => setLanguage(l.code)}>
             <b>{l.name}</b>{l.ready === false && <i translate="yes">Coming soon</i>}</button>)}</div>
           <label className={s.more}><span>More languages</span>
-            <select translate="no" value={inMore ? language : ''} onChange={e => { if (e.target.value) setLanguage(e.target.value); }}>
+            <CustomSelect translate="no" value={inMore ? language : ''} onValueChange={value => { if (value) setLanguage(value); }}>
               <option value="">Choose another language…</option>
               {more.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
-            </select>
+            </CustomSelect>
           </label>
           <p className={s.note}>Pages are translated automatically with Google Translate, so some wording may be rough. Edo is not available from Google yet. Your choice is remembered on this device only if you accept Preferences cookies.</p>
         </> : <p className={s.note}>Prices and payments use the currency returned by the course and checkout service.</p>}
