@@ -1,5 +1,7 @@
 # Pusher notifications — frontend installation and backend contract
 
+> **December 9, 2026:** the team uses Firebase (FCM) for push, so the Pusher Beams parts below are superseded. See "Push notifications: Firebase" in [remaining-apis.md](remaining-apis.md). Pusher Channels (live in-app updates) is a separate question and is not affected.
+
 ## December 6 contract update — important distinction
 
 The live backend now documents **Pusher Beams** through `GET /v1/me/beams-token`. The anonymous route check returns 401 as expected. This is a different product/protocol from the **Pusher Channels** clients already installed below. Installing Channels does not implement Beams device registration or background/browser push.

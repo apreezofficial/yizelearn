@@ -17,9 +17,13 @@
 - Help: six **draft** articles exist (booking and joining a live class, refunds, upload limits, contacting support, applying to teach, lesson video files) plus a "Teaching on yizelearn" help category. They are drafts so nothing public changes until the owner has read them. There is no help screen in the admin menu yet; publishing is `PUT /v1/admin/help/articles/{articleId}` with `published: true`.
 - Still empty, on purpose: **courses** (instructors create them; no made-up courses), **tags** (no approved list; instructors have no tag lookup route yet, which is a contract gap), and the **terms and privacy text** (placeholders until the owner supplies approved wording).
 
-### Push notifications still need credentials
+### Push notifications: Firebase (FCM), sender not built yet
 
-The backend is ready, but `GET /v1/me/beams-token` answers 503 because `PUSHER_BEAMS_INSTANCE_ID` and `PUSHER_BEAMS_SECRET_KEY` are not set on the server. The owner must create a Pusher Beams instance and give us those two values (through a file, not chat). The website side also needs the Beams web SDK and a service worker.
+The team uses Firebase for push, which is also what [ADR-014](../docs/01-architecture/adr/014-push-fcm.md) planned. This replaces the Pusher Beams note of 2026-12-06. Today the server still sends through Pusher Beams, so push does nothing: `GET /v1/me/beams-token` answers 503 and no Firebase sender exists. To finish it:
+
+- **Server (backend):** a Firebase service account key file (Firebase console → Project settings → Service accounts → Generate new private key), with the Firebase Cloud Messaging API enabled. Give it to us as a file, not in chat. We then add the sender: it reads the tokens stored by `POST /v1/me/devices` and sends through the FCM HTTP v1 API. No new library is needed.
+- **Website:** Firebase web config, a VAPID key pair (Project settings → Cloud Messaging → Web Push certificates), and a `firebase-messaging-sw.js` service worker. After the user allows notifications, the site sends the token to `POST /v1/me/devices` with platform `web` and removes it with `DELETE /v1/me/devices/{deviceId}` on logout.
+- **Apps:** `google-services.json` and `GoogleService-Info.plist`, and the Apple APNs key uploaded in the Firebase console so iOS works.
 
 ## Update — December 8, 2026
 
@@ -65,9 +69,9 @@ The backend is ready, but `GET /v1/me/beams-token` answers 503 because `PUSHER_B
 
 | Item | State today | Needed |
 | --- | --- | --- |
-| Content | No categories, tags or courses | Real categories and a first course |
+| Content | Six course categories and six draft help articles exist; no tags or courses | A first course and an approved tag list; publish the help drafts |
 | Help and legal | No help articles; terms and privacy are placeholder text | Approved wording |
-| Push notifications | `/v1/me/beams-token` returns 503: no Beams settings on the server | Pusher Beams instance ID and secret key (send the secret privately) |
+| Push notifications | Firebase is the plan; the server has no Firebase key and no FCM sender yet (the old Beams route returns 503) | Firebase service account key file (send it privately); website service worker and VAPID key |
 | SSO, plagiarism checker, SCORM/xAPI | `not_set_up` | Decide whether launch needs them |
 | Not built | Google ID-token route for the personalized button, instructor tag lookup, course prerequisites, audio lessons, badge awarding, SMS | Agree contracts before building |
 
