@@ -1,0 +1,18 @@
+.card {position:fixed;bottom:88px;right:24px;z-index:90;width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:24px;border:1px solid #dedbd2;border-radius:22px;background:#fffdf7;color:#172738;box-shadow:0 16px 50px #132a4624;font-family:inherit;}
+.card .close {position:absolute;top:12px;right:12px;display:grid;place-items:center;width:30px;height:30px;padding:6px;border:0;border-radius:50%;background:transparent;color:#64717e;cursor:pointer;}
+.close svg {width:18px;height:18px;}
+.card .close:hover {background:#ecefe9;}
+.icon {display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#e8eff8;color:#3769a7;margin-bottom:18px;}
+.icon svg {width:25px;height:25px;}
+.eyebrow {font-size:9px;font-weight:750;letter-spacing:.14em;color:#507094;}
+.copy h2 {font-size:24px;letter-spacing:-.035em;line-height:1.15;margin:8px 0 10px;font-weight:750;}
+.copy p {font-size:14px;line-height:1.65;color:#637080;margin:0;}
+.actions {display:flex;flex-direction:column;gap:8px;margin-top:20px;}
+.card .primary {display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;box-sizing:border-box;padding:12px 16px;border:1px solid #3769a7;border-radius:12px;background:#3769a7;color:white;font-family:inherit;font-size:14px;font-weight:700;line-height:1.4;cursor:pointer;transition:background .15s;}
+.card .primary:hover {background:#2b578e;}
+.card .later {min-height:36px;padding:8px;border:0;border-radius:10px;background:transparent;color:#637080;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.card button:focus-visible {outline:3px solid #e8bb58;outline-offset:3px;}
+.card button:disabled {opacity:.6;cursor:default;}
+.status {font-size:12px;line-height:1.6;padding-top:14px;margin:10px 0 0;border-top:1px solid #e2e4df;color:#526376;overflow-wrap:anywhere;}
+@media(max-width:600px){.card {right:16px;bottom:84px;padding:20px;border-radius:18px;}.copy h2 {font-size:22px;}}
+@media print {.card {display:none;}}
