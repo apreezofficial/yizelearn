@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-08T18:15:31.579Z",
+  "checkedAt": "2026-12-09T12:57:07.665Z",
   "base": "https://16-170-53-222.sslip.io",
   "contractVersion": "1.0.0",
   "readOnly": true,
@@ -101,7 +101,7 @@
       "expected": 200,
       "status": 200,
       "ok": true,
-      "records": 0
+      "records": 6
     },
     {
       "path": "/v1/config",
