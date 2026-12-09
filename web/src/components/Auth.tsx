@@ -147,7 +147,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
         <button className={s.primary} disabled={!ready || busy}>{busy ? <span className={s.spin} aria-label="Please wait" /> : signup ? 'Create account' : 'Log in'}</button>
         {!signup && <p className={s.forgot}><button type="button" className={s.link} onClick={() => go('forgot')}>Forgot password?</button></p>}
 
-        {signup&&teach&&<p className={s.legal}>Account registration does not enable teaching access. If you were invited, use the secure link in your invitation email.</p>}
+        {signup&&teach&&<p className={s.legal}>Creating an account does not make you an instructor. Next you will apply to teach, and our team reviews every application. If you were invited, use the secure link in your invitation email instead.</p>}
         <p className={s.foot}>{signup ? <>Already have an account? <Link href="/login">Log in</Link></> : <>New here? <Link href="/signup">Create an account</Link></>}</p>
       </form>}
 

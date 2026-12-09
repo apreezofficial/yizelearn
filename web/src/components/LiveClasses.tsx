@@ -20,7 +20,7 @@ const explain = (e: unknown) => {
 };
 
 /** A button press that talks to the API: one at a time, with the reason when it fails. */
-function useAction() {
+export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function run(work: () => Promise<unknown>) {

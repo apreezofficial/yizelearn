@@ -38,6 +38,8 @@ const FRIENDLY: Record<string, string> = {
   oauth_state_mismatch: 'That provider sign-in expired or was already used. Please try again.',
   sso_not_configured: 'Google sign-in is currently unavailable. Please try again later or sign in with email.',
   provider_unavailable: 'The provider did not respond. Please try again in a moment.',
+  application_pending: 'You already have an application waiting for review.',
+  invalid_state: 'That changed while you were looking. Reload the page and try again.',
   join_not_open: 'The class is not open yet. It opens 10 minutes before the start, once your instructor is in.',
   join_closed: 'This class has ended.',
   live_provider_not_connected: 'Live classes are not set up yet.',

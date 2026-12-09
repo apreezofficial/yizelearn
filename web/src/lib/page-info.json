@@ -179,6 +179,10 @@
     "title": "Staff invitations | Admin",
     "description": "Manage staff invitations in the yizelearn admin workspace."
   },
+  "/admin/instructor-applications": {
+    "title": "Instructor applications | Admin",
+    "description": "Review applications to teach in the yizelearn admin workspace."
+  },
   "/admin/payments": {
     "title": "Payment administration | Admin",
     "description": "Manage payment administration in the yizelearn admin workspace."

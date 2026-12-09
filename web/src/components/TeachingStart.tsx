@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useSession } from '@/lib/session';
 import { Logo } from './Logo';
 import { WorkspaceIcon } from './WorkspaceIcon';
+import { ApplyToTeach } from './InstructorApplications';
 import s from './Workspace.module.css';
 export function TeachingStart() {
   const session = useSession();
@@ -42,21 +43,21 @@ export function TeachingStart() {
         ) : session ? (
           <>
             <p>
-              Your learning account is ready. Online instructor enrollment is
-              not available yet, so teaching access has not been enabled.
+              Your learning account is ready. Apply to teach below, and our
+              team will review it.
             </p>
+            <ApplyToTeach />
             <p>
               If you have received an instructor invitation, open its secure
-              link from your email to finish setup.
+              link from your email instead.
             </p>
-            <Link href="/dashboard">Go to my learning account →</Link>
           </>
         ) : (
           <>
             <p>
-              Create your account to get started. Teaching access is enabled
-              separately; creating a learner account does not grant an
-              instructor role.
+              Create your account, then apply to teach. Our team reviews every
+              application, and creating an account does not make you an
+              instructor.
             </p>
             <div className={s.sectionHead}>
               <Link className="primary" href="/signup?as=teach">
