@@ -69,7 +69,7 @@ Authenticated write operations, role changes, financial transactions and instruc
 
 ## Paystack test configuration supplied
 
-Public test key: `PAYSTACK_TEST_PUBLIC_KEY_REMOVED`.
+Public test key: `YOUR_PAYSTACK_TEST_PUBLIC_KEY`.
 
 The documented `PUT /v1/admin/integrations/payments` request requires both `publicKey` and `secretKey` (`PaystackConfigInput`). Configure the matching test secret directly in the backend's secure configuration; do not commit it or expose it in frontend variables. The public key alone cannot finish payment setup.
 
