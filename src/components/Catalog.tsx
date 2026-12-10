@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ColorValue} from 'react-native';
+import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ColorValue} from 'react-native';
 import type {Course} from '../api/types';
 import {formatNaira, formatNumber} from '../data/catalog';
 import {colors, fonts, radius, spacing, type} from '../theme/tokens';
@@ -41,7 +41,7 @@ export function CourseArt({index, size = 88}: {index: number; size?: number}) {
 
 export function CourseCard({course, index, onPress}: {course: Course; index: number; onPress: () => void}) {
   return <Pressable onPress={onPress} style={({pressed}) => [styles.card, pressed && styles.cardPressed]}>
-    <CourseArt index={index} />
+    {course.thumbnailUrl ? <Image source={{uri:course.thumbnailUrl}} style={{width:88,height:88,borderRadius:12}}/> : <CourseArt index={index} />}
     <View style={styles.cardCopy}>
       <Text style={[font, styles.cardTitle]} numberOfLines={2}>{course.title}</Text>
       <Text style={[font, styles.cardInstructor]} numberOfLines={1}>{course.instructorName}</Text>

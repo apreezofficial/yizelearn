@@ -20,20 +20,12 @@ test('rejects insecure checkout URLs before opening native UI',async()=>{
  await expect(openPaymentBrowser('javascript:alert(1)')).rejects.toThrow();
  expect(InAppBrowser.open).not.toHaveBeenCalled();
 });
-test('browser cancellation never marks a pending order paid; refresh reuses it',async()=>{
- jest.mocked(ordersApi.create).mockResolvedValue(pending);jest.mocked(ordersApi.settle).mockResolvedValue(pending);
- await render();await act(async()=>button('Continue to secure payment').props.onPress());
- expect(ordersApi.create).toHaveBeenCalledTimes(1);expect(paid).not.toHaveBeenCalled();
- await act(async()=>button('Refresh payment status').props.onPress());
- expect(ordersApi.create).toHaveBeenCalledTimes(1);expect(ordersApi.settle).toHaveBeenLastCalledWith('order-1');expect(paid).not.toHaveBeenCalled();
-});
-test('only server-paid result completes checkout and double taps do not duplicate orders',async()=>{
- let finish!:(value:typeof pending)=>void;
- jest.mocked(ordersApi.create).mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
- jest.mocked(ordersApi.settle).mockResolvedValue({...pending,status:'paid'});
- await render();const action=button('Continue to secure payment').props.onPress;
- await act(async()=>{action();action();});expect(ordersApi.create).toHaveBeenCalledTimes(1);
- await act(async()=>finish(pending));expect(paid).toHaveBeenCalledTimes(1);expect(paid.mock.calls[0][0].status).toBe('paid');
+test('mobile checkout opens the website without creating or verifying a payment',async()=>{
+ const open=jest.spyOn(Linking,'openURL').mockResolvedValue(undefined);
+ await render();await act(async()=>button('Continue on yizelearn.com').props.onPress());
+ expect(open).toHaveBeenCalledWith('https://yizelearn.com/checkout');
+ expect(ordersApi.create).not.toHaveBeenCalled();expect(ordersApi.settle).not.toHaveBeenCalled();
+ expect(paid).not.toHaveBeenCalled();open.mockRestore();
 });
 test('payment return closes browser, removes listener and does not interpret success params',async()=>{
  let callback:((event:{url:string})=>void)|undefined;

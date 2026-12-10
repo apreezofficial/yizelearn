@@ -1,3 +1,4 @@
+import {AppState} from 'react-native';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {learningApi} from '../api/endpoints';
 import {toCourse, toEnrolment, type EnrolmentView} from '../api/mappers';
@@ -33,7 +34,8 @@ export function useLearning(enabled: boolean): Learning {
   useEffect(() => {
     alive.current = true;
     if (enabled) void load(); else setState(empty);
-    return () => { alive.current = false; };
+    const subscription = AppState.addEventListener('change', state => {if(enabled && state === 'active') void load();});
+    return () => { alive.current = false; subscription.remove(); };
   }, [enabled, load]);
   return {...state, refresh: () => { void load(); }};
 }
