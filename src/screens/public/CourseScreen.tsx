@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, type LayoutRectangle, type ScrollViewInstance} from 'react-native';
+import {Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View, type LayoutRectangle, type ScrollViewInstance} from 'react-native';
 import type {Course, Lesson, Module} from '../../api/types';
 import {EnrolBar, Rating, RoundButton, Stars} from '../../components/Catalog';
 import {Icon, type IconName} from '../../components/Icon';
@@ -61,6 +61,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
   return <View style={styles.screen}>
     <ScrollView ref={scroll} stickyHeaderIndices={[2]} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <View style={styles.hero}>
+        {course.thumbnailUrl && <Image source={{uri:course.thumbnailUrl}} style={StyleSheet.absoluteFill} resizeMode="cover"/>}
         <Animated.View style={[styles.square, shape(0, 30)]} />
         <Animated.View style={[styles.disc, shape(0.15, 40)]} />
         <Animated.View style={[styles.dot, shape(0.3, 50)]} />
@@ -71,7 +72,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
       <View style={styles.head}>
         <Text style={[font, styles.title]}>{course.title}</Text>
         <Rating value={course.rating} count={course.ratingsCount} />
-        <View style={styles.instructor}><View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View><Text style={[font, styles.instructorName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{formatDuration(course.durationMinutes)} · {course.lessonsCount} lessons</Text></View>
+        <View style={styles.instructor}><View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View><Text style={[font, styles.instructorName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.durationMinutes ? formatDuration(course.durationMinutes) + ' · ' : ''}{course.lessonsCount} lessons</Text></View>
       </View>
 
       <View style={styles.tabsWrap} onLayout={e => { tabsY.current = e.nativeEvent.layout.y; }}>
@@ -87,7 +88,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
           {(course.outcomes || []).map(o => <View key={o} style={styles.outcome}><View style={styles.tick}><Icon name="check" size={14} color={colors.onSky} /></View><Text style={[font, styles.outcomeText]}>{o}</Text></View>)}
           <Text style={[styles.heading, styles.gap, font]}>This course includes</Text>
           <View style={styles.includes}>
-            <Include icon="play" label={`${formatDuration(course.durationMinutes)} of video`} />
+            <Include icon="play" label={course.durationMinutes ? `${formatDuration(course.durationMinutes)} of learning content` : `${course.lessonsCount} lessons at your own pace`} />
             <Include icon="book" label={`${course.lessonsCount} lessons in ${modules.length} modules`} />
             <Include icon="certificate" label="Certificate of completion" />
             <Include icon="infinity" label="Lifetime access" />
