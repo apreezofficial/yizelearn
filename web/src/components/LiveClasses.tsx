@@ -4,11 +4,12 @@ import Link from 'next/link';
 import {useState} from 'react';
 import {ApiProblem, apiRequest, useSession} from '@/lib/session';
 import {useApi, usePagedApi} from '@/lib/use-api';
-import type {Enrollment, JoinInfo} from '@/lib/api-contract';
+import type {Enrollment, EmbedInfo, JoinInfo} from '@/lib/api-contract';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
+import ZegoRoom from './ZegoRoom';
 import s from './DashboardPage.module.css';
 
-type LiveSession = {id: string; courseId: string | null; title: string; provider: 'zoom' | 'bbb'; status: 'scheduled' | 'live' | 'ended' | 'cancelled'; startsAt: string; durationMin: number; capacity: number; bookedCount: number; seatsLeft: number; instructor: {fullName: string}; myBooking: {id: string; status: string} | null};
+type LiveSession = {id: string; courseId: string | null; title: string; provider: 'zoom' | 'bbb' | 'zego'; status: 'scheduled' | 'live' | 'ended' | 'cancelled'; startsAt: string; durationMin: number; capacity: number; bookedCount: number; seatsLeft: number; instructor: {fullName: string}; myBooking: {id: string; status: string} | null};
 type Booking = {id: string; status: string; waitlistPosition: number | null; canCancel: boolean; session: LiveSession};
 type Attendee = {learner: {id: string; fullName: string}; bookingStatus: string; attendedPct: number | null};
 
@@ -33,13 +34,21 @@ export function useAction() {
 
 /**
  * The way into a class. Each link from the API works once, for a minute, so it is asked for on the click.
- * Our BigBlueButton server runs inside the page; Zoom refuses to be framed, so it opens in a new tab.
+ * Zego runs inside the page on its own screen (the class link is asked for once, here, and used at once). Our BigBlueButton server runs
+ * inside the page in a frame; Zoom refuses to be framed, so it opens in a new tab.
  */
 function JoinClass({path, session, label}: {path: string; session: LiveSession; label: string}) {
   const [room, setRoom] = useState('');
+  const [zego, setZego] = useState<EmbedInfo | null>(null);
   const a = useAction();
   const link = async () => (await apiRequest<JoinInfo>(path, {auth: true, method: 'POST'})).joinUrl;
   const here = () => a.run(async () => setRoom(await link()));
+  const inPage = () => a.run(async () => {
+    const {embedUrl} = await apiRequest<JoinInfo>(path, {auth: true, method: 'POST'});
+    if (!embedUrl) throw new Error('The class could not be opened. Please try again.');
+    const u = new URL(embedUrl); // the API's own link: asked through our same-origin proxy, once (it works once)
+    setZego(await apiRequest<EmbedInfo>(`${u.pathname.replace(/^\/v1/, '')}${u.search}`));
+  });
   const newTab = () => {
     const tab = window.open('', '_blank'); // opened during the click, or the browser blocks it
     a.run(async () => {
@@ -54,7 +63,13 @@ function JoinClass({path, session, label}: {path: string; session: LiveSession; 
       <iframe key={room} src={room} title={session.title} allow="camera; microphone; display-capture; fullscreen; autoplay" style={{width: '100%', height: '75vh', border: 0, borderRadius: 12}} />
       <p><button onClick={() => setRoom('')}>Close the class window</button></p>
     </>}
-    {session.provider === 'bbb'
+    {zego && <>
+      <ZegoRoom info={zego} />
+      <p><button onClick={() => setZego(null)}>Close the class window</button></p>
+    </>}
+    {session.provider === 'zego'
+      ? !zego && <p><button className="primary" disabled={a.busy} onClick={inPage}>{a.busy ? 'Opening…' : label}</button></p>
+      : session.provider === 'bbb'
       ? <p>{!room && <button className="primary" disabled={a.busy} onClick={here}>{a.busy ? 'Opening…' : label}</button>} <button disabled={a.busy} onClick={newTab}>Open in a new tab</button></p>
       : <p><button className="primary" disabled={a.busy} onClick={newTab}>{a.busy ? 'Opening…' : label}</button></p>}
     {a.error && <p role="alert">{a.error}</p>}
