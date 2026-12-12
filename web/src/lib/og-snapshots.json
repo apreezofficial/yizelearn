@@ -11,8 +11,8 @@
   "/guides": "/og/guides.jpg",
   "/verify": "/og/verify.jpg",
   "/status": "/og/status.jpg",
-  "/privacy": "/og/privacy.jpg",
-  "/terms": "/og/terms.jpg",
+  "/privacy": "/og/privacy-20261212.jpg",
+  "/terms": "/og/terms-20261212.jpg",
   "/login": "/og/login.jpg",
   "/signup": "/og/signup.jpg",
   "/learn/artificial-intelligence": "/og/learn__artificial-intelligence.jpg",
@@ -25,5 +25,6 @@
   "/learn/digital-marketing": "/og/learn__digital-marketing.jpg",
   "/learn/entrepreneurship": "/og/learn__entrepreneurship.jpg",
   "/learn/communication-skills": "/og/learn__communication-skills.jpg",
-  "/learn": "/og/learn.jpg"
+  "/learn": "/og/learn.jpg",
+  "/data-protection": "/og/data-protection-20261212.jpg"
 }
