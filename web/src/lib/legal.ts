@@ -124,3 +124,43 @@ export const privacy: LegalDoc = {
     ]},
   ],
 };
+
+export const dataProtection: LegalDoc = {
+  kicker: 'Data protection', title: 'Data Protection', version: '2026.12', updated: 'December 12, 2026', effective: 'December 12, 2026',
+  sections: [
+    {id: 'our-commitment', title: 'Our Commitment', body: [
+      'Your personal information belongs to you. This page explains, in plain language, how yizelearn protects it and what you can do about it. The full details of what we collect and why are in our Privacy Policy.',
+      `Questions about your data? Email us at ${SUPPORT_EMAIL}.`,
+    ]},
+    {id: 'principles', title: 'How We Apply Data Protection Principles', body: [
+      'We follow the principles that data protection law sets out. We:',
+      ['Collect only what we need to run courses, live classes, payments and certificates.', 'Use it only for the purposes we tell you about, and not for advertising or sale.', 'Keep it accurate, and let you correct it.', 'Keep it only as long as we need it, then delete or anonymise it.', 'Protect it with security measures that fit the risk.'],
+    ]},
+    {id: 'security', title: 'Security', body: [
+      'We use encrypted connections between your device and our services, sign you in with one-time codes rather than passwords, limit access to personal information to the team members who need it, and review access regularly.',
+      'No system is perfectly secure. If we discover a breach that is likely to put you at risk, we will tell you and the relevant authority as the law requires.',
+    ]},
+    {id: 'service-providers', title: 'Service Providers', body: [
+      'We use trusted providers to run yizelearn, such as payment partners, email delivery, cloud hosting and a notification service. We share only what each one needs to do its job, under contract, and they may not use it for their own purposes.',
+      'Payment partners handle card details directly. We do not store your full card number.',
+    ]},
+    {id: 'transfers', title: 'International Transfers', body: [
+      'Some of our providers store or process data outside Nigeria. When personal information leaves Nigeria, we make sure the receiving provider protects it to a standard required by the Nigeria Data Protection Act 2023.',
+    ]},
+    {id: 'children', title: 'Children', body: [
+      'yizelearn is for learners aged 13 and over. Learners under 18 may only use the Service with the permission of a parent or guardian. If we learn that we have collected information from a child without the right permission, we will delete it.',
+    ]},
+    {id: 'your-rights', title: 'Your Rights', body: [
+      'You have the right to:',
+      ['Access the personal information we hold about you.', 'Have inaccurate information corrected.', 'Have your information deleted, in many cases.', 'Object to, or ask us to limit, certain processing, including marketing.', 'Receive a copy of your information in a portable format.', 'Withdraw consent where we rely on it, without affecting anything done before you withdrew it.'],
+      `You can exercise these rights by emailing ${SUPPORT_EMAIL}. We may ask you to confirm your identity first, and we will respond within a reasonable time.`,
+    ]},
+    {id: 'complaints', title: 'Complaints', body: [
+      'If you are not happy with how we handle your information, please contact us first so we can put it right. You also have the right to complain to the data protection authority in your country. In Nigeria, that is the Nigeria Data Protection Commission.',
+    ]},
+    {id: 'contact-dpo', title: 'Contact', body: [
+      `For any data protection question or request, email ${SUPPORT_EMAIL} with the subject line "Data protection".`,
+    ]},
+  ],
+};
+

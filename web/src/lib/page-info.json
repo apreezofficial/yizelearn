@@ -226,5 +226,9 @@
   "/learn": {
     "title": "Explore skills and practical learning roadmaps",
     "description": "Find your next skill with learning roadmaps for Python, AI, animation, content management, communication and more. Plan your practice and explore courses."
+  },
+  "/data-protection": {
+    "title": "How yizelearn protects your personal data",
+    "description": "Learn how yizelearn protects your personal information, who we share it with, and how to use your data protection rights."
   }
 }
