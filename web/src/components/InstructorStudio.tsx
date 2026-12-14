@@ -1,7 +1,7 @@
 'use client';
 import {CustomSelect} from './CustomSelect';
 import { useEffect, useRef, useState } from 'react';
-import { apiRequest } from '@/lib/session';
+import { ApiProblem, apiRequest } from '@/lib/session';
 import { useApi, usePagedApi } from '@/lib/use-api';
 import { uploadFile } from '@/lib/uploads';
 import type {
@@ -12,7 +12,6 @@ import type {
   LessonType,
   PublishChecklist,
   Pricing,
-  Upload,
   UploadPurpose,
   Category,
   AppConfig,
@@ -250,6 +249,14 @@ function Curriculum({ courseId }: { courseId: string }) {
   const [open, setOpen] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  // a replacement counts as converting until the server swaps it in, which is after its first quality already plays
+  const converting = q.data?.modules.some(m => m.lessons.some(l => (l.pendingVideo && l.pendingVideo.processingStatus !== 'failed') || l.video?.processingStatus === 'pending' || l.video?.processingStatus === 'processing'));
+  const refresh = q.reload;
+  useEffect(() => {
+    if (!converting) return;
+    const timer = setInterval(refresh, 10000);
+    return () => clearInterval(timer);
+  }, [converting, refresh]);
   async function run(job: () => Promise<unknown>) {
     setBusy(true);
     setMessage('');
@@ -268,7 +275,7 @@ function Curriculum({ courseId }: { courseId: string }) {
   return (
     <section>
       <h2>Build your curriculum</h2>
-      <div className={s.guideCard}><strong>Start with one section and one lesson.</strong><ol><li>Add a section below, for example “Getting started”.</li><li>Inside that section, add a lesson and choose its content type.</li><li>Open the lesson, add its content and save it. For videos, wait for processing to finish.</li><li>Repeat for the rest of your course, then check Review &amp; submit.</li></ol></div>
+      <div className={s.guideCard}><strong>Start with one section and one lesson.</strong><ol><li>Add a section below, for example “Getting started”.</li><li>Inside that section, add a lesson and choose its content type.</li><li>Open the lesson, add its content and save it. Videos are converted after they upload; you can keep working meanwhile.</li><li>Repeat for the rest of your course, then check Review &amp; submit.</li></ol></div>
       <p>
         Organize modules, add lessons and prepare their content before
         publishing.
@@ -421,10 +428,19 @@ function Curriculum({ courseId }: { courseId: string }) {
   );
 }
 function lessonContent(lesson: LessonAuthoring): string {
-  if (lesson.type === 'video') return lesson.video ? (lesson.video.processingStatus === 'ready' ? 'Video attached' : `Video processing: ${lesson.video.processingStatus}`) : 'Action needed: upload a lesson video';
+  if (lesson.type === 'video') return videoState(lesson);
   if (lesson.type === 'document') return lesson.document ? 'Document attached' : 'Action needed: upload a lesson document';
   if (lesson.type === 'quiz') return lesson.quizId ? 'Open lesson to review quiz questions' : 'Quiz setup unavailable — reload and try again';
   return lesson.assessmentId ? 'Open lesson to review assignment instructions' : 'Assignment setup unavailable — reload and try again';
+}
+function videoState({video, pendingVideo, isPublished}: LessonAuthoring): string {
+  if (!video) return 'Action needed: upload a lesson video';
+  if (pendingVideo) return pendingVideo.processingStatus === 'failed'
+    ? 'The new video could not be converted. Learners still see the old one; upload it again'
+    : 'Converting the new video. Learners see the old one until it is ready';
+  if (video.processingStatus === 'failed') return 'This video could not be converted. Upload it again';
+  if (video.processingStatus !== 'ready') return 'Video uploaded, now converting';
+  return isPublished ? 'Video ready' : 'Video ready. Tick “Include this lesson” below and save';
 }
 function LessonEditor({
   lesson,
@@ -465,7 +481,7 @@ function LessonEditor({
             setMessage('Lesson saved.');
           } catch (e) {
             setMessage(
-              e instanceof Error ? e.message : 'Could not save lesson.',
+              (e instanceof ApiProblem && e.fields.isPublished) || (e instanceof Error ? e.message : 'Could not save lesson.'),
             );
           } finally {
             setBusy(false);
@@ -509,7 +525,7 @@ function LessonEditor({
         <button disabled={busy}>{busy ? 'Saving settings…' : 'Save lesson settings'}</button>
         {message && <p role="status">{message}</p>}
       </form>
-      {(lesson.video || lesson.document) && <p className={s.attached}>Current file: {lesson.video?.fileName ?? lesson.document?.fileName}. Choosing another file replaces the lesson’s main content after it is attached.</p>}
+      {(lesson.video || lesson.document) && <p className={s.attached}>Current file: {lesson.pendingVideo?.fileName ?? lesson.video?.fileName ?? lesson.document?.fileName}. Choosing another file replaces the lesson’s main content{lesson.video && 'pendingVideo' in lesson ? '; learners keep the old video until the new one is ready' : ''}.</p>}
       {['video', 'document'].includes(lesson.type) && (
         <UploadControl
           purpose={lesson.type === 'video' ? 'lesson_video' : 'lesson_document'}
@@ -544,16 +560,9 @@ function LessonEditor({
     </>
   );
 }
-type UploadPhase = 'idle' | 'uploading' | 'processing' | 'attached' | 'error';
+type UploadPhase = 'idle' | 'uploading' | 'attached' | 'error';
 const sizeLabel = (n: number) =>
   n >= 1048576 ? `${(n / 1048576).toFixed(n >= 10485760 ? 0 : 1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
-const pause = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Cancelled', 'AbortError')); }, { once: true });
-  });
-const PROCESSING_GIVE_UP_MS = 20 * 60 * 1000;
-
 export function UploadControl({
   purpose,
   resourceId,
@@ -566,7 +575,6 @@ export function UploadControl({
   const config = useApi<AppConfig>('/config', false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
-  const [poster, setPoster] = useState('');
   const [phase, setPhase] = useState<UploadPhase>('idle');
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState('');
@@ -581,20 +589,6 @@ export function UploadControl({
   const limit = isVideo ? config.data?.limits?.videoBytes : isImage ? config.data?.limits?.imageBytes : undefined;
   const noun = isVideo ? 'video' : isImage ? 'image' : 'file';
 
-  /** Keeps asking the server until the video has been processed, so nobody has to click "check again". */
-  async function untilReady(first: Upload, signal: AbortSignal): Promise<Upload> {
-    let current = first;
-    const started = Date.now();
-    while (current.processing && current.processing.status !== 'ready') {
-      if (current.processing.status === 'failed') throw new Error(current.processing.error || 'Media processing failed.');
-      if (Date.now() - started > PROCESSING_GIVE_UP_MS)
-        throw new Error('Processing is taking longer than usual. Your file is safe. Choose it again in a few minutes to attach it.');
-      await pause(3000, signal);
-      current = await apiRequest<Upload>(`/uploads/${first.id}`, { auth: true, signal });
-    }
-    return current;
-  }
-
   async function run(chosen: File) {
     if (limit && chosen.size > limit) {
       setPhase('error');
@@ -607,16 +601,10 @@ export function UploadControl({
     setPhase('uploading');
     setProgress(0);
     setMessage('');
-    setPoster('');
     try {
-      let up = await uploadFile(chosen, purpose, resourceId, c.signal, setProgress);
+      const up = await uploadFile(chosen, purpose, resourceId, c.signal, setProgress);
       if (up.processing?.status === 'failed') throw new Error(up.processing.error || 'Media processing failed.');
-      if (up.processing && up.processing.status !== 'ready') {
-        setPhase('processing');
-        up = await untilReady(up, c.signal);
-      }
       if (!['uploaded', 'ready'].includes(up.status)) throw new Error('The file has not finished uploading.');
-      setPoster(up.processing?.thumbnailUrl ?? '');
       await onAttach(up.id);
       setPhase('attached');
       setMessage('');
@@ -640,7 +628,14 @@ export function UploadControl({
     void run(next);
   }
 
-  const busy = phase === 'uploading' || phase === 'processing';
+  const busy = phase === 'uploading';
+  // a long video takes a while to send; closing the tab would throw it away
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [busy]);
   const percent = Math.round(progress);
   return (
     <section className={s.upload}>
@@ -656,7 +651,7 @@ export function UploadControl({
           : 'Downloadable resource'}
       </h3>
       <p className={s.hint}>
-        {purpose === 'lesson_video' ? 'Choose the video learners will watch. Keep this page open while it uploads. When processing finishes, the video is attached to this lesson automatically.' : purpose === 'lesson_document' ? 'Choose the reading material for this lesson. It will be attached after upload and processing.' : purpose === 'lesson_resource' ? 'Choose an extra file learners can download alongside the lesson.' : 'Choose a file below. It will be attached when upload and processing are complete.'}
+        {purpose === 'lesson_video' ? 'Choose the video learners will watch (MP4 or MOV). Keep this page open until the upload finishes. It is then attached to this lesson and converted for smooth playback, which you do not need to wait for.' : purpose === 'lesson_document' ? 'Choose the reading material for this lesson. It will be attached after upload.' : purpose === 'lesson_resource' ? 'Choose an extra file learners can download alongside the lesson.' : 'Choose a file below. It will be attached when the upload is complete.'}
       </p>
 
       {file && (isImage || isVideo) && preview ? (
@@ -665,7 +660,7 @@ export function UploadControl({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="Preview of the chosen image" />
           ) : (
-            <video src={preview} poster={poster || undefined} controls muted playsInline preload="metadata" aria-label="Preview of the chosen video" />
+            <video src={preview} controls muted playsInline preload="metadata" aria-label="Preview of the chosen video" />
           )}
         </div>
       ) : null}
@@ -690,20 +685,9 @@ export function UploadControl({
         </div>
       )}
 
-      {phase === 'processing' && (
-        <div className={s.uploadStatus} role="status" aria-live="polite">
-          <p className={s.working}>
-            <span className={s.spinner} aria-hidden="true" /> Upload complete. Processing your {noun}. This can take a few minutes. It attaches by itself when ready, so you can keep this page open.
-          </p>
-          <button type="button" className={s.quiet} onClick={() => controller.current?.abort()}>
-            Stop waiting
-          </button>
-        </div>
-      )}
-
       {phase === 'attached' && (
         <p className={s.ok} role="status">
-          ✓ Attached. {isVideo ? 'Learners can watch this video.' : isImage ? 'This image is now the course cover.' : 'This file is ready.'}
+          ✓ Attached. {isVideo ? 'The video is now being converted. Its progress shows beside the lesson, and you can leave this page.' : isImage ? 'This image is now the course cover.' : 'This file is ready.'}
         </p>
       )}
 

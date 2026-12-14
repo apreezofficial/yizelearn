@@ -1,0 +1,22 @@
+.player { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #000; --media-primary-color: #fff; --media-secondary-color: rgb(16 18 22 / .85); --media-control-background: transparent; --media-control-hover-background: rgb(255 255 255 / .16); --media-range-bar-color: #F0B74A; }
+.player hls-video { width: 100%; height: 100%; object-fit: contain; }
+/* menus sit above the progress bar and need their own panel, or the video shows through and clicks fall past them */
+.player media-settings-menu { z-index: 2; min-width: 220px; border-radius: 10px; --media-menu-background: rgb(16 18 22 / .94); }
+.player media-time-range { width: 100%; }
+.space { flex: 1; }
+.player media-control-bar:last-of-type { background: linear-gradient(transparent, rgb(0 0 0 / .65)); }
+@media (max-width: 600px) { .player { border-radius: 0; } .player media-volume-range, .player media-pip-button { display: none; } }
+
+/* watch page: player and details, with the module's lessons beside them */
+.watch { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .watch { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.stage { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 16px; border-radius: 12px; background: #101216; color: #fff; text-align: center; }
+.title { margin: 14px 0 4px; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.25; }
+.meta { margin: 0 0 14px; color: var(--muted); }
+.upNext { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.lessons { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); list-style: none; }
+.lessons li > * { display: block; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.lessons li:last-child > * { border-bottom: 0; }
+.lessons small { display: block; margin-top: 3px; color: var(--muted); }
+.playing { border-left: 4px solid #F0B74A; font-weight: 800; }
+.locked { opacity: .6; }

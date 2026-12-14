@@ -71,10 +71,7 @@
 .uploadStatus p { margin: 8px 0; font-size: 14px; line-height: 1.6; }
 .bar { height: 12px; overflow: hidden; border-radius: 999px; background: var(--blue50); border: 1px solid var(--sand-line); }
 .bar span { display: block; height: 100%; border-radius: 999px; background: var(--blue700); transition: width .25s ease; }
-.working { display: flex; align-items: flex-start; gap: 10px; }
-.spinner { flex: none; width: 18px; height: 18px; margin-top: 3px; border: 3px solid var(--blue50); border-top-color: var(--blue700); border-radius: 50%; animation: uploadSpin .8s linear infinite; }
-@keyframes uploadSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .bar span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
 .ok { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: #e7f6ec; color: #14532d; font-weight: 600; font-size: 14px; }
 .err { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #fdecea; color: #7a1f17; font-size: 14px; line-height: 1.6; }
 .err p { margin: 0 0 8px; }

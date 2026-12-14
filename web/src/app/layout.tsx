@@ -37,5 +37,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" className={`${sans.variable} ${logo.variable}`}><body><ScrollReset/><GoogleAnalytics/><RealtimeNotifications/><Suspense fallback={null}><FirebasePush/></Suspense><SiteSchema/>{children}<Suspense fallback={null}><Help /></Suspense><CookieConsent /><PrefsHost /><Translator /></body></html>;
+  return <html lang="en" className={`${sans.variable} ${logo.variable}`}><body><ScrollReset/><Suspense fallback={null}><GoogleAnalytics/></Suspense><RealtimeNotifications/><Suspense fallback={null}><FirebasePush/></Suspense><SiteSchema/>{children}<Suspense fallback={null}><Help /></Suspense><CookieConsent /><PrefsHost /><Translator /></body></html>;
 }
