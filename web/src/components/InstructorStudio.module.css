@@ -55,3 +55,26 @@
  .studio :global(.support-form) > button { width: 100%; }
  .readiness { padding: 20px; }
 }
+
+/* Upload control */
+.drop { display: grid; gap: 4px; place-items: center; text-align: center; margin-top: 14px; padding: 22px 16px; border: 2px dashed var(--sand-line); border-radius: 14px; background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
+.drop:hover, .dropOver { border-color: var(--blue700); background: var(--blue50); }
+.drop:focus-within { outline: 2px solid var(--blue700); outline-offset: 2px; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.drop strong { font-size: 15px; color: var(--blue900); }
+.drop small { color: var(--muted); font-size: 12px; }
+.preview { margin-top: 14px; overflow: hidden; border: 1px solid var(--sand-line); border-radius: 12px; background: #0b1220; }
+.preview img, .preview video { display: block; width: 100%; max-height: 320px; object-fit: contain; }
+.fileRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin: 10px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.fileRow span { color: var(--muted); font-size: 12px; }
+.uploadStatus { margin-top: 12px; }
+.uploadStatus p { margin: 8px 0; font-size: 14px; line-height: 1.6; }
+.bar { height: 12px; overflow: hidden; border-radius: 999px; background: var(--blue50); border: 1px solid var(--sand-line); }
+.bar span { display: block; height: 100%; border-radius: 999px; background: var(--blue700); transition: width .25s ease; }
+.working { display: flex; align-items: flex-start; gap: 10px; }
+.spinner { flex: none; width: 18px; height: 18px; margin-top: 3px; border: 3px solid var(--blue50); border-top-color: var(--blue700); border-radius: 50%; animation: uploadSpin .8s linear infinite; }
+@keyframes uploadSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .bar span { transition: none; } }
+.ok { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: #e7f6ec; color: #14532d; font-weight: 600; font-size: 14px; }
+.err { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #fdecea; color: #7a1f17; font-size: 14px; line-height: 1.6; }
+.err p { margin: 0 0 8px; }
