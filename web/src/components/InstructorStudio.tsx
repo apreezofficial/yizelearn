@@ -544,6 +544,16 @@ function LessonEditor({
     </>
   );
 }
+type UploadPhase = 'idle' | 'uploading' | 'processing' | 'attached' | 'error';
+const sizeLabel = (n: number) =>
+  n >= 1048576 ? `${(n / 1048576).toFixed(n >= 10485760 ? 0 : 1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Cancelled', 'AbortError')); }, { once: true });
+  });
+const PROCESSING_GIVE_UP_MS = 20 * 60 * 1000;
+
 export function UploadControl({
   purpose,
   resourceId,
@@ -554,28 +564,84 @@ export function UploadControl({
   onAttach: (id: string) => Promise<void>;
 }) {
   const config = useApi<AppConfig>('/config', false);
-  const [upload, setUpload] = useState<Upload | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
+  const [poster, setPoster] = useState('');
+  const [phase, setPhase] = useState<UploadPhase>('idle');
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState('');
+  const [over, setOver] = useState(false);
   const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
-  async function attach(value: Upload) {
-    setUpload(value);
-    if (value.processing?.status === 'failed')
-      throw new Error(value.processing.error || 'Media processing failed.');
-    if (value.processing && !['ready'].includes(value.processing.status)) {
-      setMessage(
-        'Your file is uploaded. Processing is still running. Check again before attaching it.',
-      );
+  const previewUrl = useRef('');
+  useEffect(() => () => { controller.current?.abort(); if (previewUrl.current) URL.revokeObjectURL(previewUrl.current); }, []);
+
+  const isImage = purpose === 'course_thumbnail';
+  const isVideo = purpose === 'lesson_video';
+  const accept = purpose === 'csv_import' ? '.csv,text/csv' : isImage ? 'image/*' : isVideo ? 'video/*' : undefined;
+  const limit = isVideo ? config.data?.limits?.videoBytes : isImage ? config.data?.limits?.imageBytes : undefined;
+  const noun = isVideo ? 'video' : isImage ? 'image' : 'file';
+
+  /** Keeps asking the server until the video has been processed, so nobody has to click "check again". */
+  async function untilReady(first: Upload, signal: AbortSignal): Promise<Upload> {
+    let current = first;
+    const started = Date.now();
+    while (current.processing && current.processing.status !== 'ready') {
+      if (current.processing.status === 'failed') throw new Error(current.processing.error || 'Media processing failed.');
+      if (Date.now() - started > PROCESSING_GIVE_UP_MS)
+        throw new Error('Processing is taking longer than usual. Your file is safe. Choose it again in a few minutes to attach it.');
+      await pause(3000, signal);
+      current = await apiRequest<Upload>(`/uploads/${first.id}`, { auth: true, signal });
+    }
+    return current;
+  }
+
+  async function run(chosen: File) {
+    if (limit && chosen.size > limit) {
+      setPhase('error');
+      setMessage(`This ${noun} is ${sizeLabel(chosen.size)}. The limit is ${sizeLabel(limit)}. Choose a smaller one.`);
       return;
     }
-    if (!['uploaded', 'ready'].includes(value.status))
-      throw new Error('The file has not finished uploading.');
-    await onAttach(value.id);
-    setUpload(null);
-    setMessage('File attached successfully.');
+    controller.current?.abort();
+    const c = new AbortController();
+    controller.current = c;
+    setPhase('uploading');
+    setProgress(0);
+    setMessage('');
+    setPoster('');
+    try {
+      let up = await uploadFile(chosen, purpose, resourceId, c.signal, setProgress);
+      if (up.processing?.status === 'failed') throw new Error(up.processing.error || 'Media processing failed.');
+      if (up.processing && up.processing.status !== 'ready') {
+        setPhase('processing');
+        up = await untilReady(up, c.signal);
+      }
+      if (!['uploaded', 'ready'].includes(up.status)) throw new Error('The file has not finished uploading.');
+      setPoster(up.processing?.thumbnailUrl ?? '');
+      await onAttach(up.id);
+      setPhase('attached');
+      setMessage('');
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') {
+        setPhase('idle');
+        setMessage('Cancelled. Nothing was attached.');
+      } else {
+        setPhase('error');
+        setMessage(e instanceof Error ? e.message : 'Upload failed. Please try again.');
+      }
+    }
   }
+
+  function choose(next: File | undefined) {
+    if (!next) return;
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+    previewUrl.current = isImage || isVideo ? URL.createObjectURL(next) : '';
+    setPreview(previewUrl.current);
+    setFile(next);
+    void run(next);
+  }
+
+  const busy = phase === 'uploading' || phase === 'processing';
+  const percent = Math.round(progress);
   return (
     <section className={s.upload}>
       <h3>
@@ -590,92 +656,87 @@ export function UploadControl({
           : 'Downloadable resource'}
       </h3>
       <p className={s.hint}>
-        {purpose === 'lesson_video' ? 'Choose the video learners will watch. Keep this page open while it uploads. When processing finishes, the video is attached to this lesson.' : purpose === 'lesson_document' ? 'Choose the reading material for this lesson. It will be attached after upload and processing.' : purpose === 'lesson_resource' ? 'Choose an extra file learners can download alongside the lesson.' : 'Choose a file below. It will be attached when upload and processing are complete.'}
+        {purpose === 'lesson_video' ? 'Choose the video learners will watch. Keep this page open while it uploads. When processing finishes, the video is attached to this lesson automatically.' : purpose === 'lesson_document' ? 'Choose the reading material for this lesson. It will be attached after upload and processing.' : purpose === 'lesson_resource' ? 'Choose an extra file learners can download alongside the lesson.' : 'Choose a file below. It will be attached when upload and processing are complete.'}
       </p>
-      <input
-        type="file"
-        aria-label={`Choose ${purpose.replaceAll('_', ' ')}`}
-        disabled={busy}
-        accept={
-          purpose === 'csv_import'
-            ? '.csv,text/csv'
-            : purpose === 'course_thumbnail'
-            ? 'image/*'
-            : purpose === 'lesson_video'
-            ? 'video/*'
-            : undefined
-        }
-        onChange={async e => {
-          const file = e.currentTarget.files?.[0];
-          if (!file) return;
-          const limits = config.data?.limits;
-          const max =
-            purpose === 'lesson_video'
-              ? limits?.videoBytes
-              : purpose === 'course_thumbnail'
-              ? limits?.imageBytes
-              : undefined;
-          if (max && file.size > max) {
-            setMessage('This file exceeds the allowed upload size.');
-            return;
-          }
-          setBusy(true);
-          setMessage('');
-          setProgress(0);
-          controller.current?.abort();
-          controller.current = new AbortController();
-          try {
-            await attach(
-              await uploadFile(
-                file,
-                purpose,
-                resourceId,
-                controller.current.signal,
-                setProgress,
-              ),
-            );
-          } catch (e) {
-            setMessage(e instanceof Error ? e.message : 'Upload failed.');
-          } finally {
-            setBusy(false);
-          }
-        }}
-      />
-      {busy && (
-        <>
-          <progress max={100} value={progress} aria-label="Upload progress" />
-          <button
-            className={s.quiet}
-            onClick={() => controller.current?.abort()}
-          >
+
+      {file && (isImage || isVideo) && preview ? (
+        <div className={s.preview}>
+          {isImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Preview of the chosen image" />
+          ) : (
+            <video src={preview} poster={poster || undefined} controls muted playsInline preload="metadata" aria-label="Preview of the chosen video" />
+          )}
+        </div>
+      ) : null}
+
+      {file && (
+        <p className={s.fileRow}>
+          <strong>{file.name}</strong> <span>{sizeLabel(file.size)}</span>
+        </p>
+      )}
+
+      {phase === 'uploading' && (
+        <div className={s.uploadStatus} role="status" aria-live="polite">
+          <div className={s.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Upload progress">
+            <span style={{ width: `${percent}%` }} />
+          </div>
+          <p>
+            Uploading {file ? `${sizeLabel((percent / 100) * file.size)} of ${sizeLabel(file.size)}` : ''} · {percent}%
+          </p>
+          <button type="button" className={s.quiet} onClick={() => controller.current?.abort()}>
             Cancel upload
           </button>
-        </>
+        </div>
       )}
-      {upload && !busy && (
-        <button
-          className={s.quiet}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await attach(
-                await apiRequest<Upload>(`/uploads/${upload.id}`, {
-                  auth: true,
-                }),
-              );
-            } catch (e) {
-              setMessage(
-                e instanceof Error ? e.message : 'Could not check processing.',
-              );
-            } finally {
-              setBusy(false);
-            }
-          }}
+
+      {phase === 'processing' && (
+        <div className={s.uploadStatus} role="status" aria-live="polite">
+          <p className={s.working}>
+            <span className={s.spinner} aria-hidden="true" /> Upload complete. Processing your {noun}. This can take a few minutes. It attaches by itself when ready, so you can keep this page open.
+          </p>
+          <button type="button" className={s.quiet} onClick={() => controller.current?.abort()}>
+            Stop waiting
+          </button>
+        </div>
+      )}
+
+      {phase === 'attached' && (
+        <p className={s.ok} role="status">
+          ✓ Attached. {isVideo ? 'Learners can watch this video.' : isImage ? 'This image is now the course cover.' : 'This file is ready.'}
+        </p>
+      )}
+
+      {phase === 'error' && (
+        <div className={s.err} role="alert">
+          <p>{message}</p>
+          {file && (!limit || file.size <= limit) && (
+            <button type="button" className={s.quiet} onClick={() => void run(file)}>
+              Try again
+            </button>
+          )}
+        </div>
+      )}
+
+      {!busy && (
+        <label
+          className={`${s.drop} ${over ? s.dropOver : ''}`}
+          onDragOver={e => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={e => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files?.[0]); }}
         >
-          Check processing and attach
-        </button>
+          <input
+            type="file"
+            aria-label={`Choose ${purpose.replaceAll('_', ' ')}`}
+            accept={accept}
+            onChange={e => { choose(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }}
+          />
+          <strong>{phase === 'attached' ? `Replace this ${noun}` : file ? `Choose a different ${noun}` : `Choose a ${noun} or drop it here`}</strong>
+          {limit ? <small>Up to {sizeLabel(limit)}</small> : null}
+        </label>
       )}
-      {message && <p role="status">{message}</p>}
+
+      {phase === 'idle' && message && <p role="status">{message}</p>}
     </section>
   );
 }
