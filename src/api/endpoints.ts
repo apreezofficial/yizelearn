@@ -82,9 +82,19 @@ export const cartApi = {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Learning
+export type PlaybackInfo = {
+  lessonId: string;
+  hlsUrl: string;
+  expiresAt: string;
+  durationSec: number;
+  resumePositionSec: number;
+  cookies?: {name: string; value: string; domain: string; path: string; expiresAt: string}[];
+};
+
 export const learningApi = {
   home: () => request<ApiHomeFeed>('/me/home'),
   enrollments: (status?: 'in_progress' | 'completed') => request<Page<ApiEnrollment>>(`/me/enrollments${qs({limit: 100, status})}`),
+  playback: (lessonId: string) => request<PlaybackInfo>(`/lessons/${lessonId}/playback`, {anonymous: !session.isSignedIn()}),
   // Legacy names kept for the lesson screens that will be wired next.
   lesson: (_courseId: string, lessonId: string) => request<Lesson>(`/lessons/${lessonId}`),
   completeLesson: (_courseId: string, lessonId: string) => request<void>(`/lessons/${lessonId}/complete`, {method: 'POST'}),
@@ -173,5 +183,73 @@ export const gradingApi = { queue: () => request<Paginated<AssignmentSubmission>
 export const usersApi = { list: (page = 1) => request<Paginated<User>>(`/users?page=${page}`), get: (id: string) => request<User>(`/users/${id}`), invite: (email: string, role: string) => request<void>('/users/invite', {method: 'POST', body: {email, role}}) };
 export const paymentsApi = { list: () => request<Paginated<Payment>>('/payments'), checkout: (courseId: string, method: string) => request<{reference: string}>('/payments/checkout', {method: 'POST', body: {courseId, method}}) };
 export const notificationsApi = { list: () => request<Paginated<{id: string; title: string; body: string; read: boolean}>>('/notifications'), markRead: (id: string) => request<void>(`/notifications/${id}/read`, {method: 'POST'}) };
+
+export type InstructorCourseItem = {id: string; title: string; status: string; lessonCount?: number; learnersCount?: number};
+export type DiscussionThreadItem = {
+  id: string;
+  lessonId: string;
+  courseId: string;
+  lessonTitle: string;
+  title: string | null;
+  body: string;
+  author: {id: string; fullName: string; initials: string; avatarUrl: string | null};
+  replyCount: number;
+  hasInstructorReply: boolean;
+  createdAt: string;
+  isMine: boolean;
+};
+export type DiscussionReplyItem = {
+  id: string;
+  body: string;
+  author: {id: string; fullName: string; initials: string; avatarUrl: string | null};
+  isInstructor: boolean;
+  isMe: boolean;
+  createdAt: string;
+};
+export type DiscussionThreadDetail = {thread: DiscussionThreadItem; replies: DiscussionReplyItem[]};
+export type AnnouncementItem = {
+  id: string;
+  title: string;
+  body: string;
+  audienceLabel: string;
+  status: string;
+  sendAt: string | null;
+  sentAt: string | null;
+  recipientCount: number;
+  createdAt: string;
+};
+export type LiveSessionItem = {
+  id: string;
+  courseId: string | null;
+  title: string;
+  provider: 'zoom' | 'bbb';
+  status: 'scheduled' | 'live' | 'ended' | 'cancelled';
+  startsAt: string;
+  durationMin: number;
+  capacity: number;
+  bookedCount: number;
+  seatsLeft: number;
+};
+
+export const instructorApi = {
+  courses: () => request<Page<InstructorCourseItem>>('/instructor/courses?limit=50'),
+  discussions: (params: {courseId?: string; unanswered?: boolean} = {}) =>
+    request<Page<DiscussionThreadItem>>(`/instructor/discussions${qs({limit: 30, courseId: params.courseId, unanswered: params.unanswered || undefined})}`),
+  discussion: (threadId: string) => request<DiscussionThreadDetail>(`/discussions/${encodeURIComponent(threadId)}`),
+  replyDiscussion: (threadId: string, body: string) =>
+    request<DiscussionReplyItem>(`/discussions/${encodeURIComponent(threadId)}/replies`, {method: 'POST', body: {body}}),
+  deleteReply: (threadId: string, replyId: string) =>
+    request<void>(`/discussions/${encodeURIComponent(threadId)}/replies/${encodeURIComponent(replyId)}`, {method: 'DELETE'}),
+  announcements: (status?: string) =>
+    request<Page<AnnouncementItem>>(`/instructor/announcements${qs({limit: 30, status})}`),
+  announcement: (id: string) => request<AnnouncementItem>(`/instructor/announcements/${encodeURIComponent(id)}`),
+  createAnnouncement: (payload: {courseId: string; title: string; body: string; sendAt?: string}) =>
+    request<AnnouncementItem>('/instructor/announcements', {method: 'POST', body: payload}),
+  liveSessions: () => request<Page<LiveSessionItem>>('/instructor/live-sessions?limit=30'),
+  createLiveSession: (payload: {title: string; courseId: string; kind: 'general' | 'revision_class'; startsAt: string; durationMin: number; capacity: number}) =>
+    request<LiveSessionItem>('/instructor/live-sessions', {method: 'POST', idempotent: true, body: payload}),
+  endLiveSession: (id: string) => request<void>(`/instructor/live-sessions/${encodeURIComponent(id)}/end`, {method: 'POST'}),
+  cancelLiveSession: (id: string) => request<void>(`/instructor/live-sessions/${encodeURIComponent(id)}/cancel`, {method: 'POST', body: {}}),
+};
 
 export type {ApiTokens};

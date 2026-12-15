@@ -6,6 +6,11 @@ import {useGlass} from './src/theme/system';
 import {ApiConnectionBanner} from './src/components/ApiConnectionBanner';
 import {InstructorDashboardScreen} from './src/screens/instructor/InstructorDashboardScreen';
 import {CoursesScreen} from './src/screens/instructor/CoursesScreen';
+import {
+  InstructorAnnouncementsScreen,
+  InstructorDiscussionsScreen,
+  InstructorLiveSessionsScreen,
+} from './src/screens/instructor/InstructorEngagementScreens';
 import {StudentHomeScreen} from './src/screens/student/StudentHomeScreen';
 import {AdminDashboardScreen} from './src/screens/admin/AdminDashboardScreen';
 import {CurriculumScreen, GradingScreen} from './src/screens/flows/CoreFlowScreens';
@@ -55,7 +60,7 @@ import {ScreenTransition} from './src/components/ScreenTransition';
 
 const C = {bg: '#FBFBF9', blue50: '#EFF5FC', blue100: '#DFEBF9', blue600: '#4F8BCD', blue700: '#2F6DB5', blue900: '#17335A', ink: '#242A36', muted: '#6F7785', line: '#E6E7E5', white: '#FFFFFF', yellow: '#F0B74A'};
 type Tab = 'Dashboard' | 'Courses' | 'Students' | 'Messages' | 'More';
-type Page = Tab | 'Setup' | 'Curriculum' | 'Lesson' | 'Player' | 'Quiz' | 'Result' | 'Checkout' | 'Receipt' | 'Grading' | 'Grade' | 'Certificates' | 'Notifications' | 'Landing' | 'Explore' | 'Course' | 'LessonPreview' | 'Cart' | 'Login' | 'SignUp' | 'Verify' | 'Forgot' | 'Sso' | 'Assessment' | 'Grades' | 'Conversation' | 'Help' | 'Soon' | 'Learning' | 'Inbox' | 'Account' | 'Onboarding' | 'Profile' | 'Payments' | 'Privacy' | 'Connected';
+type Page = Tab | 'Setup' | 'Curriculum' | 'Lesson' | 'Player' | 'Quiz' | 'Result' | 'Checkout' | 'Receipt' | 'Grading' | 'Grade' | 'Certificates' | 'Notifications' | 'Landing' | 'Explore' | 'Course' | 'LessonPreview' | 'Cart' | 'Login' | 'SignUp' | 'Verify' | 'Forgot' | 'Sso' | 'Assessment' | 'Grades' | 'Conversation' | 'Help' | 'Soon' | 'Learning' | 'Inbox' | 'Account' | 'Onboarding' | 'Profile' | 'Payments' | 'Privacy' | 'Connected' | 'InstructorDiscussions' | 'InstructorAnnouncements' | 'InstructorLiveSessions';
 // Account rows that open their own settings page.
 const settingsPages: Record<string, Page> = {'Profile': 'Profile', 'Edit profile': 'Profile', 'Payments and receipts': 'Payments', 'Privacy and data': 'Privacy', 'Connected accounts': 'Connected'};
 type Role = 'Guest' | 'Instructor' | 'Student' | 'Administrator';
@@ -84,7 +89,38 @@ function AdminHome({onInstructor}: {onInstructor: () => void}) { return <ScrollV
 function Grading({onBack, onGrade}: {onBack: () => void; onGrade: () => void}) { return <ScrollView contentContainerStyle={s.content}><Header title="Grading" back onBack={onBack} /><View style={s.chips}><Text style={[s.chip, s.chipActive, s.chipTextActive]}>Pending</Text><Text style={s.chip}>Graded</Text></View>{[['Assignment 1', 'Mercy Ibe, 2h ago', 'Pending'], ['Assignment 1', 'Chi Eze, 5h ago', 'Pending'], ['Assignment 1', 'Tunde Bello, 1d ago', 'Overdue'], ['Module 2 quiz', 'Ada Okafor, 2d ago', 'Graded']].map(x => <CardRow key={x[1]} title={x[0]} detail={x[1]} badge={x[2]} onPress={x[2] === 'Graded' ? undefined : onGrade} />)}</ScrollView>; }
 function Grade({onBack}: {onBack: () => void}) { return <ScrollView contentContainerStyle={s.content}><Header title="Grade submission" back onBack={onBack} /><View style={s.card}><Text style={s.cardTitle}>dashboard-final.xlsx</Text><Text style={s.muted}>Mercy Ibe · 2.4 MB</Text></View><View style={s.card}><Text style={s.cardTitle}>Similarity report</Text><Text style={s.resultScore}>12%</Text><Text style={s.muted}>View report</Text></View><Text style={s.intro}>Score</Text><View style={s.option}><Text style={s.optionText}>85 / 100</Text></View><Text style={s.intro}>Feedback</Text><View style={[s.card, s.feedback]}><Text style={s.muted}>Write feedback for the learner</Text></View><Button label="Save grade" onPress={onBack} /></ScrollView>; }
 function Notifications({onBack}: {onBack: () => void}) { return <ScrollView contentContainerStyle={s.content}><Header title="Notifications" back onBack={onBack} />{['Assignment 1 was graded', 'New lesson in Excel course', 'Your certificate is ready', 'Payment received'].map((x, i) => <CardRow key={x} title={x} detail={i + 1 + ' hours ago'} badge="New" />)}</ScrollView>; }
-function More({onStudent, onAdmin}: {onStudent: () => void; onAdmin: () => void}) { return <ScrollView contentContainerStyle={s.content}><Header title="More" />{['Discussions', 'Announcements', 'Live sessions', 'Certificate designer', 'Profile', 'Help centre'].map(x => <CardRow key={x} title={x} detail="Open section" />)}<Button label="Preview Student experience" onPress={onStudent} /><Button label="Preview Administrator experience" outline onPress={onAdmin} /></ScrollView>; }
+function More({
+  onStudent,
+  onAdmin,
+  onDiscussions,
+  onAnnouncements,
+  onLiveSessions,
+}: {
+  onStudent: () => void;
+  onAdmin: () => void;
+  onDiscussions: () => void;
+  onAnnouncements: () => void;
+  onLiveSessions: () => void;
+}) {
+  const rows: Array<{title: string; detail: string; onPress?: () => void}> = [
+    {title: 'Discussions', detail: 'Answer learner questions', onPress: onDiscussions},
+    {title: 'Announcements', detail: 'Send or schedule course updates', onPress: onAnnouncements},
+    {title: 'Live sessions', detail: 'Schedule and manage live classes', onPress: onLiveSessions},
+    {title: 'Certificate designer', detail: 'Manage certificates on web'},
+    {title: 'Profile', detail: 'Manage teaching profile'},
+    {title: 'Help centre', detail: 'Get support'},
+  ];
+  return (
+    <ScrollView contentContainerStyle={s.content}>
+      <Header title="More" />
+      {rows.map(x => (
+        <CardRow key={x.title} title={x.title} detail={x.detail} onPress={x.onPress} />
+      ))}
+      <Button label="Preview Student experience" onPress={onStudent} />
+      <Button label="Preview Administrator experience" outline onPress={onAdmin} />
+    </ScrollView>
+  );
+}
 
 const guestTabs: TabItem<Page>[] = [{key: 'Landing', label: 'Home', icon: 'home'}, {key: 'Explore', label: 'Explore', icon: 'search'}, {key: 'Cart', label: 'Cart', icon: 'cart'}, {key: 'Login', label: 'Log in', icon: 'user'}];
 const studentTabs: TabItem<Page>[] = [{key: 'Dashboard', label: 'Home', icon: 'home'}, {key: 'Learning', label: 'Learning', icon: 'book'}, {key: 'Explore', label: 'Explore', icon: 'search'}, {key: 'Inbox', label: 'Messages', icon: 'message'}, {key: 'Account', label: 'Account', icon: 'user'}];
@@ -166,6 +202,13 @@ function AppContent() {
   // Flow A1: buying needs an account, so guests sign in first; signed-in learners add to cart.
   const enrol = () => {
     if (!course) return;
+    if (role === 'Instructor' || role === 'Administrator') {
+      Alert.alert(
+        'Learner account required',
+        `You are signed in as ${role === 'Instructor' ? 'an instructor' : 'an administrator'}. Course enrolment and cart are for learner accounts.`,
+      );
+      return;
+    }
     setCartFrom(page);
     if (role === 'Guest') { setCart(list => (list.includes(course.id) ? list : [...list, course.id])); needSignIn('Cart'); return; }
     if (!isUuid(course.id)) { setCart(list => (list.includes(course.id) ? list : [...list, course.id])); nav('Cart'); return; }
@@ -253,7 +296,8 @@ function AppContent() {
     : page === 'Explore' ? <ExploreScreen courses={courses} categories={catalog.categories} browse={browse} onBrowse={setBrowse} onCourse={openCourse} />
     : courseGone ? <CourseUnavailableScreen onBack={() => nav(courseFrom)} onBrowse={() => nav('Explore')} onSupport={openReport} />
     : courseLoading ? loadingView
-    : page === 'Course' && course ? <CourseScreen key={course.id} course={course} modules={detail.modules} reviews={detail.reviews} breakdown={detail.breakdown} loading={detail.loading} saved={isSaved} onBack={() => nav(courseFrom)} onToggleSave={toggleSave} onPreview={() => nav('LessonPreview')} onEnrol={enrol} />
+    : page === 'Course' && course ? <CourseScreen key={course.id} course={course} modules={detail.modules} reviews={detail.reviews} breakdown={detail.breakdown} loading={detail.loading} saved={isSaved} onBack={() => nav(courseFrom)} onToggleSave={toggleSave} onPreview={() => {}} onEnrol={enrol} />
+    : page === 'Cart' && (role === 'Instructor' || role === 'Administrator') ? <Pending title="Learner section" message={`You are signed in as ${role === 'Instructor' ? 'an instructor' : 'an administrator'}, so you cannot access the learner cart here.`} actionLabel="Return to workspace" onAction={() => reset('Dashboard')} onBack={() => reset('Dashboard')} />
     : page === 'Cart' ? <CartScreen items={cartItems} savedForLater={savedForLater} promo={promo} totals={serverCart ? totals : undefined} onApplyPromo={applyPromo} onPromo={changePromo} onRemove={removeFromCart} onCourse={openCourse} onCheckout={startCheckout} onBrowse={() => nav('Explore')} onBack={role === 'Guest' ? undefined : () => nav(cartFrom)} />
       : page === 'Login' ? <LoginScreen onBack={() => nav(afterAuth === 'Dashboard' ? 'Landing' : 'Cart')} onSignUp={() => nav('SignUp')} onSso={() => nav('Sso')} onForgot={() => nav('Forgot')} onSignedIn={signedIn} onNeedsEmailCode={email => { setPending({email}); nav('Verify'); }} onTwoStep={challenge => { setPending({email: '', challenge}); nav('Verify'); }} />
     : page === 'SignUp' ? <SignUpScreen onBack={() => nav('Login')} onLogin={() => nav('Login')} onSent={(email, name) => { setPending({email, name}); nav('Verify'); }} />
@@ -266,7 +310,7 @@ function AppContent() {
     : role === 'Guest' ? <Pending title="Log in to continue" message="Log in with your email to keep going." actionLabel="Log in" onAction={() => needSignIn('Dashboard')} />
     : role === 'Student' ? page === 'Help' ? <HelpCentreScreen onBack={() => nav('Account')} /> : page === 'Profile' ? <ProfileScreen onBack={() => nav('Account')} /> : page === 'Payments' ? <PaymentsScreen onBack={() => nav('Account')} /> : page === 'Privacy' ? <PrivacyScreen onBack={() => nav('Account')} /> : page === 'Connected' ? <ConnectedAccountsScreen onBack={() => nav('Account')} /> : page === 'Soon' ? <Pending title={soonTitle} message="This section is waiting on its design." actionLabel="Back to account" onAction={() => nav('Account')} onBack={() => nav('Account')} /> : page === 'Grades' ? <GradesScreen onBack={() => nav('Account')} onAssessment={() => nav('Assessment')} onCourses={() => nav('Learning')} /> : page === 'Assessment' ? <AssessmentScreen onBack={() => nav('Grades')} /> : page === 'Conversation' ? <ConversationScreen conversationId={thread} onBack={() => nav('Inbox')} /> : page === 'Quiz' ? <QuizQuestionScreen onBack={() => nav('Player')} onNext={() => nav('Result')} /> : page === 'Checkout' ? <PaymentCheckoutScreen courseCount={cartItems.length} total={totals.total} onBack={() => nav('Cart')} onPaid={paymentConfirmed} initialOrder={order?.status === 'pending' ? order : undefined} onOrderChange={setOrder} onSupport={openReport} /> : page === 'Notifications' ? <NotificationsScreen onBack={() => goBack('Dashboard')} /> : page === 'Player' ? <CoursePlayerScreen onBack={() => nav('Dashboard')} onQuiz={() => nav('Quiz')} onReport={openReport} /> : page === 'Result' ? <ResultScreen onBack={() => nav('Dashboard')} onContinue={() => nav('Player')} onReview={() => nav('Quiz')} /> : page === 'Receipt' && order ? <PaymentReceivedScreen order={order} onStartLearning={() => nav('Dashboard')} /> : page === 'Certificates' ? <CertificatesScreen onBack={() => nav('Account')} onLearn={() => nav('Learning')} /> : page === 'Learning' ? <MyCourseScreen enrolments={learning.enrolments} wishlist={wishlist} onOpen={openCourse} onExplore={() => nav('Explore')} /> : page === 'Inbox' ? <MessagesScreen onOpen={id => { setThread(id); nav('Conversation'); }} onExplore={() => nav('Explore')} /> : page === 'Account' ? <AccountScreen onGrades={() => nav('Grades')} onCertificates={() => nav('Certificates')} onNotifications={() => nav('Notifications')} onHelp={() => nav('Help')} onSoon={title => { if (settingsPages[title]) { nav(settingsPages[title]); return; } setSoonTitle(title); nav('Soon'); }} onLogout={() => setLogoutOpen(true)} onReport={openReport} /> : <StudentHomeScreen recommended={learning.recommended.length ? learning.recommended : courses} categories={catalog.categories} continueLearning={learning.continueLearning} loading={learning.loading} hasUnread={learning.hasUnread} onResume={resumeLearning} onExplore={() => nav('Explore')} onCourse={openCourse} onNotifications={() => nav('Notifications')} />
     : role === 'Administrator' ? <AdminDashboardScreen onInstructor={() => {setRole('Instructor'); nav('Dashboard');}} />
-    : page === 'Grading' ? <GradingScreen onBack={() => nav('Dashboard')} onGrade={() => nav('Grade')} /> : page === 'Grade' ? <Grade onBack={() => nav('Grading')} /> : page === 'Courses' ? <CoursesScreen onSetup={() => nav('Setup')} /> : page === 'Students' ? <Students /> : page === 'Messages' ? <Messages /> : page === 'More' ? <More onStudent={() => {setRole('Student'); nav('Dashboard');}} onAdmin={() => {setRole('Administrator'); nav('Dashboard');}} /> : page === 'Setup' ? <Setup onBack={() => nav('Courses')} onCurriculum={() => nav('Curriculum')} /> : page === 'Curriculum' ? <CurriculumScreen onBack={() => nav('Setup')} onLesson={() => nav('Lesson')} /> : page === 'Lesson' ? <Lesson onBack={() => nav('Curriculum')} /> : <InstructorDashboardScreen onOpenGrading={() => nav('Grading')} />;
+    : page === 'Grading' ? <GradingScreen onBack={() => nav('Dashboard')} onGrade={() => nav('Grade')} /> : page === 'Grade' ? <Grade onBack={() => nav('Grading')} /> : page === 'Courses' ? <CoursesScreen onSetup={() => nav('Setup')} /> : page === 'Students' ? <Students /> : page === 'Messages' ? <Messages /> : page === 'InstructorDiscussions' ? <InstructorDiscussionsScreen onBack={() => nav('More')} /> : page === 'InstructorAnnouncements' ? <InstructorAnnouncementsScreen onBack={() => nav('More')} /> : page === 'InstructorLiveSessions' ? <InstructorLiveSessionsScreen onBack={() => nav('More')} /> : page === 'More' ? <More onStudent={() => {setRole('Student'); nav('Dashboard');}} onAdmin={() => {setRole('Administrator'); nav('Dashboard');}} onDiscussions={() => nav('InstructorDiscussions')} onAnnouncements={() => nav('InstructorAnnouncements')} onLiveSessions={() => nav('InstructorLiveSessions')} /> : page === 'Setup' ? <Setup onBack={() => nav('Courses')} onCurriculum={() => nav('Curriculum')} /> : page === 'Curriculum' ? <CurriculumScreen onBack={() => nav('Setup')} onLesson={() => nav('Lesson')} /> : page === 'Lesson' ? <Lesson onBack={() => nav('Curriculum')} /> : <InstructorDashboardScreen onOpenGrading={() => nav('Grading')} />;
   const publicTabs = role === 'Guest' ? guestTabs : role === 'Student' ? studentTabs : undefined;
   const isPublic = publicTabs !== undefined;
   const showPublicTabs = !(['Login', 'SignUp', 'Verify', 'Forgot', 'Sso'] as Page[]).includes(page) && publicTabs?.some(t => t.key === page);

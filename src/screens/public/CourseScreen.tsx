@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View, type LayoutRectangle, type ScrollViewInstance} from 'react-native';
 import type {Course, Lesson, Module} from '../../api/types';
 import {EnrolBar, Rating, RoundButton, Stars} from '../../components/Catalog';
+import {CoursePreviewSheet} from '../../components/CoursePreviewSheet';
 import {Icon, type IconName} from '../../components/Icon';
 import {TitleBar} from '../../components/Layout';
 import {ModuleList} from '../../components/ModuleList';
@@ -25,6 +26,7 @@ export function CourseUnavailableScreen({onBack, onBrowse, onSupport}: {onBack: 
 
 export function CourseScreen({course, modules, reviews, breakdown, loading, saved, onBack, onToggleSave, onPreview, onEnrol}: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
+  const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null);
   const [tabLayouts, setTabLayouts] = useState<Partial<Record<Tab, LayoutRectangle>>>({});
   const indicator = useRef({x: new Animated.Value(0), w: new Animated.Value(0)}).current;
   const content = useRef(new Animated.Value(1)).current;
@@ -33,6 +35,11 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
   const tabsY = useRef(0);
   const initials = (course.instructorName || '?').split(' ').map(p => p[0]).join('').slice(0, 2);
   const lessons = modules.reduce((n, m) => n + m.lessons.length, 0);
+  const previewLessons = modules.flatMap(m => m.lessons).filter(l => l.preview);
+  const openPreview = (lesson: Lesson) => {
+    setPreviewLesson(lesson);
+    onPreview(lesson);
+  };
 
   // Hero shapes settle into place when the page opens.
   useEffect(() => { Animated.timing(hero, {toValue: 1, duration: motion.slow, easing: outExpo, useNativeDriver: true}).start(); }, [hero]);
@@ -67,6 +74,18 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
         <Animated.View style={[styles.dot, shape(0.3, 50)]} />
         <RoundButton icon="back" onPress={onBack} style={styles.heroLeft} label="Back" />
         <RoundButton icon={saved ? 'heartFilled' : 'heart'} color={saved ? colors.danger : colors.ink} onPress={onToggleSave} style={styles.heroRight} label={saved ? 'Remove from wishlist' : 'Save to wishlist'} />
+        {previewLessons[0] && (
+          <Pressable
+            onPress={() => openPreview(previewLessons[0])}
+            style={({pressed}) => [styles.previewPill, pressed && {opacity: 0.85}]}
+            accessibilityRole="button"
+            accessibilityLabel="Preview this course">
+            <View style={styles.previewPlayCircle}>
+              <Icon name="play" size={14} color={colors.blue900} />
+            </View>
+            <Text style={[font, styles.previewPillText]}>Preview this course</Text>
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.head}>
@@ -100,7 +119,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
         </>}
         {tab === 'Curriculum' && <>
           <Text style={[font, styles.summary]}>{loading && !modules.length ? 'Loading the curriculum…' : `${modules.length} modules · ${lessons} lessons · ${formatDuration(course.durationMinutes)}`}</Text>
-          <ModuleList modules={modules} onPreview={onPreview} />
+          <ModuleList modules={modules} onPreview={openPreview} />
         </>}
         {tab === 'Reviews' && <>
           <View style={styles.score}>
@@ -116,6 +135,13 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
       </Animated.View>
     </ScrollView>
     <EnrolBar price={course.price} onEnrol={onEnrol} />
+    <CoursePreviewSheet
+      visible={!!previewLesson}
+      courseTitle={course.title}
+      lessons={previewLessons}
+      initialLessonId={previewLesson?.id}
+      onClose={() => setPreviewLesson(null)}
+    />
   </View>;
 }
 
@@ -133,6 +159,9 @@ const styles = StyleSheet.create({
   dot: {position: 'absolute', left: '30%', top: 140, width: 52, height: 52, borderRadius: 26, backgroundColor: colors.blue700},
   heroLeft: {position: 'absolute', left: 16, top: 16},
   heroRight: {position: 'absolute', right: 16, top: 16},
+  previewPill: {position: 'absolute', bottom: 16, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(20, 31, 51, 0.86)'},
+  previewPlayCircle: {width: 28, height: 28, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingLeft: 2},
+  previewPillText: {fontSize: type.small, color: colors.white, fontFamily: fonts.bold},
   head: {paddingHorizontal: spacing.screen, paddingTop: 20},
   title: {fontSize: type.title, lineHeight: 32, color: colors.ink, fontFamily: fonts.display, marginBottom: 10},
   instructor: {flexDirection: 'row', alignItems: 'center', marginTop: 16, gap: 10},
