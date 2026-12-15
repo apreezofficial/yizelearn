@@ -10,17 +10,18 @@ import {CourseCard} from './CourseCard';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
 import s from './DashboardPage.module.css';
 import grid from './LearnerDashboard.module.css';
+import ws from './Workspace.module.css';
 
 export function LiveHome() {
  const q=useApi<HomeFeed>('/me/home');
  return <AccountFrame title={q.data ? `Hi, ${q.data.greetingName}`:'Your learning'}>{!q.data?<ApiState {...q}/>:<>
- <Link href="/dashboard/notifications">Notifications ({q.data.unreadNotifications})</Link>
- <h2>Continue learning</h2>{q.data.continueLearning?<section className={s.progressCard}><h3>{q.data.continueLearning.courseTitle}</h3><p>{q.data.continueLearning.lessonTitle}</p><progress max="100" value={q.data.continueLearning.progressPct}/><p>{q.data.continueLearning.progressPct}% complete</p><Link href={`/dashboard/courses/${q.data.continueLearning.enrollmentId}`}>Resume course →</Link></section>:<p>No courses in progress. <Link href="/courses">Find a course</Link>.</p>}
+ <Link className={ws.btnLink} href="/dashboard/notifications">Notifications ({q.data.unreadNotifications})</Link>
+ <h2>Continue learning</h2>{q.data.continueLearning?<section className={s.progressCard}><h3>{q.data.continueLearning.courseTitle}</h3><p>{q.data.continueLearning.lessonTitle}</p><progress max="100" value={q.data.continueLearning.progressPct}/><p>{q.data.continueLearning.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${q.data.continueLearning.enrollmentId}`}>Resume course →</Link></section>:<p>No courses in progress. <Link className={ws.btnCompact} href="/courses">Find a course →</Link></p>}
  <h2>Recommended for you</h2><div className={grid.courseGrid}>{q.data.recommended.map(c=><CourseCard key={c.id} course={toCourse(c)}/>)}</div>{!q.data.recommended.length&&<p>No recommendations available yet.</p>}</>}</AccountFrame>
 }
 export function LiveEnrollments() {
  const q=usePagedApi<Enrollment>('/me/enrollments?limit=20');
- return <AccountFrame title="My courses">{!q.data?<ApiState {...q}/>:<><div className={grid.courseGrid}>{q.items.map(e=><section className={s.progressCard} key={e.id}><h2>{e.course.title}</h2><p>{e.status.replaceAll('_',' ')} · {e.completedLessons} of {e.totalLessons} lessons</p><progress max="100" value={e.progressPct}/><p>{e.progressPct}% complete</p><Link href={`/dashboard/courses/${e.id}`}>Open course →</Link></section>)}</div>{!q.items.length&&<p>You have not enrolled in a course yet. <Link href="/courses">Browse courses</Link>.</p>}<MoreResults {...q}/></>}</AccountFrame>
+ return <AccountFrame title="My courses">{!q.data?<ApiState {...q}/>:<><div className={grid.courseGrid}>{q.items.map(e=><section className={s.progressCard} key={e.id}><h2>{e.course.title}</h2><p>{e.status.replaceAll('_',' ')} · {e.completedLessons} of {e.totalLessons} lessons</p><progress max="100" value={e.progressPct}/><p>{e.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${e.id}`}>Open course →</Link></section>)}</div>{!q.items.length&&<p>You have not enrolled in a course yet. <Link className={ws.btnCompact} href="/courses">Browse courses →</Link></p>}<MoreResults {...q}/></>}</AccountFrame>
 }
 export function LiveProfile() {
  const q=useApi<Me>('/me'); const prefs=useApi<NotificationPreferences>('/me/notification-preferences');

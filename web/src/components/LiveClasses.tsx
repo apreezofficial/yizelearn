@@ -1,5 +1,6 @@
 'use client';
 import {CustomSelect} from './CustomSelect';
+import {CustomDateTimeSelect} from './DateTimeSelect';
 import Link from 'next/link';
 import {useState} from 'react';
 import {ApiProblem, apiRequest, useSession} from '@/lib/session';
@@ -7,6 +8,7 @@ import {useApi, usePagedApi} from '@/lib/use-api';
 import type {Enrollment, JoinInfo} from '@/lib/api-contract';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
 import s from './DashboardPage.module.css';
+import ws from './Workspace.module.css';
 
 type LiveSession = {id: string; courseId: string | null; title: string; provider: 'zoom' | 'bbb'; status: 'scheduled' | 'live' | 'ended' | 'cancelled'; startsAt: string; durationMin: number; capacity: number; bookedCount: number; seatsLeft: number; instructor: {fullName: string}; myBooking: {id: string; status: string} | null};
 type Booking = {id: string; status: string; waitlistPosition: number | null; canCancel: boolean; session: LiveSession};
@@ -104,7 +106,7 @@ export function LearnerLive() {
     <h2>Classes you can book</h2>
     {!enrollments.data ? <ApiState {...enrollments} /> : <>
       {enrollments.items.map(e => <CourseClasses key={`${e.id}-${version}`} courseId={e.course.id} title={e.course.title} onBooked={changed} />)}
-      <p>{enrollments.items.length ? 'New classes from your courses appear here.' : <>Enroll in a course to see its live classes. <Link href="/courses">Find a course →</Link></>}</p>
+      <p>{enrollments.items.length ? 'New classes from your courses appear here.' : <>Enroll in a course to see its live classes. <Link className={ws.btnCompact} href="/courses">Find a course →</Link></>}</p>
       <MoreResults {...enrollments} />
     </>}
   </AccountFrame>;
@@ -130,7 +132,7 @@ function Schedule({courses, onDone}: {courses: {id: string; title: string}[]; on
     <label>Class title<input name="title" required minLength={3} maxLength={120} /></label>
     <label>Course<CustomSelect name="courseId" required defaultValue=""><option value="" disabled>Choose a course</option>{courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</CustomSelect></label>
     <label>Type<CustomSelect name="kind" defaultValue="general"><option value="general">Open class</option><option value="revision_class">Revision class (counts toward the certificate, 10 to 20 learners)</option></CustomSelect></label>
-    <label>Starts<input name="startsAt" type="datetime-local" required /></label>
+    <label>Starts<CustomDateTimeSelect name="startsAt" required aria-label="Class start date and time" /></label>
     <label>Length in minutes<input name="durationMin" type="number" required min={15} max={480} defaultValue={60} /></label>
     <label>Seats<input name="capacity" type="number" required min={1} max={200} defaultValue={20} /></label>
     <button className="primary" disabled={a.busy}>{a.busy ? 'Saving…' : 'Schedule class'}</button>

@@ -1,5 +1,6 @@
 'use client';
 import {CustomSelect} from './CustomSelect';
+import {CustomDateSelect} from './DateTimeSelect';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -103,11 +104,11 @@ function CohortList({ root }: { root: string }) {
           </label>
           <label>
             Start date
-            <input name="start" type="date" required />
+            <CustomDateSelect name="start" required aria-label="Cohort start date" />
           </label>
           <label>
             End date
-            <input name="end" type="date" required />
+            <CustomDateSelect name="end" required aria-label="Cohort end date" />
           </label>
           <label>
             Completion goal (%)
@@ -174,7 +175,9 @@ function CohortDetail({ id, root }: { id: string; root: string }) {
   }
   return (
     <>
-      <Link href={root}>← All cohorts</Link>
+      <div style={{ marginBottom: 18 }}>
+        <Link className={s.backBtn} href={root}>← All cohorts</Link>
+      </div>
       {!q.data ? (
         <ApiState {...q} />
       ) : (
@@ -351,10 +354,10 @@ function ReleaseEditor({
           </label>
           <label>
             Weekly schedule start date
-            <input
+            <CustomDateSelect
               name="start"
-              type="date"
               defaultValue={release.startDate ?? ''}
+              aria-label="Weekly schedule start date"
             />
           </label>
           <button disabled={busy}>Save release schedule</button>

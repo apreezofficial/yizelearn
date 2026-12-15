@@ -20,6 +20,10 @@ import { InstructorProfile } from './InstructorProfile';
 import { CohortWorkspace } from './CohortWorkspace';
 import { InstructorStudio } from './InstructorStudio';
 import { InstructorLive } from './LiveClasses';
+import {
+  InstructorAnnouncements,
+  InstructorDiscussions,
+} from './InstructorEngagement';
 import { InstructorApplications } from './InstructorApplications';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
 import s from './Workspace.module.css';
@@ -81,6 +85,10 @@ export function StaffWorkspace({
     return <InstructorProfile />;
   if (area === 'instructor' && segments[0] === 'live-sessions')
     return <InstructorLive />;
+  if (area === 'instructor' && segments[0] === 'discussions')
+    return <InstructorDiscussions threadId={segments[1]} />;
+  if (area === 'instructor' && segments[0] === 'announcements')
+    return <InstructorAnnouncements announcementId={segments[1]} />;
   if (area === 'admin' && segments[0] === 'instructor-applications')
     return <InstructorApplications />;
   if (area === 'admin' && segments[0] === 'cohorts')
@@ -94,7 +102,7 @@ export function StaffWorkspace({
       <AccountFrame area={area} title="Page not found">
         <div className={s.empty}>
           <strong>This workspace page does not exist.</strong>
-          <Link href={`/${area}`}>Back to overview →</Link>
+          <Link className={s.btnLink} href={`/${area}`}>Back to overview →</Link>
         </div>
       </AccountFrame>
     );
@@ -232,26 +240,29 @@ function StaffOverview({ area }: { area: StaffArea }) {
                   ? 'Review courses, help users and keep the platform running.'
                   : 'Return to your courses, support your learners and review their work.'}
               </p>
-              {(area === 'admin'
-                ? [
-                    ['/admin/users', 'Add a user'],
-                    ['/admin/invitations', 'Invite an instructor'],
-                    ['/admin/instructor-applications', 'Review instructor applications'],
-                    ['/admin/categories', 'Add course categories'],
-                    ['/admin/courses', 'Review courses'],
-                    ['/admin/support/tickets', 'Open support inbox'],
-                    ['/admin/users', 'Manage people'],
-                  ]
-                : [
-                    ['/instructor/courses', 'Manage courses'],
-                    ['/instructor/submissions', 'Review learner work'],
-                    ['/instructor/students', 'See your learners'],
-                  ]
-              ).map(([href, label]) => (
-                <p key={href}>
-                  <Link href={href}>{label} →</Link>
-                </p>
-              ))}
+              <div className={s.actionList}>
+                {(area === 'admin'
+                  ? [
+                      ['/admin/users', 'Add a user'],
+                      ['/admin/invitations', 'Invite an instructor'],
+                      ['/admin/instructor-applications', 'Review instructor applications'],
+                      ['/admin/categories', 'Add course categories'],
+                      ['/admin/courses', 'Review courses'],
+                      ['/admin/support/tickets', 'Open support inbox'],
+                    ]
+                  : [
+                      ['/instructor/courses', 'Manage courses'],
+                      ['/instructor/submissions', 'Review learner work'],
+                      ['/instructor/students', 'See your learners'],
+                      ['/instructor/discussions', 'Answer discussions'],
+                      ['/instructor/announcements', 'Send announcement'],
+                    ]
+                ).map(([href, label]) => (
+                  <Link key={href} className={s.btnLink} href={href}>
+                    {label} →
+                  </Link>
+                ))}
+              </div>
             </section>
           </div>
           {admin && admin.attention.length > 0 && (
@@ -260,7 +271,7 @@ function StaffOverview({ area }: { area: StaffArea }) {
               {admin.attention.map((item, i) => (
                 <p key={i}>
                   <strong>{item.title}</strong><br/>{item.subtitle}
-                  {item.target.kind === 'integrations' && <> <Link href="/admin/integrations">Review integrations →</Link></>}
+                  {item.target.kind === 'integrations' && <> <Link className={s.btnCompact} href="/admin/integrations">Review integrations →</Link></>}
                 </p>
               ))}
             </section>
@@ -360,7 +371,10 @@ function StaffList({
                       {config.detail && (
                         <td>
                           {typeof at(row, config.idPath ?? 'id') === 'string' && (
-                            <Link href={`${config.detail}/${encodeURIComponent(String(at(row, config.idPath ?? 'id')))}`}>
+                            <Link
+                              className={s.btnCompact}
+                              href={`${config.detail}/${encodeURIComponent(String(at(row, config.idPath ?? 'id')))}`}
+                            >
                               Open →
                             </Link>
                           )}
@@ -385,8 +399,8 @@ function StaffList({
                 : config.endpoint === '/admin/audit-logs' ? 'The backend has returned no audit events. Critical admin changes should be recorded here by the server.'
                 : config.endpoint === '/admin/support/tickets' ? 'Support tickets submitted by learners and instructors will appear here.'
                 : canCreate ? 'Use the action above to add your first record.' : 'The API returned no records for this section.'}
-              {!filter && config.endpoint === '/admin/courses' && <p><Link href="/admin/invitations">Invite an instructor →</Link></p>}
-              {!filter && config.endpoint === '/admin/payments' && <p><Link href="/admin/integrations/payments">Review payment setup →</Link></p>}
+              {!filter && config.endpoint === '/admin/courses' && <p><Link className={s.btnLink} href="/admin/invitations">Invite an instructor →</Link></p>}
+              {!filter && config.endpoint === '/admin/payments' && <p><Link className={s.btnLink} href="/admin/integrations/payments">Review payment setup →</Link></p>}
             </div>
           )}
           <MoreResults {...q} />
@@ -540,7 +554,7 @@ function StaffDetail({
       }
     >
       <div className={s.sectionHead}>
-        <Link href={config.endpoint}>
+        <Link className={s.backBtn} href={config.endpoint}>
           ← Back to {config.title.toLowerCase()}
         </Link>
       </div>
