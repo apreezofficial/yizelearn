@@ -84,8 +84,9 @@ function CourseClasses({courseId, title, onBooked}: {courseId: string; title: st
 }
 
 export function LearnerLive() {
-  const bookings = usePagedApi<Booking>('/me/bookings?upcoming=true&status=booked,waitlisted,attended&limit=20');
-  const enrollments = usePagedApi<Enrollment>('/me/enrollments?limit=20');
+  const isLearner = useSession()?.user.role === 'learner';
+  const bookings = usePagedApi<Booking>(isLearner ? '/me/bookings?upcoming=true&status=booked,waitlisted,attended&limit=20' : null);
+  const enrollments = usePagedApi<Enrollment>(isLearner ? '/me/enrollments?limit=20' : null);
   const [version, setVersion] = useState(0);
   const a = useAction();
   const changed = () => { bookings.reload(); setVersion(v => v + 1); };

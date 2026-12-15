@@ -25,11 +25,13 @@ export function AccountFrame({
   children,
   area = 'learner',
   description,
+  allowAnyRole = false,
 }: {
   title: string;
   children: React.ReactNode;
   area?: WorkspaceArea;
   description?: string;
+  allowAnyRole?: boolean;
 }) {
   const session = useSession();
   const path = usePathname();
@@ -81,7 +83,31 @@ export function AccountFrame({
     .join('')
     .slice(0, 2)
     .toUpperCase();
-  const allowed = area === 'learner' || session?.user.role === area;
+  const role = session?.user.role;
+  const effectiveArea: WorkspaceArea = allowAnyRole && role ? role : area;
+  const allowed = allowAnyRole || role === area;
+  const roleLabel =
+    role === 'instructor'
+      ? 'an instructor'
+      : role === 'admin'
+      ? 'an administrator'
+      : role === 'manager'
+      ? 'an institutional manager'
+      : 'a learner';
+  const roleWorkspaceName =
+    role === 'instructor'
+      ? 'instructor'
+      : role === 'admin'
+      ? 'admin'
+      : role === 'manager'
+      ? 'institution'
+      : 'learning';
+  const suggestedHref =
+    role === 'instructor' && path === '/dashboard/live'
+      ? '/instructor/live-sessions'
+      : role
+      ? landingForRole(role)
+      : '/dashboard';
   return (
     <div className={s.workspace}>
       {menu && (
@@ -113,12 +139,12 @@ export function AccountFrame({
         </Link>
         <div className={s.workspaceLabel}>
           <i />
-          {area} workspace
+          {effectiveArea} workspace
         </div>
         <p className={s.navHeading}>Workspace</p>
-        <nav className={s.nav} aria-label={`${area} navigation`}>
-          {workspaceLinks[area].map(link => {
-            const root = area === 'learner' ? '/dashboard' : `/${area}`;
+        <nav className={s.nav} aria-label={`${effectiveArea} navigation`}>
+          {workspaceLinks[effectiveArea].map(link => {
+            const root = effectiveArea === 'learner' ? '/dashboard' : `/${effectiveArea}`;
             const active =
               path === link.href ||
               (link.href !== root && path.startsWith(link.href + '/'));
@@ -182,11 +208,11 @@ export function AccountFrame({
           <div className={s.crumb}>
             Workspace <span>/</span>
             <b>
-              {area === 'learner'
+              {effectiveArea === 'learner'
                 ? 'My learning'
-                : area === 'admin'
+                : effectiveArea === 'admin'
                 ? 'Administration'
-                : area === 'manager'
+                : effectiveArea === 'manager'
                 ? 'Institution'
                 : 'Teaching'}
             </b>
@@ -210,21 +236,21 @@ export function AccountFrame({
           <div className={s.intro}>
             <div>
               <p className={s.eyebrow}>
-                {area === 'learner'
+                {effectiveArea === 'learner'
                   ? 'YOUR NEXT CHAPTER'
-                  : area === 'instructor'
+                  : effectiveArea === 'instructor'
                   ? 'TEACH WITH PURPOSE'
                   : 'PLATFORM OPERATIONS'}
               </p>
               <h1>{title}</h1>
-              <p>{description ?? ({Orders: 'Your purchases, payment updates and receipts, together in one place.', Certificates: 'Celebrate the skills you have earned. Download and share your achievements.', Wishlist: 'Keep the courses that caught your eye, ready for your next chapter.', 'Support tickets': 'A little help goes a long way. Follow your conversations with our support team.'} as Record<string,string>)[title] ?? descriptions[area]}</p>
+              <p>{description ?? ({Orders: 'Your purchases, payment updates and receipts, together in one place.', Certificates: 'Celebrate the skills you have earned. Download and share your achievements.', Wishlist: 'Keep the courses that caught your eye, ready for your next chapter.', 'Support tickets': 'A little help goes a long way. Follow your conversations with our support team.'} as Record<string,string>)[title] ?? descriptions[effectiveArea]}</p>
             </div>
             <span className={s.mode}>
-              {area === 'learner'
+              {effectiveArea === 'learner'
                 ? 'Learning workspace'
-                : area === 'instructor'
+                : effectiveArea === 'instructor'
                 ? 'Instructor workspace'
-                : area === 'manager'
+                : effectiveArea === 'manager'
                 ? 'Institution workspace'
                 : 'Admin workspace'}
             </span>
@@ -248,16 +274,20 @@ export function AccountFrame({
               <div className={s.stateIcon}>
                 <WorkspaceIcon kind="shield" />
               </div>
-              <h2>This workspace needs {area} access.</h2>
+              <h2>
+                {area === 'learner'
+                  ? 'This section is for learner accounts.'
+                  : `This workspace needs ${area} access.`}
+              </h2>
               <p>
-                Your current account does not have this role. Contact the
-                platform team if you need access.
+                {area === 'learner'
+                  ? `You are signed in as ${roleLabel}, so you cannot access learner-only pages here. Switch to your ${roleWorkspaceName} workspace instead.`
+                  : `You are signed in as ${roleLabel} and do not have ${area} access. Contact the platform team if you need access.`}
               </p>
-              <Link
-                href={landingForRole(session.user.role)}
-                className="primary"
-              >
-                Open your workspace →
+              <Link href={suggestedHref} className="primary">
+                {role === 'instructor' && path === '/dashboard/live'
+                  ? 'Open instructor live classes →'
+                  : `Open your ${roleWorkspaceName} workspace →`}
               </Link>
             </section>
           ) : (
