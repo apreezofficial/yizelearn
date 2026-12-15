@@ -1,5 +1,7 @@
 import React, {useState} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {InAppBrowser} from 'react-native-inappbrowser-reborn';
+import {learningApi} from '../../api/endpoints';
 import type {Lesson} from '../../api/types';
 import {CourseArt, RoundButton} from '../../components/Catalog';
 import {ChalkCard, ProgressBar} from '../../components/Chalkboard';
@@ -14,16 +16,34 @@ type Tab = 'Lessons' | 'Discussion' | 'Resources';
 const tabs: Tab[] = ['Lessons', 'Discussion', 'Resources'];
 const font = {fontFamily: fonts.family};
 
-type Props = {onBack: () => void; onQuiz: () => void; onReport: () => void};
-// Lesson videos aren't hosted yet, so every play attempt ends in the could-not-load state.
-const VIDEO_URL: string | undefined = undefined;
+type Props = {lessonId?: string; onBack: () => void; onQuiz: () => void; onReport: () => void};
 
-export function CoursePlayerScreen({onBack, onQuiz, onReport}: Props) {
+export function CoursePlayerScreen({lessonId, onBack, onQuiz, onReport}: Props) {
   const [tab, setTab] = useState<Tab>('Lessons');
   const [video, setVideo] = useState<'idle' | 'loading' | 'failed'>('idle');
-  const play = () => {
+  const play = async () => {
     setVideo('loading');
-    setTimeout(() => { if (!VIDEO_URL) { haptic.warning(); setVideo('failed'); } }, 900);
+    try {
+      const targetId = lessonId || currentLessonId;
+      await learningApi.playback(targetId);
+      const url = `https://yizelearn.com/dashboard/lessons/${encodeURIComponent(targetId)}`;
+      if (await InAppBrowser.isAvailable()) {
+        await InAppBrowser.open(url, {
+          dismissButtonStyle: 'done',
+          preferredBarTintColor: '#132A46',
+          preferredControlTintColor: '#FFFFFF',
+          toolbarColor: '#132A46',
+          navigationBarColor: '#132A46',
+          showTitle: true,
+        });
+      } else {
+        await Linking.openURL(url);
+      }
+      setVideo('idle');
+    } catch {
+      haptic.warning();
+      setVideo('failed');
+    }
   };
   const [completed, setCompleted] = useState(false);
   const lessonsDone = moduleTwo.lessons.filter(l => l.type !== 'quiz').every(l => doneLessonIds.includes(l.id));

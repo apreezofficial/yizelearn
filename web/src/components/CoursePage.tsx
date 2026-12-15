@@ -96,7 +96,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
           <p className={s.sub}>{d.sub}</p>
           <div className={s.badges}>{c.tag && <span className={s.badge}>{c.tag === 'New' ? 'New' : 'Bestseller'}</span>}
             {c.reviews > 0 ? <span className={s.rate}><b>{c.rating.toFixed(1)}</b><Stars v={c.rating} /><u>({c.reviews.toLocaleString()} ratings)</u></span> : <span>No ratings yet</span>}</div>
-          <p className={s.by}>Created by <a href="#instructor">{c.instructor}</a></p>
+          <p className={s.by}>Created by {c.instructorId ? <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`}>{c.instructor}</Link> : <a href="#instructor">{c.instructor}</a>}</p>
           <div className={s.meta}><span><SolidIcon icon={Calendar03Icon} size={15} />{d.publishedAt ? `Published ${new Date(d.publishedAt).toLocaleDateString()}` : 'Short lessons'}</span><span><SolidIcon icon={Globe02Icon} size={15} />{d.language ?? 'Language not specified'}</span><span><SolidIcon icon={Clock01Icon} size={15} />{c.level}</span></div>
         </div>
       </div>
@@ -151,8 +151,9 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
           <h2>Instructor</h2>
           <div className={s.inst}>
             <i>{c.instructor.split(' ').map(n => n[0]).join('').slice(0, 2)}</i>
-            <div><b>{c.instructor}</b><span>{c.category} instructor</span>
-              <p className={s.p}>{d.bio}</p></div>
+            <div><b>{c.instructorId ? <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`}>{c.instructor}</Link> : c.instructor}</b><span>{c.category} instructor</span>
+              <p className={s.p}>{d.bio}</p>
+              {c.instructorId && <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`} className={s.prev} style={{display: 'inline-flex', alignItems: 'center', marginTop: 6}}>View instructor profile →</Link>}</div>
           </div>
         </section>
       </div>

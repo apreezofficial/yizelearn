@@ -1,9 +1,11 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { apiRequest, useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import type { InstructorProfile as Profile } from '@/lib/api-contract';
 import { AccountFrame, ApiState } from './AccountFrame';
+import ws from './Workspace.module.css';
 export function InstructorProfile() {
   const session = useSession();
   const q = useApi<Profile>(
@@ -16,7 +18,18 @@ export function InstructorProfile() {
       {!q.data ? (
         <ApiState {...q} />
       ) : (
-        <form
+        <>
+          {session?.user.id && (
+            <div style={{ marginBottom: 18 }}>
+              <Link
+                className={ws.btnLink}
+                href={`/instructors/${encodeURIComponent(session.user.id)}`}
+              >
+                View my public instructor profile ↗
+              </Link>
+            </div>
+          )}
+          <form
           key={q.data.updatedAt}
           className="support-form"
           onSubmit={async e => {
@@ -87,6 +100,7 @@ export function InstructorProfile() {
           <button disabled={busy}>Save teaching profile</button>
           {message && <p role="status">{message}</p>}
         </form>
+        </>
       )}
     </AccountFrame>
   );

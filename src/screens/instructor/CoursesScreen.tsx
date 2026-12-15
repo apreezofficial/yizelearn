@@ -1,16 +1,123 @@
-import React, {useCallback, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {coursesApi} from '../../api/endpoints';
-import {useApi} from '../../hooks/useApi';
+import React, {useCallback, useEffect, useState} from 'react';
+import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {instructorApi, type InstructorCourseItem} from '../../api/endpoints';
 import {ListRow, PrimaryButton, ScreenHeader} from '../../components/Primitives';
-import {colors} from '../../theme/tokens';
+import {colors, fonts} from '../../theme/tokens';
 
-export function CoursesScreen({onSetup}: {onSetup: () => void}) {
+export function CoursesScreen({onSetup}: {onSetup: (course?: InstructorCourseItem) => void}) {
   const [filter, setFilter] = useState('All');
-  const load = useCallback(() => coursesApi.list(filter === 'All' ? undefined : {status: filter.toLowerCase()}), [filter]);
-  const api = useApi(load, false);
-  const courses = api.data?.data || [{id: '1', title: 'Data analysis in Excel', lessonsCount: 24, status: 'published'}, {id: '2', title: 'Financial modelling', lessonsCount: 18, status: 'draft'}, {id: '3', title: 'Business writing', lessonsCount: 12, status: 'review'}, {id: '4', title: 'Intro to Python', lessonsCount: 30, status: 'published'}];
-  return <ScrollView contentContainerStyle={styles.content}><ScreenHeader eyebrow="INSTRUCTOR" title="My courses" /><View style={styles.chips}>{['All', 'Published', 'Draft'].map(value => <Pressable key={value} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.active]}><Text style={[styles.chipText, filter === value && styles.activeText]}>{value}</Text></Pressable>)}</View>{courses.map(course => <ListRow key={course.id} title={course.title} detail={`${course.lessonsCount} lessons`} badge={course.status} onPress={onSetup} />)}<PrimaryButton label="+ Create course" onPress={onSetup} /><PrimaryButton label="Refresh course list" outline onPress={() => void api.refresh()} /></ScrollView>;
-}
-const styles = StyleSheet.create({content: {padding: 16, paddingBottom: 32}, chips: {flexDirection: 'row', gap: 8, marginBottom: 16}, chip: {borderWidth: 1, borderColor: colors.line, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.white}, active: {backgroundColor: colors.ink, borderColor: colors.ink}, chipText: {fontSize: 12, color: colors.ink}, activeText: {color: colors.onAccent}});
+  const [courses, setCourses] = useState<InstructorCourseItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [busy, setBusy] = useState(false);
 
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await instructorApi.courses();
+      setCourses(res.data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load your courses.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const filtered = courses.filter(c => {
+    if (filter === 'All') return true;
+    return c.status.toLowerCase() === filter.toLowerCase();
+  });
+
+  const handleCreate = async () => {
+    const trimmed = newTitle.trim();
+    if (trimmed.length < 3) {
+      Alert.alert('Course title required', 'Enter at least 3 characters for your course title.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const created = await instructorApi.createCourse(trimmed);
+      setNewTitle('');
+      setCreating(false);
+      await load();
+      onSetup(created);
+    } catch (e) {
+      Alert.alert('Could not create course', e instanceof Error ? e.message : 'Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <ScreenHeader eyebrow="INSTRUCTOR" title="My courses" />
+      <View style={styles.chips}>
+        {['All', 'Published', 'Draft', 'In_review'].map(value => (
+          <Pressable key={value} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.active]}>
+            <Text style={[styles.chipText, filter === value && styles.activeText]}>{value.replace('_', ' ')}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {creating && (
+        <View style={styles.createCard}>
+          <Text style={styles.createLabel}>New course title</Text>
+          <TextInput
+            value={newTitle}
+            onChangeText={setNewTitle}
+            placeholder="e.g. Practical Customer Service"
+            placeholderTextColor={colors.muted}
+            style={styles.input}
+          />
+          <PrimaryButton label={busy ? 'Creating…' : 'Create course'} onPress={() => void handleCreate()} />
+        </View>
+      )}
+
+      {loading && !courses.length ? (
+        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+      ) : error && !courses.length ? (
+        <Text style={styles.error}>{error}</Text>
+      ) : filtered.length === 0 ? (
+        <View style={styles.emptyBox}>
+          <Text style={styles.emptyText}>No courses in this view yet.</Text>
+        </View>
+      ) : (
+        filtered.map(course => (
+          <ListRow
+            key={course.id}
+            title={course.title}
+            detail={`${course.lessonCount ?? 0} lessons · ${course.learnersCount ?? 0} learners`}
+            badge={course.status.replaceAll('_', ' ')}
+            onPress={() => onSetup(course)}
+          />
+        ))
+      )}
+
+      <PrimaryButton label={creating ? 'Close form' : '+ Create course'} onPress={() => setCreating(c => !c)} />
+      <PrimaryButton label={loading ? 'Refreshing…' : 'Refresh course list'} outline onPress={() => void load()} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {padding: 16, paddingBottom: 32},
+  spinner: {marginVertical: 28},
+  error: {color: colors.danger, marginVertical: 14, fontSize: 13},
+  chips: {flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16},
+  chip: {borderWidth: 1, borderColor: colors.line, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.white},
+  active: {backgroundColor: colors.ink, borderColor: colors.ink},
+  chipText: {fontSize: 12, color: colors.ink, fontFamily: fonts.semibold},
+  activeText: {color: colors.onAccent},
+  createCard: {backgroundColor: colors.white, borderWidth: 1, borderColor: colors.sandLine, borderRadius: 14, padding: 14, marginBottom: 16},
+  createLabel: {fontSize: 12, color: colors.ink, fontWeight: '700', marginBottom: 8},
+  input: {minHeight: 46, borderWidth: 1, borderColor: colors.sandLine, borderRadius: 10, paddingHorizontal: 12, color: colors.ink, backgroundColor: colors.cream},
+  emptyBox: {padding: 24, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.sandLine, alignItems: 'center', marginBottom: 12},
+  emptyText: {fontSize: 13, color: colors.muted},
+});

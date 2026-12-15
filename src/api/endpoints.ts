@@ -231,8 +231,57 @@ export type LiveSessionItem = {
   seatsLeft: number;
 };
 
+export type InstructorDashboardData = {
+  activeLearners?: {value: number};
+  completion?: {value: number};
+  toGrade?: {count: number; overdue?: number};
+  engagement?: {date: string; value: number}[];
+};
+export type AdminDashboardData = {
+  totalUsers?: number;
+  newUsers7d?: number;
+  courses?: {inReview?: number; published?: number};
+  tickets?: {open?: number};
+  attention?: {title: string; subtitle: string}[];
+};
+export type InstructorStudentItem = {
+  id: string;
+  learner: {id: string; fullName: string; email?: string};
+  course: {id: string; title: string};
+  progressPct: number;
+  status: string;
+};
+export type InstructorSubmissionItem = {
+  id: string;
+  title: string;
+  learner: {id: string; fullName: string};
+  status: string;
+  submittedAt: string;
+  maxScore?: number;
+  score?: number | null;
+  feedback?: string | null;
+};
+export type InstructorCurriculumData = {
+  modules: {
+    id: string;
+    title: string;
+    lessons: {id: string; title: string; type: string; isPublished?: boolean; isPreview?: boolean}[];
+  }[];
+};
+
 export const instructorApi = {
+  dashboard: (range: '7d' | '30d' = '30d') => request<InstructorDashboardData>(`/instructor/dashboard?range=${range}`),
   courses: () => request<Page<InstructorCourseItem>>('/instructor/courses?limit=50'),
+  createCourse: (title: string) => request<InstructorCourseItem>('/instructor/courses', {method: 'POST', body: {title}}),
+  curriculum: (courseId: string) => request<InstructorCurriculumData>(`/instructor/courses/${encodeURIComponent(courseId)}/curriculum`),
+  addModule: (courseId: string, title: string) => request<{id: string; title: string}>(`/instructor/courses/${encodeURIComponent(courseId)}/modules`, {method: 'POST', body: {title}}),
+  addLesson: (moduleId: string, payload: {title: string; type: 'video' | 'document' | 'quiz' | 'assignment'}) =>
+    request<{id: string; title: string}>(`/instructor/modules/${encodeURIComponent(moduleId)}/lessons`, {method: 'POST', body: payload}),
+  students: () => request<Page<InstructorStudentItem>>('/instructor/students?limit=50'),
+  submissions: () => request<Page<InstructorSubmissionItem>>('/instructor/submissions?limit=30'),
+  submission: (id: string) => request<InstructorSubmissionItem>(`/instructor/submissions/${encodeURIComponent(id)}`),
+  gradeSubmission: (id: string, score: number, feedback: string) =>
+    request<InstructorSubmissionItem>(`/instructor/submissions/${encodeURIComponent(id)}/grade`, {method: 'PUT', body: {score, feedback}}),
   discussions: (params: {courseId?: string; unanswered?: boolean} = {}) =>
     request<Page<DiscussionThreadItem>>(`/instructor/discussions${qs({limit: 30, courseId: params.courseId, unanswered: params.unanswered || undefined})}`),
   discussion: (threadId: string) => request<DiscussionThreadDetail>(`/discussions/${encodeURIComponent(threadId)}`),
@@ -250,6 +299,10 @@ export const instructorApi = {
     request<LiveSessionItem>('/instructor/live-sessions', {method: 'POST', idempotent: true, body: payload}),
   endLiveSession: (id: string) => request<void>(`/instructor/live-sessions/${encodeURIComponent(id)}/end`, {method: 'POST'}),
   cancelLiveSession: (id: string) => request<void>(`/instructor/live-sessions/${encodeURIComponent(id)}/cancel`, {method: 'POST', body: {}}),
+};
+
+export const adminApi = {
+  dashboard: () => request<AdminDashboardData>('/admin/dashboard'),
 };
 
 export type {ApiTokens};

@@ -6,6 +6,7 @@ import {
   type DiscussionThreadDetail,
   type DiscussionThreadItem,
   type InstructorCourseItem,
+  type InstructorStudentItem,
   type LiveSessionItem,
 } from '../../api/endpoints';
 import {MobileDateTimeField, formatMobileDateTime} from '../../components/DateTimePickerSheet';
@@ -367,6 +368,71 @@ export function InstructorLiveSessionsScreen({onBack}: {onBack: () => void}) {
           </View>
         ))
       )}
+    </ScrollView>
+  );
+}
+
+export function InstructorStudentsScreen() {
+  const [items, setItems] = useState<InstructorStudentItem[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await instructorApi.students();
+      setItems(res.data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load learners.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const filtered = items.filter(s => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      s.learner.fullName.toLowerCase().includes(q) ||
+      s.course.title.toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <ScreenHeader eyebrow="INSTRUCTOR" title="Learners" />
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search learners or courses…"
+        placeholderTextColor={colors.muted}
+        style={styles.input}
+      />
+      {loading && !items.length ? (
+        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+      ) : error && !items.length ? (
+        <Text style={styles.err}>{error}</Text>
+      ) : filtered.length === 0 ? (
+        <View style={styles.empty}>
+          <Text style={styles.emptyText}>No learners found.</Text>
+        </View>
+      ) : (
+        filtered.map(item => (
+          <ListRow
+            key={item.id}
+            title={item.learner.fullName}
+            detail={`${item.course.title} · ${item.progressPct}% complete`}
+            badge={item.status.replaceAll('_', ' ')}
+          />
+        ))
+      )}
+      <PrimaryButton label={loading ? 'Refreshing…' : 'Refresh learners'} outline onPress={() => void load()} />
     </ScrollView>
   );
 }
