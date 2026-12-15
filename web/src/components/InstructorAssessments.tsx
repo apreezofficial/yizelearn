@@ -1,5 +1,6 @@
 'use client';
 import {CustomSelect} from './CustomSelect';
+import {CustomDateTimeSelect} from './DateTimeSelect';
 import { useState } from 'react';
 import { apiRequest } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
@@ -391,10 +392,10 @@ export function AssignmentEditor({ id }: { id: string }) {
           </label>
           <label>
             Due date and time · your local timezone
-            <input
+            <CustomDateTimeSelect
               name="due"
-              type="datetime-local"
               defaultValue={localDate(q.data.dueAt)}
+              aria-label="Assignment due date and time"
             />
           </label>
           <div className={s.two}>

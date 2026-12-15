@@ -84,22 +84,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* Cencori-style pinned section (components/Live.tsx ScrollWords).
-   --lift: 0 = statement big and centred, 1 = small beside the label. --enter drives the cards. */
-.scrollWords { --from: #C9D3E2; --to: #17335A; --accent: #2F6DB5; --bg: #F4F1EA; --lift: 0; --enter: 0; position: relative; height: 210vh; background: var(--bg); }
+   --lift: 0 = statement big and centred, 1 = lifted compactly beside the label. --enter drives the cards. */
+.scrollWords { --from: #C9D3E2; --to: #17335A; --accent: #2F6DB5; --bg: #F4F1EA; --lift: 0; --enter: 0; position: relative; height: 145vh; background: var(--bg); }
 .scrollWords[data-dark='true'] { --from: #2A3A55; --to: #FDF8F1; --accent: #9CC6E0; --bg: #0B1A2E; }
 @media (prefers-color-scheme: dark) { .scrollWords:not([data-dark='true']) { --from: #2A2E35; --to: #ECEEF2; --accent: #8DB6EA; --bg: #15171B; } }
-.scrollWordsPin { position: sticky; top: 0; min-height: 100vh; min-height: 100dvh; max-width: 1160px; margin: 0 auto; padding: 104px 24px 24px; display: flex; flex-direction: column; gap: 28px; overflow: hidden; }
-/* Before the lift the statement sits just under the label; after it, beside the label. */
-.scrollWordsHead { position: relative; transform: translateY(calc((1 - var(--lift)) * 52px)); }
-.scrollWordsLabel { position: absolute; top: 4px; left: 0; margin: 0; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--to) 55%, transparent);
-  transform: translateY(calc((1 - var(--lift)) * -52px)); }
-.scrollWordsText { margin: 0; max-width: calc(980px - var(--lift) * 300px); padding-left: calc(var(--lift) * 200px); font-size: calc(clamp(30px, 4.4vw, 56px) - var(--lift) * (clamp(30px, 4.4vw, 56px) - clamp(22px, 2.3vw, 30px)));
-  line-height: 1.18; letter-spacing: -0.03em; font-weight: 600; }
+.scrollWordsPin { position: sticky; top: 0; min-height: 100vh; min-height: 100dvh; max-width: 1160px; margin: 0 auto; padding: 92px 24px 28px; display: flex; flex-direction: column; gap: 22px; overflow-x: clip; }
+/* GPU-composited transforms only (no font-size/padding reflow during scroll) so scrolling up & down stays fluid. */
+.scrollWordsHead { position: relative; will-change: transform; transform: translate3d(0, calc((1 - var(--lift)) * 36px), 0); }
+.scrollWordsLabel { margin: 0 0 8px; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--to) 55%, transparent); }
+.scrollWordsText { margin: 0; max-width: 820px; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.18; letter-spacing: -0.03em; font-weight: 600; transform-origin: left top; will-change: transform; transform: scale(calc(1 - var(--lift) * 0.22)); }
 .scrollWordsText span { --p: 0; color: color-mix(in srgb, var(--to) calc(var(--p) * 100%), var(--from)); }
 .scrollWordsText span.accent { color: color-mix(in srgb, var(--accent) calc(var(--p) * 100%), var(--from)); }
 .scrollWordsBody { min-height: 0; opacity: min(1, calc(var(--enter) * 6)); }
 /* Each card slides up in turn: card i starts when --enter passes i/6 */
-.scrollWords [style*='--i'] { --t: clamp(0, calc(var(--enter) * 6 - var(--i)), 1); opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 160px)); }
+.scrollWords [style*='--i'] { --t: clamp(0, calc(var(--enter) * 6 - var(--i)), 1); opacity: var(--t); transform: translate3d(0, calc((1 - var(--t)) * 96px), 0); will-change: transform, opacity; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .scrollWords[data-still='true'] { height: auto; }
 .scrollWords[data-still='true'] .scrollWordsPin { position: static; height: auto; padding: 96px 24px; }
@@ -108,8 +106,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .scrollWords { height: auto; padding: 72px 0 56px; }
   .scrollWordsPin { position: static; height: auto; padding: 0 16px; gap: 22px; overflow: visible; }
   .scrollWordsHead { transform: none; }
-  .scrollWordsLabel { position: static; margin-bottom: 12px; transform: none; }
-  .scrollWordsText { padding-left: 0; max-width: none; font-size: 27px; line-height: 1.22; }
+  .scrollWordsLabel { margin-bottom: 12px; }
+  .scrollWordsText { max-width: none; font-size: 27px; line-height: 1.22; transform: none; }
 }
 
 /* Google's Website Translator adds its own banner and tooltips; our language picker replaces them. */

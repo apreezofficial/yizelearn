@@ -9,6 +9,7 @@ import {formatMoney, type Course} from '@/lib/courses';
 import {totalLectures, totalMinutes, type Detail} from '@/lib/courseDetail';
 import {CourseCard, Heart, iconFor, useWish} from './CourseCard';
 import {EnrollButton} from './LiveCommerce';
+import {CoursePreviewPlayer} from './CoursePreviewPlayer';
 import s from './CoursePage.module.css';
 
 const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
@@ -22,7 +23,25 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
   const [open, setOpen] = useState<number[]>([0]);
   const [bar, setBar] = useState(false);
   const [wished, toggleWish] = useWish(c.id);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const head = useRef<HTMLElement>(null);
+
+  const previewLectures = d.modules.flatMap(m => m.lectures).filter(l => l.preview);
+  const activePreview = previewId ? previewLectures.find(l => l.id === previewId) ?? previewLectures[0] ?? null : null;
+
+  useEffect(() => {
+    if (!previewId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [previewId]);
 
 
   // Slim bar with the title and price once the header has scrolled away; and a bottom bar on phones.
@@ -46,7 +65,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
   const card = <aside className={s.buy}>
     <div className={s.preview} data-tone={c.tone}>
       {c.thumbnailUrl && <Image className={s.coverImage} src={c.thumbnailUrl} alt="" fill unoptimized sizes="(max-width: 760px) 100vw, 340px"/>}
-      {d.modules.flatMap(m=>m.lectures).find(l=>l.preview) ? <Link href={`/lessons/${d.modules.flatMap(m=>m.lectures).find(l=>l.preview)!.id}`} aria-label="Preview this course"><SolidIcon icon={iconFor(c.category)} size={72} strokeWidth={1.3}/><span className={s.play}><SolidIcon icon={PlayIcon} size={26}/></span><em>Preview this course</em></Link> : <div className={s.previewFallback}><span className={s.courseCategory}>{c.category}</span><strong>{c.title}</strong><span className={s.previewCaption}>Course overview · {c.level}</span></div>}
+      {previewLectures[0] ? <button type="button" className={s.previewTrigger} onClick={() => setPreviewId(previewLectures[0].id)} aria-label="Preview this course"><SolidIcon icon={iconFor(c.category)} size={72} strokeWidth={1.3}/><span className={s.play}><SolidIcon icon={PlayIcon} size={26}/></span><em>Preview this course</em></button> : <div className={s.previewFallback}><span className={s.courseCategory}>{c.category}</span><strong>{c.title}</strong><span className={s.previewCaption}>Course overview · {c.level}</span></div>}
     </div>
     <div className={s.buyBody}>
       <p className={s.price}><b>{c.price === 0 ? 'Free' : formatMoney(c.priceMoney)}</b>{c.was && <><s>{formatMoney(c.listPriceMoney!)}</s><span>{off}% off</span></>}</p>
@@ -110,7 +129,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
                 <b>{m.title}</b><span>{m.lectures.length} {m.lectures.length === 1 ? 'lesson' : 'lessons'}{m.lectures.some(l => l.minutes > 0) ? ` · ${dur(m.lectures.reduce((a, l) => a + l.minutes, 0))}` : ''}</span>
               </button>
               <div className={`${s.panel} ${open.includes(i) ? s.panelOpen : ''}`}><div><ul>
-                {m.lectures.map(l => <li key={l.title}><SolidIcon icon={VideoReplayIcon} size={16} /><span>{l.title}</span>{l.preview && <Link href={`/lessons/${l.id}`} className={s.prev}>Preview</Link>}{l.minutes > 0 && <em>{dur(l.minutes)}</em>}</li>)}
+                {m.lectures.map(l => <li key={l.id}><SolidIcon icon={VideoReplayIcon} size={16} /><span>{l.title}</span>{l.preview && <button type="button" onClick={() => setPreviewId(l.id)} className={s.prev}>Preview</button>}{l.minutes > 0 && <em>{dur(l.minutes)}</em>}</li>)}
               </ul></div></div>
             </div>)}
           </div>
@@ -150,5 +169,64 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
       <Heart id={c.id} className={s.phoneHeart} />
       <EnrollButton courseId={c.id} className={s.phoneBtn}/>
     </div>
+
+    {activePreview && (
+      <div
+        className={s.modalBackdrop}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Course preview: ${c.title}`}
+        onClick={e => {
+          if (e.target === e.currentTarget) setPreviewId(null);
+        }}
+      >
+        <div className={s.modal}>
+          <div className={s.modalHead}>
+            <div>
+              <span className={s.modalEyebrow}>Course preview</span>
+              <h3>{c.title}</h3>
+            </div>
+            <button
+              type="button"
+              className={s.modalClose}
+              onClick={() => setPreviewId(null)}
+              aria-label="Close course preview"
+            >
+              ×
+            </button>
+          </div>
+          <div className={s.modalBody}>
+            <CoursePreviewPlayer
+              key={activePreview.id}
+              lessonId={activePreview.id}
+              preview
+              autoLoad
+              autoPlay
+              title={activePreview.title}
+            />
+            {previewLectures.length > 0 && (
+              <div className={s.sampleList}>
+                <p className={s.sampleTitle}>Free sample videos ({previewLectures.length})</p>
+                <ul>
+                  {previewLectures.map(item => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={item.id === activePreview.id ? s.sampleItemActive : s.sampleItem}
+                        onClick={() => setPreviewId(item.id)}
+                      >
+                        <SolidIcon icon={PlayIcon} size={14} />
+                        <span>{item.title}</span>
+                        {item.minutes > 0 && <em>{dur(item.minutes)}</em>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
   </div>;
 }

@@ -23,3 +23,19 @@
 .content button:not([class]):not([role=combobox]){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 16px;border:1px solid var(--sand-line);border-radius:10px;background:var(--surface);color:var(--blue900);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}.content button:not([class]):not([role=combobox]):hover{background:var(--blue50);border-color:var(--blue700)}.content input:not([type=checkbox]):not([type=radio]),.content textarea{border-radius:11px}.content>section{margin-bottom:22px}.intro{padding-bottom:24px;border-bottom:1px solid var(--sand-line);margin-bottom:28px}.intro h1{font-weight:700}.intro p:not(.eyebrow){max-width:620px}.mode{border-radius:999px;padding:8px 13px;background:var(--blue50);color:var(--blue900);border-color:var(--blue100)}.panel{box-shadow:0 4px 18px rgb(25 45 70 / 3%);border-radius:18px}.empty{padding:48px 28px;border-style:solid;border-radius:20px}.tableWrap{border-radius:16px}.content button:focus-visible,.content a:focus-visible{outline:3px solid var(--blue100);outline-offset:3px}
 
 .content :global(.support-form)>button:not([role=combobox]):not([class]){background:var(--blue700);border-color:var(--blue700);color:var(--on-accent);font-weight:600}.content :global(.support-form)>button:not([role=combobox]):not([class]):hover{background:var(--blue900);border-color:var(--blue900)}
+
+
+/* Reachable button-styled navigation links (replacing bare ← / → / ↗ links) */
+.backBtn,.btnLink,.btnCompact{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border:1px solid var(--sand-line);border-radius:10px;background:var(--surface);color:var(--blue900);font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,transform .12s,box-shadow .15s;box-shadow:0 1px 2px rgb(20 45 75 / 4%)}
+.backBtn:hover,.btnLink:hover,.btnCompact:hover{background:var(--blue50);border-color:var(--blue700);color:var(--blue700)}
+.backBtn:active,.btnLink:active,.btnCompact:active{transform:translateY(1px)}
+.btnCompact{min-height:36px;padding:7px 13px;font-size:12px;border-radius:8px}
+.actionList{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.helpBox a{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--blue100);border-radius:9px;background:var(--blue50);color:var(--blue700);font-size:12px;font-weight:600;transition:background .15s,border-color .15s}
+.helpBox a:hover{background:var(--blue100);border-color:var(--blue700)}
+.stateActions a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;border:1px solid var(--sand-line);border-radius:9px;background:var(--surface);color:var(--blue900);font-weight:600;transition:background .15s,border-color .15s}
+.stateActions a:hover{background:var(--blue50);border-color:var(--blue700)}
+.sectionHead .backBtn{color:var(--blue900);font-size:13px}
+.table .btnCompact{color:var(--blue900)}
+.empty .btnLink{margin-top:14px}
+@media(max-width:760px){.backBtn,.btnLink{min-height:44px;padding:11px 16px;font-size:14px}}

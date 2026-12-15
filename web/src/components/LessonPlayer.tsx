@@ -8,6 +8,7 @@ import type {CompleteResult, Lesson, LessonResourcePage, Playback} from '@/lib/a
 import {AccountFrame, ApiState} from './AccountFrame';
 import {VideoPlayer} from './VideoPlayer';
 import s from './VideoPlayer.module.css';
+import ws from './Workspace.module.css';
 
 /** Set when one lesson rolls into the next, so the next video starts by itself. */
 let rollOn = false;
@@ -101,7 +102,7 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
           : <p role="status">Loading video…</p>}
       </div>;
 
-  if (preview) return <main className="contact"><Link href="/courses">← Courses</Link><h1>Course preview</h1>{screen}</main>;
+  if (preview) return <main className="contact"><div style={{marginBottom: 16}}><Link className={ws.backBtn} href="/courses">← Back to courses</Link></div><h1>Course preview</h1>{screen}</main>;
 
   const lesson = q.data;
   return (
@@ -119,17 +120,17 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
             )}
             <h2 className={s.title}>{lesson.title}</h2>
             <p className={s.meta}>{lesson.module.title} · Lesson {lesson.position} of {lesson.of}</p>
-            <div className="account-nav">
+            <div className="account-nav" style={{display: 'flex', flexWrap: 'wrap', gap: 12}}>
               <button className="primary" disabled={busy || lesson.state === 'completed'} onClick={complete}>{lesson.state === 'completed' ? 'Completed' : 'Mark lesson complete'}</button>
-              {nextId && <Link href={`/dashboard/lessons/${nextId}`}>Next lesson →</Link>}
+              {nextId && <Link className={ws.btnLink} href={`/dashboard/lessons/${nextId}`}>Next lesson →</Link>}
             </div>
             {completed && <p role="status">Progress saved: {completed.courseProgressPct}%</p>}
             {error && <p role="alert">{error}</p>}
             {lesson.boardNotes.map((note, i) => <p key={i}>{note}</p>)}
             {resources.data && <><h3>Resources</h3><ul>{resources.data.data.map(file => <li key={file.id}><a href={file.downloadUrl} target="_blank" rel="noopener noreferrer">{file.title} ({file.fileName})</a></li>)}</ul></>}
             {resources.error && <ApiState {...resources} />}
-            {lesson.quizId && <p>This lesson includes an assessment. <Link href={`/dashboard/quizzes/${lesson.quizId}`}>Open quiz →</Link></p>}
-            {lesson.assignmentId && <p>This lesson includes an assignment. <Link href={`/dashboard/assignments/${lesson.assignmentId}`}>Open assignment →</Link></p>}
+            {lesson.quizId && <p>This lesson includes an assessment. <Link className={ws.btnCompact} href={`/dashboard/quizzes/${lesson.quizId}`}>Open quiz →</Link></p>}
+            {lesson.assignmentId && <p>This lesson includes an assignment. <Link className={ws.btnCompact} href={`/dashboard/assignments/${lesson.assignmentId}`}>Open assignment →</Link></p>}
           </div>
           <nav aria-label="Lessons in this section">
             <ol className={s.lessons}>

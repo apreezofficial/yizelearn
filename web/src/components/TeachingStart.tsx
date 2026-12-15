@@ -31,15 +31,17 @@ export function TeachingStart() {
               Introduce yourself, create your first course and work through the
               publication checklist.
             </p>
-            <Link className="primary" href="/instructor/profile">
-              Set up my teaching profile
-            </Link>
-            <p>
-              <Link href="/instructor/courses">Open my course studio →</Link>
-            </p>
+            <div className={s.actionList}>
+              <Link className="primary" href="/instructor/profile">
+                Set up my teaching profile
+              </Link>
+              <Link className={s.btnLink} href="/instructor/courses">
+                Open my course studio →
+              </Link>
+            </div>
           </>
         ) : session?.user.role === 'admin' ? (
-          <><p>Invite instructors from your admin workspace. Choose Instructor as their role; they will receive an email link to complete registration.</p><Link className="primary" href="/admin/users">Add an instructor</Link><p><Link href="/admin/invitations">Manage invitations →</Link></p></>
+          <><p>Invite instructors from your admin workspace. Choose Instructor as their role; they will receive an email link to complete registration.</p><div className={s.actionList}><Link className="primary" href="/admin/users">Add an instructor</Link><Link className={s.btnLink} href="/admin/invitations">Manage invitations →</Link></div></>
         ) : session ? (
           <>
             <p>

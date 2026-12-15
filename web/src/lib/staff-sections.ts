@@ -66,8 +66,9 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
         {label: 'Question', path: 'title'},
         {label: 'Lesson', path: 'lessonTitle'},
         {label: 'Replies', path: 'replyCount'},
-        {label: 'Updated', path: 'updatedAt'},
+        {label: 'Asked', path: 'createdAt'},
       ],
+      detail: '/instructor/discussions',
     },
     announcements: {
       title: 'Announcements',

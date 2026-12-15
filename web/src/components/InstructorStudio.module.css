@@ -75,3 +75,51 @@
 .ok { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: #e7f6ec; color: #14532d; font-weight: 600; font-size: 14px; }
 .err { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #fdecea; color: #7a1f17; font-size: 14px; line-height: 1.6; }
 .err p { margin: 0 0 8px; }
+
+/* Streamlined Course Studio UX polish */
+.statusBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 20px; padding: 16px 20px; border: 1px solid var(--sand-line); border-radius: 14px; background: var(--surface); margin: 16px 0 20px; }
+.statusInfo { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0; }
+.statusInfo p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.statusPill { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: capitalize; letter-spacing: 0.02em; }
+.statusPublished { background: var(--success-soft, #e6f3ec); color: var(--success, #2e8b67); }
+.statusReview { background: var(--blue50); color: var(--blue700); }
+.statusChanges { background: var(--danger-soft, #fbe6e6); color: var(--danger, #b53a3a); }
+.statusDraft { background: var(--warning-soft, #fbf0da); color: var(--warning, #9a6a12); }
+
+.reviewBanner { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--warning, #9a6a12); background: var(--warning-soft, #fbf0da); margin-bottom: 18px; }
+.reviewBanner strong { display: block; font-size: 13px; color: var(--warning, #9a6a12); margin-bottom: 4px; }
+.reviewBanner p { margin: 0; font-size: 13.5px; line-height: 1.6; }
+
+.steps { margin: 0 0 22px; }
+.steps button { min-height: 54px; transition: border-color 0.15s, background 0.15s, transform 0.12s; font-size: 13px; }
+.steps button:hover { border-color: var(--blue700); background: var(--blue50); }
+.steps button[aria-current=step] { border-color: var(--blue700); background: var(--blue50); box-shadow: 0 0 0 1px var(--blue700); }
+.steps button[aria-current=step] > span { background: var(--blue700); color: #fff; }
+
+.stepCard { border: 1px solid var(--sand-line); border-radius: 18px; background: var(--surface); padding: 26px; box-shadow: 0 4px 18px rgb(20 45 75 / 4%); }
+.stepHeader { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 20px; margin-bottom: 22px; border-bottom: 1px solid var(--sand-line); }
+.stepHeader h2 { margin: 6px 0 6px; font-size: 24px; letter-spacing: -0.02em; scroll-margin-top: 100px; }
+.stepDesc { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 660px; }
+.draftNote { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 280px; }
+
+.stepCard > div > :global(.support-form) { border: 0; padding: 0; background: transparent; border-radius: 0; }
+.checkRow { display: flex !important; align-items: flex-start; gap: 12px !important; padding: 14px 16px; border: 1px solid var(--sand-line); border-radius: 12px; background: var(--cream); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.checkRow:hover { border-color: var(--blue700); background: var(--blue50); }
+.checkRow input[type=checkbox] { width: 18px !important; height: 18px; margin-top: 2px; flex: none; accent-color: var(--blue700); cursor: pointer; }
+.checkRow strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+
+.thumbnailPane { display: grid; gap: 20px; }
+.thumbPreview { display: grid; gap: 10px; max-width: 420px; }
+.thumbPreview img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--sand-line); }
+.thumbPreview span { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+.quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 16px; font-size: 13px; font-weight: 600; transition: background 0.15s, border-color 0.15s; }
+.quiet:hover:not(:disabled) { background: var(--blue50); border-color: var(--blue700); color: var(--blue700); }
+.stepFooter { margin-top: 26px; padding-top: 20px; }
+.stepFooter > button { min-height: 44px; padding: 11px 20px; font-size: 13.5px; }
+
+@media (max-width: 700px) {
+  .stepCard { padding: 18px; }
+  .statusBar { padding: 14px 16px; }
+  .stepHeader h2 { font-size: 20px; }
+}

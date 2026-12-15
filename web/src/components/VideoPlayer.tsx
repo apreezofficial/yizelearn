@@ -5,8 +5,17 @@ import {MediaPlaybackRateMenu, MediaRenditionMenu, MediaSettingsMenu, MediaSetti
 import HlsVideo from 'hls-video-element/react';
 import s from './VideoPlayer.module.css';
 
-type HlsHandler = (name: string, data: {fatal: boolean}) => void;
-type HlsElement = HTMLVideoElement & {api?: {on: (event: string, handler: HlsHandler) => void; off: (event: string, handler: HlsHandler) => void}};
+type HlsHandler = (name: string, data: {fatal?: boolean; levels?: {height?: number; bitrate?: number}[]}) => void;
+type HlsApi = {
+  on: (event: string, handler: HlsHandler) => void;
+  off: (event: string, handler: HlsHandler) => void;
+  config?: {abrEwmaDefaultEstimate?: number; capLevelToPlayerSize?: boolean};
+  startLevel?: number;
+  currentLevel?: number;
+  nextLevel?: number;
+  levels?: {height?: number; bitrate?: number}[];
+};
+type HlsElement = HTMLVideoElement & {api?: HlsApi};
 
 /**
  * Adaptive (HLS) player with the controls people know from video sites: quality (Auto or a fixed one), speed, 10 second skips,
@@ -41,10 +50,36 @@ export function VideoPlayer({src, startAt, autoPlay, onPosition, onJump, onEnded
   useEffect(() => { failed.current = onFail; });
   useEffect(() => {
     // the element creates its hls.js instance just after it gets the address
-    let api: HlsElement['api'];
-    const broke = (_name: string, data: {fatal: boolean}) => { if (data.fatal) failed.current(ref.current?.currentTime ?? 0); };
-    const timer = setTimeout(() => { api = ref.current?.api; api?.on('hlsError', broke); }, 0);
-    return () => { clearTimeout(timer); api?.off('hlsError', broke); };
+    let api: HlsApi | undefined;
+    const broke: HlsHandler = (_name, data) => { if (data.fatal) failed.current(ref.current?.currentTime ?? 0); };
+    const pickBest = (levels?: {height?: number; bitrate?: number}[]) => {
+      if (!api || !levels?.length) return;
+      let best = 0;
+      for (let i = 1; i < levels.length; i++) {
+        const a = levels[i], b = levels[best];
+        if ((a.height ?? 0) > (b.height ?? 0) || ((a.height ?? 0) === (b.height ?? 0) && (a.bitrate ?? 0) > (b.bitrate ?? 0))) best = i;
+      }
+      api.startLevel = best;
+      api.nextLevel = best;
+      api.currentLevel = best;
+    };
+    const parsed: HlsHandler = (_name, data) => pickBest(data.levels);
+    const timer = setTimeout(() => {
+      api = ref.current?.api;
+      if (!api) return;
+      if (api.config) {
+        api.config.abrEwmaDefaultEstimate = 5_000_000;
+        api.config.capLevelToPlayerSize = false;
+      }
+      if (api.levels?.length) pickBest(api.levels);
+      api.on('hlsManifestParsed', parsed);
+      api.on('hlsError', broke);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      api?.off('hlsManifestParsed', parsed);
+      api?.off('hlsError', broke);
+    };
   }, [src]);
   // Next.js keeps a page you leave alive but hidden, so the video has to be stopped by hand.
   useEffect(() => {

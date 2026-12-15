@@ -7,7 +7,7 @@ export function FeedbackForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   return (
-    <AccountFrame title="Share your feedback">
+    <AccountFrame title="Share your feedback" allowAnyRole>
       <form
         className="support-form"
         onSubmit={async e => {

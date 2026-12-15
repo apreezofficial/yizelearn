@@ -7,6 +7,7 @@ import {useApi, usePagedApi} from '@/lib/use-api';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
 import {useAction} from './LiveClasses';
 import s from './DashboardPage.module.css';
+import ws from './Workspace.module.css';
 
 type Application = {id: string; status: 'pending' | 'approved' | 'rejected'; headline: string; bio: string; topics: string; website: string | null; decisionNote: string | null; decidedAt: string | null; createdAt: string};
 type Mine = {application: Application | null; canApply: boolean};
@@ -24,7 +25,7 @@ export function ApplyToTeach() {
   if (app?.status === 'pending') return <>
     <p>Your application is with our team. We email you when it is decided. You can keep learning in the meantime.</p>
     <p><b>{app.headline}</b><br />Sent {day(app.createdAt)}</p>
-    <Link href="/dashboard">Go to my learning account →</Link>
+    <Link className={ws.btnLink} href="/dashboard">Go to my learning account →</Link>
   </>;
   if (app?.status === 'approved') return <>
     <p>Your application was approved. Log in again to open your teaching workspace.</p>

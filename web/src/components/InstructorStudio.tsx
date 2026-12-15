@@ -42,50 +42,140 @@ export function InstructorStudio({
   const index=setupSteps.findIndex(step=>step.key===tab);
   const heading=useRef<HTMLHeadingElement>(null);
   const move=(next:Tab)=>{go(next);requestAnimationFrame(()=>{heading.current?.focus();heading.current?.scrollIntoView({block:'start',behavior:'auto'});});};
+  const statusTone =
+    course.status === 'published'
+      ? s.statusPublished
+      : course.status === 'in_review'
+      ? s.statusReview
+      : course.status === 'changes_requested'
+      ? s.statusChanges
+      : s.statusDraft;
   return (
     <div className={s.studio}>
-      <section className={s.intro}>
-        <h2>Your course studio</h2>
-        <p>
-          Build your course, check it is ready, then submit it for publication
-          review.
-        </p>
-        <p>
-          Status: <strong>{course.status.replaceAll('_', ' ')}</strong>
-        </p>
-        {course.reviewNote && (
-          <p role="status">Review feedback: {course.reviewNote}</p>
+      <section className={s.statusBar} aria-label="Course studio status">
+        <div className={s.statusInfo}>
+          <span className={`${s.statusPill} ${statusTone}`}>
+            {course.status.replaceAll('_', ' ')}
+          </span>
+          <p>
+            Work through each step below, save your changes, then submit for
+            publication review.
+          </p>
+        </div>
+        {tab !== 'publish' && (
+          <button
+            type="button"
+            className={s.quiet}
+            onClick={() => move('publish')}
+          >
+            Check readiness →
+          </button>
         )}
       </section>
-      <nav className={s.steps} aria-label="Course setup steps">{setupSteps.map((step,i)=><button key={step.key} aria-current={tab===step.key?'step':undefined} onClick={()=>move(step.key)}><span>{i+1}</span><strong>{step.title}</strong></button>)}</nav>
-      <section className={s.guidance}><p className={s.stepLabel}>STEP {index+1} OF {setupSteps.length}</p><h2 ref={heading} tabIndex={-1}>{setupSteps[index].title}</h2><p>{setupSteps[index].help}</p><small>Your course stays a draft until you submit it. Switching steps keeps this page’s form entries; save each form before leaving or refreshing the page.</small></section>
-      <div hidden={tab!=='basics'}>{visited.includes('basics') && (
-        <Basics key={course.id} course={course} reload={reload} />
-      )}</div><div hidden={tab!=='curriculum'}>{visited.includes('curriculum') && (
-        <Curriculum courseId={course.id} />
-      )}</div><div hidden={tab!=='thumbnail'}>{visited.includes('thumbnail') && (
-        <section>
-          <h2>Course thumbnail</h2>
-          {course.thumbnailUrl && (
-            <p>A thumbnail is attached to this course.</p>
+      {course.reviewNote && (
+        <div className={s.reviewBanner} role="status">
+          <strong>Review feedback</strong>
+          <p>{course.reviewNote}</p>
+        </div>
+      )}
+      <nav className={s.steps} aria-label="Course setup steps">
+        {setupSteps.map((step, i) => (
+          <button
+            type="button"
+            key={step.key}
+            aria-current={tab === step.key ? 'step' : undefined}
+            onClick={() => move(step.key)}
+          >
+            <span>{i + 1}</span>
+            <strong>{step.title}</strong>
+          </button>
+        ))}
+      </nav>
+      <section className={s.stepCard}>
+        <header className={s.stepHeader}>
+          <div>
+            <p className={s.stepLabel}>
+              STEP {index + 1} OF {setupSteps.length}
+            </p>
+            <h2 ref={heading} tabIndex={-1}>
+              {setupSteps[index].title}
+            </h2>
+            <p className={s.stepDesc}>{setupSteps[index].help}</p>
+          </div>
+          <small className={s.draftNote}>
+            Switching steps keeps unsaved entries on this page. Save each form
+            before leaving.
+          </small>
+        </header>
+        <div hidden={tab !== 'basics'}>
+          {visited.includes('basics') && (
+            <Basics key={course.id} course={course} reload={reload} />
           )}
-          <UploadControl
-            purpose="course_thumbnail"
-            resourceId={course.id}
-            onAttach={async id => {
-              await apiRequest(`/instructor/courses/${course.id}/thumbnail`, {
-                auth: true,
-                method: 'PUT',
-                body: { uploadId: id },
-              });
-              reload();
-            }}
-          />
-        </section>
-      )}</div><div hidden={tab!=='pricing'}>{visited.includes('pricing') && (
-        <PricingPanel courseId={course.id} />
-      )}</div>{tab==='publish'&&<Publishing course={course} reload={reload} go={move} />}
-      <footer className={s.stepFooter}><button className={s.quiet} disabled={index===0} onClick={()=>move(setupSteps[index-1].key)}>Previous step</button><span>Step {index+1} of {setupSteps.length}</span>{index<setupSteps.length-1&&<button className="primary" onClick={()=>move(setupSteps[index+1].key)}>Continue to {setupSteps[index+1].title.toLowerCase()}</button>}</footer>
+        </div>
+        <div hidden={tab !== 'curriculum'}>
+          {visited.includes('curriculum') && (
+            <Curriculum courseId={course.id} />
+          )}
+        </div>
+        <div hidden={tab !== 'thumbnail'}>
+          {visited.includes('thumbnail') && (
+            <section className={s.thumbnailPane}>
+              {course.thumbnailUrl && (
+                <div className={s.thumbPreview}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={course.thumbnailUrl}
+                    alt={`${course.title} cover preview`}
+                  />
+                  <span>Current course cover image</span>
+                </div>
+              )}
+              <UploadControl
+                purpose="course_thumbnail"
+                resourceId={course.id}
+                onAttach={async id => {
+                  await apiRequest(`/instructor/courses/${course.id}/thumbnail`, {
+                    auth: true,
+                    method: 'PUT',
+                    body: { uploadId: id },
+                  });
+                  reload();
+                }}
+              />
+            </section>
+          )}
+        </div>
+        <div hidden={tab !== 'pricing'}>
+          {visited.includes('pricing') && (
+            <PricingPanel courseId={course.id} />
+          )}
+        </div>
+        {tab === 'publish' && (
+          <Publishing course={course} reload={reload} go={move} />
+        )}
+      </section>
+      <footer className={s.stepFooter}>
+        <button
+          type="button"
+          className={s.quiet}
+          disabled={index === 0}
+          onClick={() => move(setupSteps[index - 1].key)}
+        >
+          ← Previous step
+        </button>
+        <span>
+          Step {index + 1} of {setupSteps.length}
+        </span>
+        {index < setupSteps.length - 1 && (
+          <button
+            type="button"
+            className="primary"
+            onClick={() => move(setupSteps[index + 1].key)}
+          >
+            Continue to {setupSteps[index + 1].title.toLowerCase()} →
+          </button>
+        )}
+      </footer>
     </div>
   );
 }
@@ -147,7 +237,6 @@ function Basics({
         }
       }}
     >
-      <h2>Introduce your course</h2>
       <label>
         Course title
         <input
@@ -497,21 +586,32 @@ function LessonEditor({
             defaultValue={lesson.title}
           />
         </label>
-        <label>
+        <label className={s.checkRow}>
           <input
             name="preview"
             type="checkbox"
             defaultChecked={lesson.isPreview}
-          />{' '}
-          <span>Offer this lesson as a free preview<small className={s.fieldHelp}>Anyone browsing the course can access this lesson without enrolling.</small></span>
+          />
+          <span>
+            <strong>Offer this lesson as a free preview</strong>
+            <small className={s.fieldHelp}>
+              Anyone browsing the course can watch this lesson without enrolling.
+            </small>
+          </span>
         </label>
-        <label>
+        <label className={s.checkRow}>
           <input
             name="published"
             type="checkbox"
             defaultChecked={lesson.isPublished}
-          />{' '}
-          <span>Include this lesson when the course goes live<small className={s.fieldHelp}>This makes the lesson available in the course after approval. It does not publish the course or upload its content.</small></span>
+          />
+          <span>
+            <strong>Include this lesson when the course goes live</strong>
+            <small className={s.fieldHelp}>
+              Makes this lesson visible after approval. It does not publish the
+              course or upload content.
+            </small>
+          </span>
         </label>
         <label>
           Board notes (optional) · one per line
@@ -842,13 +942,18 @@ function PricingForm({
           }
         />
       </label>
-      <label>
+      <label className={s.checkRow}>
         <input
           name="discount"
           type="checkbox"
           defaultChecked={pricing.discount?.enabled}
-        />{' '}
-        Enable promo code
+        />
+        <span>
+          <strong>Enable promo code</strong>
+          <small className={s.fieldHelp}>
+            Let learners apply a discount code during checkout.
+          </small>
+        </span>
       </label>
       <div className={s.two}>
         <label>
