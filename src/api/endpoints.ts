@@ -146,18 +146,45 @@ export type LessonDetailApi = {
 };
 export type LessonResourceApi = {id: string; title: string; fileName: string; downloadUrl: string};
 
+export type CertificationProgressApi = {
+  enrollmentId: string;
+  courseId: string;
+  steps: {key: string; status: string; detail?: string | null}[];
+  lessonsCompletedAt: string | null;
+  liveClassAttended: boolean;
+  assessmentsPassed: number;
+  assessmentsRequired: number;
+  signedOff: boolean;
+  signedOffAt: string | null;
+  certificate: {id: string; code: string} | null;
+};
+
+export type CompleteLessonResult = {
+  lessonId: string;
+  state: 'locked' | 'not_started' | 'current' | 'completed';
+  courseProgressPct: number;
+  completedLessons: number;
+  totalLessons: number;
+  nextLessonId: string | null;
+  moduleQuizUnlocked: boolean;
+  courseCompleted: boolean;
+  certification: CertificationProgressApi | null;
+};
+
 export const learningApi = {
   home: () => request<ApiHomeFeed>('/me/home'),
   enrollments: (status?: 'in_progress' | 'completed') => request<Page<ApiEnrollment>>(`/me/enrollments${qs({limit: 100, status})}`),
+  certification: (enrollmentId: string) => request<CertificationProgressApi>(`/me/enrollments/${encodeURIComponent(enrollmentId)}/certification`),
   playback: (lessonId: string) => request<PlaybackInfo>(`/lessons/${lessonId}/playback`, {anonymous: !session.isSignedIn()}),
   lessonDetail: (lessonId: string) => request<LessonDetailApi>(`/lessons/${encodeURIComponent(lessonId)}`),
   lessonResources: (lessonId: string) => request<Page<LessonResourceApi>>(`/lessons/${encodeURIComponent(lessonId)}/resources`),
   lessonDiscussion: (lessonId: string) => request<Page<DiscussionThreadItem>>(`/lessons/${encodeURIComponent(lessonId)}/discussion?limit=30`),
   postLessonDiscussion: (lessonId: string, body: string, title?: string) =>
     request<DiscussionThreadItem>(`/lessons/${encodeURIComponent(lessonId)}/discussion`, {method: 'POST', body: {body, ...(title ? {title} : {})}}),
-  // Legacy names kept for the lesson screens that will be wired next.
+  saveProgress: (lessonId: string, positionSec: number, playedSecDelta: number) =>
+    request<void>(`/lessons/${encodeURIComponent(lessonId)}/progress`, {method: 'PUT', body: {positionSec, playedSecDelta}}),
   lesson: (_courseId: string, lessonId: string) => request<Lesson>(`/lessons/${lessonId}`),
-  completeLesson: (_courseId: string, lessonId: string) => request<void>(`/lessons/${lessonId}/complete`, {method: 'POST'}),
+  completeLesson: (_courseId: string, lessonId: string) => request<CompleteLessonResult>(`/lessons/${encodeURIComponent(lessonId)}/complete`, {method: 'POST'}),
 };
 
 // ---------------------------------------------------------------------------------------------------------------

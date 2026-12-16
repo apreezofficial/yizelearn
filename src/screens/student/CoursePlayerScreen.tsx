@@ -1,9 +1,10 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import Video from 'react-native-video';
 import {
   catalogApi,
   learningApi,
+  type CertificationProgressApi,
   type DiscussionThreadItem,
   type LessonDetailApi,
   type LessonResourceApi,
@@ -26,16 +27,18 @@ const font = {fontFamily: fonts.family};
 
 type Props = {
   course?: Course;
+  enrollmentId?: string;
   initialModules?: Module[];
   onRefresh?: () => Promise<unknown> | void;
   onProgressChange?: () => void;
+  onCertificates?: () => void;
   onBack: () => void;
   onQuiz: (quizId: string) => void;
   onAssignment: (assignmentId: string) => void;
   onReport: () => void;
 };
 
-export function CoursePlayerScreen({course, initialModules, onRefresh, onProgressChange, onBack, onQuiz, onAssignment, onReport}: Props) {
+export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefresh, onProgressChange, onCertificates, onBack, onQuiz, onAssignment, onReport}: Props) {
   const [tab, setTab] = useState<Tab>('Lessons');
   const [modules, setModules] = useState<Module[]>(initialModules ?? []);
   const [activeLessonId, setActiveLessonId] = useState<string>('');
@@ -49,6 +52,9 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
   const [posting, setPosting] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [courseDone, setCourseDone] = useState(false);
+  const [certification, setCertification] = useState<CertificationProgressApi | null>(null);
+  const lastBeat = useRef<{at: number; pos: number}>({at: 0, pos: 0});
 
   const loadCurriculum = useCallback(async () => {
     if (!course?.id) return;
@@ -64,9 +70,21 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
     }
   }, [course?.id]);
 
+  const loadCertification = useCallback(async () => {
+    if (!enrollmentId) return;
+    try {
+      const cert = await learningApi.certification(enrollmentId);
+      setCertification(cert);
+      if (cert.lessonsCompletedAt || cert.certificate) setCourseDone(true);
+    } catch {
+      /* optional */
+    }
+  }, [enrollmentId]);
+
   useEffect(() => {
     void loadCurriculum();
-  }, [loadCurriculum]);
+    void loadCertification();
+  }, [loadCurriculum, loadCertification]);
 
   const allLessons = modules.flatMap(m => m.lessons);
   const currentId = activeLessonId || allLessons[0]?.id || '';
@@ -109,10 +127,11 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
   const refreshAll = useCallback(async () => {
     await Promise.all([
       loadCurriculum(),
+      loadCertification(),
       currentId ? loadLesson(currentId) : Promise.resolve(),
       onRefresh?.(),
     ]);
-  }, [loadCurriculum, currentId, loadLesson, onRefresh]);
+  }, [loadCurriculum, loadCertification, currentId, loadLesson, onRefresh]);
 
   const refreshControl = usePullToRefresh(refreshAll);
 
@@ -120,16 +139,42 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
     if (!currentId || completing) return;
     setCompleting(true);
     try {
-      await learningApi.completeLesson(course?.id ?? '', currentId);
+      const res = await learningApi.completeLesson(course?.id ?? '', currentId);
       setCompletedIds(prev => (prev.includes(currentId) ? prev : [...prev, currentId]));
+      if (res?.certification) setCertification(res.certification);
+      if (res?.courseCompleted) setCourseDone(true);
       haptic.success();
-      await Promise.all([loadCurriculum(), loadLesson(currentId)]);
+      await Promise.all([loadCurriculum(), loadLesson(currentId), loadCertification()]);
       onProgressChange?.();
+      if (res?.courseCompleted) {
+        const hasCert = !!res.certification?.certificate;
+        Alert.alert(
+          'Course completed!',
+          hasCert
+            ? `Congratulations! You finished ${course?.title ?? 'this course'} and earned your certificate (${res.certification?.certificate?.code}).`
+            : `Congratulations! You finished 100% of ${course?.title ?? 'this course'}. Check your certificate status in Certificates.`,
+          [
+            ...(onCertificates ? [{text: 'View certificate', onPress: onCertificates}] : []),
+            {text: 'OK', style: 'cancel' as const},
+          ],
+        );
+      } else if (res) {
+        Alert.alert('Progress saved', `Lesson marked complete (${res.courseProgressPct}% of course done).`);
+      }
     } catch (e) {
       Alert.alert('Could not save progress', e instanceof Error ? e.message : 'Try again.');
     } finally {
       setCompleting(false);
     }
+  };
+
+  const handleVideoProgress = (currentTime: number) => {
+    if (!currentId) return;
+    const now = Date.now();
+    if (now - lastBeat.current.at < 15000) return;
+    const delta = lastBeat.current.at === 0 ? 5 : Math.max(1, Math.min(60, Math.floor((now - lastBeat.current.at) / 1000)));
+    lastBeat.current = {at: now, pos: currentTime};
+    void learningApi.saveProgress(currentId, Math.floor(currentTime), delta).catch(() => {});
   };
 
   const postQuestion = async () => {
@@ -154,6 +199,7 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
   const isCompleted = lessonDetail?.state === 'completed' || completedIds.includes(currentId);
   const activeIndex = allLessons.findIndex(l => l.id === currentId);
   const nextLessonId = lessonDetail?.nextLessonId || (activeIndex >= 0 ? allLessons[activeIndex + 1]?.id : undefined);
+  const allLessonsCompleted = courseDone || (allLessons.length > 0 && allLessons.every(l => l.completed || completedIds.includes(l.id)));
 
   return (
     <View style={styles.screen}>
@@ -174,6 +220,12 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
               style={styles.videoEl}
               controls
               resizeMode="contain"
+              onProgress={({currentTime}) => handleVideoProgress(currentTime)}
+              onEnd={() => {
+                if (!isCompleted && lessonDetail?.type === 'video') {
+                  void markComplete();
+                }
+              }}
               onError={() => {
                 haptic.warning();
                 setVideoError('This video stopped loading. Check your connection and try again.');
@@ -216,6 +268,27 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
               <View style={styles.half}><PrimaryAction label="Reload video" onPress={() => void loadLesson(currentId)} /></View>
               <View style={styles.half}><PrimaryAction label="Report a problem" outline onPress={onReport} /></View>
             </View>
+          )}
+
+          {allLessonsCompleted && (
+            <ChalkCard style={styles.board}>
+              <Text style={[font, styles.boardTitle]}>Course completed!</Text>
+              <Text style={[font, styles.pointText]}>
+                {certification?.certificate
+                  ? `Your certificate (${certification.certificate.code}) is ready.`
+                  : 'You have finished all lessons in this course.'}
+              </Text>
+              {certification?.steps?.filter(st => st.status !== 'completed' && st.status !== 'done').map(st => (
+                <Text key={st.key} style={[font, styles.certStep]}>
+                  • {st.key.replaceAll('_', ' ')}: {st.detail || st.status}
+                </Text>
+              ))}
+              {onCertificates && (
+                <View style={{marginTop: 12}}>
+                  <PrimaryAction label="View my certificate" onPress={onCertificates} />
+                </View>
+              )}
+            </ChalkCard>
           )}
 
           {lessonDetail?.boardNotes && lessonDetail.boardNotes.length > 0 && (
@@ -372,6 +445,7 @@ const styles = StyleSheet.create({
   boardTitle: {fontSize: type.title, color: colors.chalkText, fontFamily: fonts.bold, marginBottom: 12},
   point: {flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10},
   pointText: {flex: 1, fontSize: type.label, color: colors.chalkText},
+  certStep: {fontSize: type.small, color: colors.chalkText, opacity: 0.9, marginTop: 6},
   tabs: {flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line, marginBottom: 12, gap: 22},
   tab: {paddingVertical: 12, borderBottomWidth: 3, borderBottomColor: 'transparent'},
   tabOn: {borderBottomColor: colors.sky},
