@@ -23,7 +23,7 @@ type HlsElement = HTMLVideoElement & {api?: HlsApi};
  */
 export function VideoPlayer({src, startAt, autoPlay, onPosition, onJump, onEnded, onFail}: {
   src: string; startAt: number; autoPlay?: boolean;
-  onPosition: (video: HTMLVideoElement) => void; onJump: (video: HTMLVideoElement) => void; onEnded: () => void; onFail: (at: number) => void;
+  onPosition: (video: HTMLVideoElement) => void; onJump: (video: HTMLVideoElement) => void; onEnded: (video: HTMLVideoElement) => void; onFail: (at: number) => void;
 }) {
   const ref = useRef<HlsElement>(null);
   // re-bound on every render, so the handlers always see the page's current state
@@ -33,17 +33,18 @@ export function VideoPlayer({src, startAt, autoPlay, onPosition, onJump, onEnded
     const loaded = () => { if (startAt > 0 && startAt < el.duration - 10) el.currentTime = startAt; onJump(el); }; // a finished video starts again
     const position = () => onPosition(el);
     const jump = () => onJump(el);
+    const ended = () => onEnded(el);
     el.addEventListener('loadedmetadata', loaded);
     el.addEventListener('timeupdate', position);
     el.addEventListener('seeking', jump);
     el.addEventListener('seeked', jump);
-    el.addEventListener('ended', onEnded);
+    el.addEventListener('ended', ended);
     return () => {
       el.removeEventListener('loadedmetadata', loaded);
       el.removeEventListener('timeupdate', position);
       el.removeEventListener('seeking', jump);
       el.removeEventListener('seeked', jump);
-      el.removeEventListener('ended', onEnded);
+      el.removeEventListener('ended', ended);
     };
   });
   const failed = useRef(onFail);

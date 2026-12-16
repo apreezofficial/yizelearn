@@ -67,10 +67,10 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
   }, [countdown, goNext]);
 
   function jumped(el: HTMLVideoElement) { beat.current = {at: Date.now(), position: el.currentTime}; }
-  async function watched(el: HTMLVideoElement) {
-    if (preview || el.paused || el.seeking) return;
+  async function watched(el: HTMLVideoElement, ended = false) {
+    if (preview || (!ended && (el.paused || el.seeking))) return;
     const now = Date.now();
-    if (now - beat.current.at < 15000) return;
+    if (!ended && now - beat.current.at < 15000) return;
     const played = Math.max(0, Math.floor(Math.min((now - beat.current.at) / 1000, el.currentTime - beat.current.position, 120)));
     beat.current = {at: now, position: el.currentTime};
     try {
@@ -85,8 +85,10 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
     try {
       setCompleted(await apiRequest<CompleteResult>(`/lessons/${id}/complete`, {auth: true, method: 'POST'}));
       q.reload();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to complete lesson.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -94,7 +96,13 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
 
   const screen = playback && !videoError
     ? <VideoPlayer src={playback.hlsUrl} startAt={startAt} autoPlay={autoPlay} onPosition={watched} onJump={jumped}
-        onEnded={() => { if (!preview && nextId) setCountdown(5); }}
+        onEnded={async el => {
+          if (preview) return;
+          await watched(el, true); // the last few seconds count too
+          // watching to the end completes the lesson; if too much was skipped, stay here and say why
+          if (q.data?.state !== 'completed' && !(await complete())) return;
+          if (nextId) setCountdown(5);
+        }}
         onFail={at => { setStartAt(at); setVideoError('This video stopped loading. Check your connection and reload it.'); }} />
     : <div className={s.stage}>
         {videoError
@@ -121,7 +129,7 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
             <h2 className={s.title}>{lesson.title}</h2>
             <p className={s.meta}>{lesson.module.title} · Lesson {lesson.position} of {lesson.of}</p>
             <div className="account-nav" style={{display: 'flex', flexWrap: 'wrap', gap: 12}}>
-              <button className="primary" disabled={busy || lesson.state === 'completed'} onClick={complete}>{lesson.state === 'completed' ? 'Completed' : 'Mark lesson complete'}</button>
+              {lesson.type !== 'quiz' && lesson.type !== 'assignment' && <button className="primary" disabled={busy || lesson.state === 'completed'} onClick={complete}>{lesson.state === 'completed' ? 'Completed' : 'Mark lesson complete'}</button>}
               {nextId && <Link className={ws.btnLink} href={`/dashboard/lessons/${nextId}`}>Next lesson →</Link>}
             </div>
             {completed && <p role="status">Progress saved: {completed.courseProgressPct}%</p>}
