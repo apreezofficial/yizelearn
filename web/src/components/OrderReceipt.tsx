@@ -21,7 +21,7 @@ export function OrderReceipt({orderId,titles}:{orderId:string;titles:string[]}) 
     <div className={s.total}><span>Total paid</span><strong>{formatMoney(receipt.total)}</strong></div>
     <footer className={s.footer}><strong>Thank you for learning with Yizelearn.</strong><p>yizelearn.com · support@yizelearn.com</p>{receipt.emailedAt&&<p>Emailed {new Date(receipt.emailedAt).toLocaleString()}</p>}</footer>
    </div></article>
-  <div className={s.actions}><button onClick={()=>window.print()}>Print / save receipt</button><button disabled={busy||!receipt.pdfUrl} onClick={async()=>{setBusy(true);setError('');try{const fresh=await apiRequest<Receipt>(`/me/orders/${encodeURIComponent(orderId)}/receipt`,{auth:true});if(!fresh.pdfUrl)throw new Error('The official PDF is not ready yet.');const url=new URL(fresh.pdfUrl);if(url.protocol!=='https:')throw new Error('Invalid receipt download URL.');window.location.assign(url.href);}catch(e){setError(e instanceof Error?e.message:'Could not open PDF.');}finally{setBusy(false);}}}>{busy?'Opening…':'Open official PDF'}</button></div>
-  {!receipt.pdfUrl&&<p>The official PDF is still being prepared. You can save this receipt using Print.</p>}{error&&<p role="alert">{error}</p>}
+  <div className={s.actions}><button onClick={()=>window.print()}>Print / save receipt</button>{receipt.pdfUrl&&<button disabled={busy} onClick={async()=>{setBusy(true);setError('');try{const fresh=await apiRequest<Receipt>(`/me/orders/${encodeURIComponent(orderId)}/receipt`,{auth:true});if(!fresh.pdfUrl)throw new Error('The official PDF is not ready yet.');const url=new URL(fresh.pdfUrl);if(url.protocol!=='https:')throw new Error('Invalid receipt download URL.');window.location.assign(url.href);}catch(e){setError(e instanceof Error?e.message:'Could not open PDF.');}finally{setBusy(false);}}}>{busy?'Opening…':'Open official PDF'}</button>}</div>
+  {error&&<p role="alert">{error}</p>}
  </section>;
 }

@@ -7,6 +7,7 @@ export type StaffSection = {
   detail?: string;
   idPath?: string;
   create?: 'course' | 'invitation' | 'category';
+  actions?: 'refund' | 'privacy';
 };
 export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
   instructor: {
@@ -147,11 +148,27 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
       description: 'Review refund requests and their current status.',
       endpoint: '/admin/refunds',
       columns: [
-        {label: 'Reference', path: 'id'},
+        {label: 'Order', path: 'orderNumber'},
+        {label: 'Course', path: 'courseTitle'},
+        {label: 'Reason', path: 'reason'},
         {label: 'Amount', path: 'amount'},
         {label: 'Status', path: 'status'},
-        {label: 'Requested', path: 'createdAt'},
+        {label: 'Requested', path: 'requestedAt'},
       ],
+      actions: 'refund',
+    },
+    'privacy-requests': {
+      title: 'Privacy requests',
+      description: 'People asking for a copy of their data, or to have their account deleted. Answer within 30 days.',
+      endpoint: '/admin/privacy-requests',
+      columns: [
+        {label: 'Person', path: 'user.fullName'},
+        {label: 'Request', path: 'type'},
+        {label: 'Status', path: 'status'},
+        {label: 'Outcome', path: 'outcome'},
+        {label: 'Due', path: 'dueAt'},
+      ],
+      actions: 'privacy',
     },
     certificates: {
       title: 'Certificates',

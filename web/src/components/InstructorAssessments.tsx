@@ -133,6 +133,18 @@ export function QuizEditor({ id }: { id: string }) {
                   initial={question as unknown as QuestionInput}
                   saved={q.reload}
                 />
+                <div className="row-actions">
+                  {index > 0 && (
+                    <button type="button" className={s.quiet} disabled={busy} onClick={() => run(() => {
+                      const questionIds = q.data!.questions.map(x => x.id);
+                      [questionIds[index - 1], questionIds[index]] = [questionIds[index], questionIds[index - 1]];
+                      return apiRequest(`/instructor/quizzes/${id}/questions/order`, { auth: true, method: 'PUT', body: { questionIds } });
+                    })}>Move up</button>
+                  )}
+                  <button type="button" className={s.quiet} disabled={busy} onClick={() => {
+                    if (window.confirm('Delete this question?')) run(() => apiRequest(`/instructor/quizzes/${id}/questions/${question.id}`, { auth: true, method: 'DELETE' }));
+                  }}>Delete question</button>
+                </div>
               </div>
             </details>
           ))}

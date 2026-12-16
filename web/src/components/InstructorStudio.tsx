@@ -385,6 +385,25 @@ function Curriculum({ courseId }: { courseId: string }) {
                   {index + 1}. {m.title}
                 </h3>
                 <div className={s.actions}>
+                  <button
+                    className={s.quiet}
+                    disabled={busy}
+                    onClick={() => {
+                      const title = window.prompt('New name for this section', m.title)?.trim();
+                      if (title && title !== m.title) run(() => apiRequest(`/instructor/modules/${m.id}`, { auth: true, method: 'PATCH', body: { title: title.slice(0, 120) } }));
+                    }}
+                  >
+                    Rename
+                  </button>
+                  <button
+                    className={s.quiet}
+                    disabled={busy}
+                    onClick={() => {
+                      if (window.confirm(`Delete the section “${m.title}”? This cannot be undone.`)) run(() => apiRequest(`/instructor/modules/${m.id}`, { auth: true, method: 'DELETE' }));
+                    }}
+                  >
+                    Delete section
+                  </button>
                   {index > 0 && (
                     <button
                       className={s.quiet}
@@ -414,7 +433,7 @@ function Curriculum({ courseId }: { courseId: string }) {
               </div>
               <ul className={s.lessons}>
                 {!m.lessons.length && <li className={s.emptySection}>This section is empty. Add its first lesson using the form below.</li>}
-                {m.lessons.map(l => (
+                {m.lessons.map((l, position) => (
                   <li key={l.id}>
                     <div className={s.lesson}>
                       <span>
@@ -426,13 +445,39 @@ function Curriculum({ courseId }: { courseId: string }) {
                         </small>
                         <small className={s.contentStatus}>{lessonContent(l)}</small>
                       </span>
-                      <button
-                        className={s.quiet}
-                        aria-expanded={open === l.id}
-                        onClick={() => setOpen(open === l.id ? '' : l.id)}
-                      >
-                        {open === l.id ? 'Close' : 'Edit lesson'}
-                      </button>
+                      <div className={s.actions}>
+                        <button
+                          className={s.quiet}
+                          aria-expanded={open === l.id}
+                          onClick={() => setOpen(open === l.id ? '' : l.id)}
+                        >
+                          {open === l.id ? 'Close' : 'Edit lesson'}
+                        </button>
+                        {position > 0 && (
+                          <button
+                            className={s.quiet}
+                            disabled={busy}
+                            aria-label={`Move ${l.title} up`}
+                            onClick={() => run(() => {
+                              const lessonIds = m.lessons.map(x => x.id);
+                              [lessonIds[position - 1], lessonIds[position]] = [lessonIds[position], lessonIds[position - 1]];
+                              return apiRequest(`/instructor/modules/${m.id}/lessons/order`, { auth: true, method: 'PUT', body: { lessonIds } });
+                            })}
+                          >
+                            Move up
+                          </button>
+                        )}
+                        <button
+                          className={s.quiet}
+                          disabled={busy}
+                          aria-label={`Delete ${l.title}`}
+                          onClick={() => {
+                            if (window.confirm(`Delete the lesson “${l.title}” and everything in it? This cannot be undone.`)) run(() => apiRequest(`/instructor/lessons/${l.id}`, { auth: true, method: 'DELETE' }));
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                     {open === l.id && (
                       <div className={s.editor}>

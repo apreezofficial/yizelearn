@@ -42,6 +42,7 @@ export const workspaceLinks: Record<
     ['/admin/instructor-applications', 'Instructor applications', 'users'],
     ['/admin/payments', 'Payments', 'cart'],
     ['/admin/refunds', 'Refunds', 'chart'],
+    ['/admin/privacy-requests', 'Privacy requests', 'shield'],
     ['/admin/certificates', 'Certificates', 'award'],
     ['/admin/support/tickets', 'Support inbox', 'message'],
     ['/admin/integrations', 'Integrations', 'settings'],

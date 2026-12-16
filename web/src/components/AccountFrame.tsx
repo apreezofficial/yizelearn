@@ -1,4 +1,5 @@
 'use client';
+import {StepUpPrompt} from './StepUpPrompt';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -295,6 +296,7 @@ export function AccountFrame({
           )}
         </div>
       </main>
+      <StepUpPrompt />
     </div>
   );
 }

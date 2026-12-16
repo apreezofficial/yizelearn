@@ -194,3 +194,10 @@ body { top: 0 !important; }
     font-size: max(16px, 1rem) !important;
   }
 }
+
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step-up{margin:auto;width:min(440px,calc(100vw - 32px));border:1px solid var(--sand-line);border-radius:14px;padding:24px;background:var(--surface);color:var(--ink)}
+.step-up::backdrop{background:rgb(10 20 40 / .55)}
+.step-up button{min-height:42px;padding:9px 16px;border:1px solid var(--sand-line);border-radius:10px;background:var(--surface);color:var(--blue900);font-weight:600;font-size:13px;cursor:pointer}
+.step-up button.primary{border-color:var(--blue700);background:var(--blue700);color:#fff}
+.step-up button:disabled{opacity:.6;cursor:default}

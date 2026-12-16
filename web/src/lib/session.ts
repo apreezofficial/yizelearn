@@ -48,12 +48,24 @@ const FRIENDLY: Record<string, string> = {
   class_full: 'This class is full.',
   already_booked: 'You have already booked this class.',
   booking_closed: 'Booking for this class has closed.',
+  step_up_required: 'Confirm your password to continue.',
+  refund_not_eligible: 'This purchase cannot be refunded under the refund policy.',
+  refund_already_requested: 'A refund has already been requested for this course.',
+  refund_already_processed: 'This course has already been refunded.',
+  privacy_request_exists: 'You already have a request like this waiting.',
+  privacy_request_closed: 'This request has already been handled. Reload the page.',
+  deletion_blocked: 'This account cannot be deleted: it is the only administrator.',
+  lesson_has_progress: 'Learners have already worked on this. Hide the lesson instead: untick “Include this lesson” and save.',
+  module_not_empty: 'Delete the lessons in this section first.',
+  receipt_not_available: 'The receipt is not ready yet. Try again in a minute.',
+  course_not_in_review: 'This course is no longer waiting for review. Reload the page.',
 };
 
-async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
+async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; stepUpToken?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
   const headers: Record<string, string> = {Accept: 'application/json'};
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
+  if (init.stepUpToken) headers['X-Step-Up-Token'] = init.stepUpToken;
   if (init.idempotent || init.idempotencyKey) headers['Idempotency-Key'] = init.idempotencyKey ?? crypto.randomUUID();
   let res: Response;
   try { res = await fetch(`/yz${path}`, {signal: init.signal ?? AbortSignal.timeout(15000), method: init.method ?? 'POST', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined}); }
@@ -183,19 +195,40 @@ async function refreshSession(): Promise<Session | null> {
   })().finally(() => {refreshing = null;});
   return refreshing;
 }
-export async function apiRequest<T>(path: string, init: {method?: string; body?: unknown; auth?: boolean; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
+// Refunds, account deletion and other sensitive actions answer step_up_required until the password is given again.
+// The mounted <StepUpPrompt/> asks for it, and the request is sent once more with the short-lived token.
+let askStepUp: (() => Promise<string | null>) | null = null;
+export function onStepUp(ask: () => Promise<string | null>) {
+  askStepUp = ask;
+  return () => { if (askStepUp === ask) askStepUp = null; };
+}
+
+/** A 401 means the session ended, except when it is about a password or code the person just typed. */
+const signedOut = (error: unknown) => error instanceof ApiProblem && error.status === 401 && !['invalid_credentials', 'mfa_code_invalid'].includes(error.code);
+
+export async function apiRequest<T>(path: string, init: {method?: string; body?: unknown; auth?: boolean; stepUpToken?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
   let session = read();
   if (init.auth && !session) throw new ApiProblem(401, 'unauthenticated', 'Please log in to continue.');
   if (init.auth && session && session.expiresAt <= Date.now() + 30000) session = await refreshSession();
   const key = init.idempotencyKey ?? (init.idempotent ? crypto.randomUUID() : undefined);
   const options = {...init, method: init.method ?? 'GET', idempotencyKey: key};
-  try {return await call<T>(path, {...options, token: init.auth ? session?.accessToken : undefined});}
+  const send = async () => {
+    try {return await call<T>(path, {...options, token: init.auth ? session?.accessToken : undefined});}
+    catch (error) {
+      if (!init.auth || !signedOut(error)) throw error;
+      const fresh = await refreshSession();
+      if (!fresh) throw error;
+      try {return await call<T>(path, {...options, token: fresh.accessToken});}
+      catch (retryError) {if (signedOut(retryError)) write(null); throw retryError;}
+    }
+  };
+  try {return await send();}
   catch (error) {
-    if (!(error instanceof ApiProblem) || error.status !== 401 || !init.auth) throw error;
-    const fresh = await refreshSession();
-    if (!fresh) throw error;
-    try {return await call<T>(path, {...options, token: fresh.accessToken});}
-    catch (retryError) {if (retryError instanceof ApiProblem && retryError.status === 401) write(null); throw retryError;}
+    if (!(error instanceof ApiProblem) || error.code !== 'step_up_required' || init.stepUpToken || !askStepUp) throw error;
+    const stepUpToken = await askStepUp();
+    if (!stepUpToken) throw error;
+    // the refused request changed nothing, so it goes again under a new idempotency key
+    return apiRequest<T>(path, {...init, stepUpToken, idempotencyKey: init.idempotent ? undefined : init.idempotencyKey});
   }
 }
 export function updateSessionUser(user: Partial<SessionUser>) {const current = read(); if (current) write({...current, user: {...current.user, ...user}});}

@@ -134,6 +134,7 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
             </div>
             {completed && <p role="status">Progress saved: {completed.courseProgressPct}%</p>}
             {error && <p role="alert">{error}</p>}
+            {lesson.document?.downloadUrl && <p><a className={ws.btnLink} href={lesson.document.downloadUrl} target="_blank" rel="noopener noreferrer">Open {lesson.document.fileName}</a></p>}
             {lesson.boardNotes.map((note, i) => <p key={i}>{note}</p>)}
             {resources.data && <><h3>Resources</h3><ul>{resources.data.data.map(file => <li key={file.id}><a href={file.downloadUrl} target="_blank" rel="noopener noreferrer">{file.title} ({file.fileName})</a></li>)}</ul></>}
             {resources.error && <ApiState {...resources} />}

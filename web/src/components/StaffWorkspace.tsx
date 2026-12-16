@@ -26,6 +26,9 @@ import {
 } from './InstructorEngagement';
 import { InstructorApplications } from './InstructorApplications';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
+import { PrivacyActions, RefundActions, TicketThread } from './StaffActions';
+import { CourseReview } from './CourseReview';
+import type { Ticket } from '@/lib/api-contract';
 import s from './Workspace.module.css';
 type Row = Record<string, unknown>;
 function at(row: unknown, path: string): unknown {
@@ -44,7 +47,7 @@ function labelFor(value: unknown): string {
   if (typeof value === 'string')
     return /^\d{4}-\d\d-\d\dT/.test(value)
       ? new Date(value).toLocaleDateString()
-      : value.replaceAll('_', ' ');
+      : /^[a-z]+(_[a-z]+)+$/.test(value) ? value.replaceAll('_', ' ') : value;
   if (typeof value === 'object') {
     const row = value as Row;
     if (typeof row.amountMinor === 'number' && typeof row.currency === 'string')
@@ -131,6 +134,10 @@ export function StaffWorkspace({
     <StaffOverview area={area} />
   );
 }
+const ATTENTION_LINKS = {
+  courses: '/admin/courses', payments: '/admin/payments', integrations: '/admin/integrations',
+  refunds: '/admin/refunds', privacy: '/admin/privacy-requests', tickets: '/admin/support/tickets',
+} as const;
 function StaffOverview({ area }: { area: StaffArea }) {
   const session = useSession();
   const allowed = session?.user.role === area;
@@ -289,7 +296,7 @@ function StaffOverview({ area }: { area: StaffArea }) {
               {admin.attention.map((item, i) => (
                 <p key={i}>
                   <strong>{item.title}</strong><br/>{item.subtitle}
-                  {item.target.kind === 'integrations' && <> <Link className={s.btnCompact} href="/admin/integrations">Review integrations →</Link></>}
+                  {' '}<Link className={s.btnCompact} href={ATTENTION_LINKS[item.target.kind]}>Review →</Link>
                 </p>
               ))}
             </section>
@@ -369,7 +376,7 @@ function StaffList({
                     {config.columns.map(col => (
                       <th key={col.path}>{col.label}</th>
                     ))}
-                    {config.detail && <th>Actions</th>}
+                    {(config.detail || config.actions) && <th>Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -381,11 +388,18 @@ function StaffList({
                             <span className={s.status}>
                               {labelFor(at(row, col.path))}
                             </span>
+                          ) : col.path === 'orderNumber' ? (
+                            `#${String(at(row, col.path))}`
                           ) : (
                             labelFor(at(row, col.path))
                           )}
                         </td>
                       ))}
+                      {config.actions && (
+                        <td>
+                          {config.actions === 'refund' ? <RefundActions row={row} done={q.reload} /> : <PrivacyActions row={row} done={q.reload} />}
+                        </td>
+                      )}
                       {config.detail && (
                         <td>
                           {typeof at(row, config.idPath ?? 'id') === 'string' && (
@@ -413,6 +427,7 @@ function StaffList({
                 : config.endpoint === '/admin/courses' ? 'Invite an instructor to create a course. Submitted courses will be available here for review.'
                 : config.endpoint === '/admin/payments' ? 'Payments appear after learners complete checkout. Review payment integration setup before accepting paid enrollments.'
                 : config.endpoint === '/admin/refunds' ? 'Refund requests appear here when a learner requests a refund on an eligible order.'
+                : config.endpoint === '/admin/privacy-requests' ? 'Requests appear here when someone asks for their data or to delete their account.'
                 : config.endpoint === '/admin/certificates' ? 'Certificates appear after learners meet their course completion requirements and certificates are issued.'
                 : config.endpoint === '/admin/audit-logs' ? 'The backend has returned no audit events. Critical admin changes should be recorded here by the server.'
                 : config.endpoint === '/admin/support/tickets' ? 'Support tickets submitted by learners and instructors will appear here.'
@@ -535,12 +550,14 @@ function StaffDetail({
       ? `${config.endpoint}/${encodeURIComponent(id)}`
       : null,
     true,
-    area === 'instructor' && config.endpoint === '/instructor/courses',
+    // keep the page on screen while an action reloads it
+    true,
   );
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const isCourse = config.endpoint === `/${area}/courses`;
+  const isTicket = config.endpoint === '/admin/support/tickets';
   async function action(suffix: string, body?: unknown, method = 'POST') {
     setBusy(true);
     setMessage('');
@@ -586,6 +603,10 @@ function StaffDetail({
               course={q.data as unknown as InstructorCourse}
               reload={q.reload}
             />
+          ) : area === 'admin' && isCourse ? (
+            <CourseReview course={q.data as unknown as Parameters<typeof CourseReview>[0]['course']} reload={q.reload} />
+          ) : isTicket ? (
+            <TicketThread ticket={q.data as unknown as Ticket} reload={q.reload} />
           ) : (
             <section className={s.panel}>
               <h2>Details</h2>
@@ -623,44 +644,6 @@ function StaffDetail({
               <h3>Credential availability</h3>
               <dl>{Object.entries((q.data.secrets as Row) ?? {}).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value ? 'Configured' : 'Missing'}</dd></div>)}</dl>
               <p>Ask the platform administrator to configure missing credentials through the approved deployment process. Credential values are never returned here.</p>
-            </section>
-          )}
-          {area === 'admin' && isCourse && (
-            <section className={s.panel}>
-              <h2>Course review</h2>
-              <p>
-                Review the course before approving it. Publishing permissions
-                are enforced by the API.
-              </p>
-              <div className={s.toolbar}>
-                <button
-                  className="primary"
-                  disabled={busy || q.data.status !== 'in_review'}
-                  onClick={() => action('/approve')}
-                >
-                  Approve course
-                </button>
-              </div>
-              <form
-                className="support-form"
-                onSubmit={e => {
-                  e.preventDefault();
-                  action('/request-changes', { comment: note.trim() });
-                }}
-              >
-                <label>
-                  Changes needed
-                  <textarea
-                    required
-                    maxLength={2000}
-                    value={note}
-                    onChange={e => setNote(e.target.value)}
-                  />
-                </label>
-                <button disabled={busy || q.data.status !== 'in_review'}>
-                  Request changes
-                </button>
-              </form>
             </section>
           )}
           {config.endpoint === '/instructor/submissions' && (

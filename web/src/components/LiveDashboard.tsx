@@ -11,6 +11,7 @@ import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
 import s from './DashboardPage.module.css';
 import grid from './LearnerDashboard.module.css';
 import ws from './Workspace.module.css';
+import {PrivacyControls} from './PrivacyControls';
 
 export function LiveHome() {
  const q=useApi<HomeFeed>('/me/home');
@@ -204,6 +205,7 @@ export function LiveProfile() {
               </div>
             )}
           </section>
+          <PrivacyControls />
         </div>
       )}
     </AccountFrame>

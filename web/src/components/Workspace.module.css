@@ -40,3 +40,4 @@
 .empty .btnLink{margin-top:14px}
 @media(max-width:760px){.backBtn,.btnLink{min-height:44px;padding:11px 16px;font-size:14px}}
 .lessonList{display:grid;justify-items:start;gap:10px;padding:0;list-style:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 24px;margin:16px 0}.facts dt{font-size:12px;color:var(--muted)}.facts dd{margin:4px 0 0;font-weight:600}
