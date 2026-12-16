@@ -79,6 +79,9 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
     try {
       const detail = await learningApi.lessonDetail(id);
       setLessonDetail(detail);
+      if (detail.state === 'completed') {
+        setCompletedIds(prev => (prev.includes(id) ? prev : [...prev, id]));
+      }
       if (detail.type === 'video') {
         try {
           setPlayback(await learningApi.playback(id));
@@ -150,6 +153,7 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
 
   const isCompleted = lessonDetail?.state === 'completed' || completedIds.includes(currentId);
   const activeIndex = allLessons.findIndex(l => l.id === currentId);
+  const nextLessonId = lessonDetail?.nextLessonId || (activeIndex >= 0 ? allLessons[activeIndex + 1]?.id : undefined);
 
   return (
     <View style={styles.screen}>
@@ -323,10 +327,26 @@ export function CoursePlayerScreen({course, initialModules, onRefresh, onProgres
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryAction
-          label={completing ? 'Saving…' : isCompleted ? 'Completed' : 'Mark as complete'}
-          onPress={() => void markComplete()}
-        />
+        {isCompleted ? (
+          nextLessonId ? (
+            <PrimaryAction
+              label="Next lesson"
+              onPress={() => setActiveLessonId(nextLessonId)}
+            />
+          ) : (
+            <PrimaryAction label="Lesson completed ✓" disabled onPress={() => {}} />
+          )
+        ) : lessonDetail?.type === 'quiz' && lessonDetail.quizId ? (
+          <PrimaryAction label="Take quiz to complete" onPress={() => onQuiz(lessonDetail.quizId!)} />
+        ) : lessonDetail?.type === 'assignment' && lessonDetail.assignmentId ? (
+          <PrimaryAction label="Submit assignment to complete" onPress={() => onAssignment(lessonDetail.assignmentId!)} />
+        ) : (
+          <PrimaryAction
+            label={completing ? 'Saving…' : 'Mark as complete'}
+            disabled={completing || !currentId}
+            onPress={() => void markComplete()}
+          />
+        )}
       </View>
     </View>
   );
