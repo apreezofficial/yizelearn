@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View, type LayoutRectangle, type ScrollViewInstance} from 'react-native';
 import type {Course, Lesson, Module} from '../../api/types';
+import {configApi, type CertificationRulesApi} from '../../api/endpoints';
 import {EnrolBar, Rating, RoundButton, Stars} from '../../components/Catalog';
 import {CoursePreviewSheet} from '../../components/CoursePreviewSheet';
 import {InstructorProfileSheet} from '../../components/InstructorProfileSheet';
@@ -31,7 +32,12 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
   const refreshControl = usePullToRefresh(onRefresh);
   const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null);
   const [authorOpen, setAuthorOpen] = useState(false);
+  const [certRules, setCertRules] = useState<CertificationRulesApi | null>(null);
   const [tabLayouts, setTabLayouts] = useState<Partial<Record<Tab, LayoutRectangle>>>({});
+
+  useEffect(() => {
+    configApi.get().then(c => setCertRules(c.certification ?? null)).catch(() => {});
+  }, []);
   const indicator = useRef({x: new Animated.Value(0), w: new Animated.Value(0)}).current;
   const content = useRef(new Animated.Value(1)).current;
   const scroll = useRef<ScrollViewInstance>(null);
@@ -114,6 +120,21 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
             <Include icon="certificate" label="Certificate of completion" />
             <Include icon="infinity" label="Lifetime access" />
           </View>
+          {certRules && (
+            <View style={styles.certCard}>
+              <Text style={[font, styles.certTitle]}>How to earn your certificate</Text>
+              <Text style={[font, styles.certItem]}>• Finish all lessons in this course</Text>
+              {certRules.attendancePct > 0 && (
+                <Text style={[font, styles.certItem]}>• Attend live revision class ({certRules.attendancePct}%+ attendance)</Text>
+              )}
+              {certRules.assessmentsRequired > 0 && (
+                <Text style={[font, styles.certItem]}>• Pass {certRules.assessmentsRequired} required assessments</Text>
+              )}
+              {certRules.signoffRequired && (
+                <Text style={[font, styles.certItem]}>• Receive instructor sign-off</Text>
+              )}
+            </View>
+          )}
           <Text style={[styles.heading, styles.gap, font]}>About this course</Text>
           <Text style={[font, styles.about]}>{course.summary}</Text>
           <Text style={[styles.heading, styles.gap, font]}>Your instructor</Text>
@@ -203,6 +224,9 @@ const styles = StyleSheet.create({
   tick: {width: 24, height: 24, borderRadius: 12, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center'},
   outcomeText: {flex: 1, fontSize: type.body, color: colors.ink},
   includes: {backgroundColor: colors.white, borderWidth: 1, borderColor: colors.sandLine, borderRadius: radius.card, padding: 16, gap: 14},
+  certCard: {marginTop: 14, padding: 14, borderRadius: radius.card, backgroundColor: colors.blue50, borderWidth: 1, borderColor: colors.blue100, gap: 6},
+  certTitle: {fontSize: type.small, color: colors.ink, fontFamily: fonts.bold, marginBottom: 2},
+  certItem: {fontSize: type.caption, color: colors.ink, lineHeight: 19},
   include: {flexDirection: 'row', alignItems: 'center', gap: 12},
   includeText: {fontSize: type.label, color: colors.ink},
   about: {fontSize: type.body, lineHeight: 24, color: colors.ink},

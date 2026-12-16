@@ -171,6 +171,18 @@ export type CompleteLessonResult = {
   certification: CertificationProgressApi | null;
 };
 
+export type CertificationRulesApi = {
+  classSizeMin: number;
+  classSizeMax: number;
+  assessmentsRequired: number;
+  signoffRequired: boolean;
+  attendancePct: number;
+};
+
+export const configApi = {
+  get: () => request<{certification?: CertificationRulesApi}>('/config', {anonymous: true}),
+};
+
 export const learningApi = {
   home: () => request<ApiHomeFeed>('/me/home'),
   enrollments: (status?: 'in_progress' | 'completed') => request<Page<ApiEnrollment>>(`/me/enrollments${qs({limit: 100, status})}`),

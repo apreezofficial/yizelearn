@@ -59,7 +59,13 @@ export function CertificatesScreen({onBack, onLearn}: {onBack: () => void; onLea
       ) : error ? (
         <EmptyState icon="alert" title="Could not load certificates" message={error} actionLabel="Try again" onAction={() => void load()} />
       ) : items.length === 0 ? (
-        <EmptyState icon="award" title="No certificates yet" message="Complete a course to earn your first certificate." actionLabel="Continue learning" onAction={onLearn} />
+        <EmptyState
+          icon="award"
+          title="No certificates yet"
+          message={'To earn a certificate, finish all lessons,\npass the required assessments, attend\nthe revision class, and get instructor sign-off.'}
+          actionLabel="Continue learning"
+          onAction={onLearn}
+        />
       ) : (
         <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {items.map((cert, i) => (

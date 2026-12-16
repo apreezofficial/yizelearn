@@ -3,8 +3,10 @@ import {ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Te
 import Video from 'react-native-video';
 import {
   catalogApi,
+  configApi,
   learningApi,
   type CertificationProgressApi,
+  type CertificationRulesApi,
   type DiscussionThreadItem,
   type LessonDetailApi,
   type LessonResourceApi,
@@ -54,6 +56,7 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [courseDone, setCourseDone] = useState(false);
   const [certification, setCertification] = useState<CertificationProgressApi | null>(null);
+  const [certRules, setCertRules] = useState<CertificationRulesApi | null>(null);
   const lastBeat = useRef<{at: number; pos: number}>({at: 0, pos: 0});
 
   const loadCurriculum = useCallback(async () => {
@@ -84,6 +87,7 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
   useEffect(() => {
     void loadCurriculum();
     void loadCertification();
+    configApi.get().then(c => setCertRules(c.certification ?? null)).catch(() => {});
   }, [loadCurriculum, loadCertification]);
 
   const allLessons = modules.flatMap(m => m.lessons);
@@ -270,22 +274,49 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
             </View>
           )}
 
-          {allLessonsCompleted && (
+          {(allLessonsCompleted || certification || certRules) && (
             <ChalkCard style={styles.board}>
-              <Text style={[font, styles.boardTitle]}>Course completed!</Text>
+              <Text style={[font, styles.boardTitle]}>
+                {certification?.certificate
+                  ? 'Certificate ready!'
+                  : allLessonsCompleted
+                    ? 'Lessons completed — certificate checklist'
+                    : 'How to earn your certificate'}
+              </Text>
               <Text style={[font, styles.pointText]}>
                 {certification?.certificate
-                  ? `Your certificate (${certification.certificate.code}) is ready.`
-                  : 'You have finished all lessons in this course.'}
+                  ? `Your certificate (${certification.certificate.code}) has been issued.`
+                  : 'Complete every requirement below to unlock your certificate:'}
               </Text>
-              {certification?.steps?.filter(st => st.status !== 'completed' && st.status !== 'done').map(st => (
-                <Text key={st.key} style={[font, styles.certStep]}>
-                  • {st.key.replaceAll('_', ' ')}: {st.detail || st.status}
-                </Text>
-              ))}
+              {certification?.steps?.length ? (
+                certification.steps.map(st => {
+                  const done = st.status === 'done';
+                  return (
+                    <Text key={st.key} style={[font, styles.certStep]}>
+                      {done ? '✓' : '○'} {st.key.replaceAll('_', ' ')}: {st.detail || (done ? 'Completed' : 'Required before certificate')}
+                    </Text>
+                  );
+                })
+              ) : certRules ? (
+                <>
+                  <Text style={[font, styles.certStep]}>{allLessonsCompleted ? '✓' : '○'} Finish all course lessons</Text>
+                  {certRules.attendancePct > 0 && (
+                    <Text style={[font, styles.certStep]}>○ Attend live revision class ({certRules.attendancePct}%+ attendance)</Text>
+                  )}
+                  {certRules.assessmentsRequired > 0 && (
+                    <Text style={[font, styles.certStep]}>○ Pass {certRules.assessmentsRequired} required assessments</Text>
+                  )}
+                  {certRules.signoffRequired && (
+                    <Text style={[font, styles.certStep]}>○ Receive instructor sign-off</Text>
+                  )}
+                </>
+              ) : null}
               {onCertificates && (
                 <View style={{marginTop: 12}}>
-                  <PrimaryAction label="View my certificate" onPress={onCertificates} />
+                  <PrimaryAction
+                    label={certification?.certificate ? 'View my certificate' : 'Check certificates'}
+                    onPress={onCertificates}
+                  />
                 </View>
               )}
             </ChalkCard>
