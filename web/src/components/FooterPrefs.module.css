@@ -37,3 +37,5 @@
 .more { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .more select { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
 .more select:hover, .more select:focus { border-color: var(--ink); outline: 0; }
+/* button standard: see app/globals.css */
+.pill,.cookieBtn{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}

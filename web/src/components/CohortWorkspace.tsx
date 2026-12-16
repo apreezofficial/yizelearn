@@ -1,4 +1,5 @@
 'use client';
+import {words} from '@/lib/format';
 import {CustomSelect} from './CustomSelect';
 import {CustomDateSelect} from './DateTimeSelect';
 import Link from 'next/link';
@@ -64,7 +65,7 @@ function CohortList({ root }: { root: string }) {
             institution.
           </p>
         </div>
-        <button className="primary" onClick={() => setCreate(!create)}>
+        <button className="primary" style={{whiteSpace: 'nowrap'}} onClick={() => setCreate(!create)}>
           {create ? 'Close form' : 'Create cohort'}
         </button>
       </div>
@@ -134,7 +135,7 @@ function CohortList({ root }: { root: string }) {
               <Link className={s.panel} href={`${root}/${c.id}`} key={c.id}>
                 <h3>{c.name}</h3>
                 <p>
-                  {c.status} · {c.learnerCount} learners · {c.courseCount}{' '}
+                  {words(c.status)} · {c.learnerCount} learners · {c.courseCount}{' '}
                   courses
                 </p>
                 <p>
@@ -271,9 +272,10 @@ function CohortDetail({ id, root }: { id: string; root: string }) {
                     <tbody>
                       {learners.items.map(l => (
                         <tr key={l.user.id}>
-                          <td>{l.user.fullName}</td>
-                          <td>{l.progressPct}%</td>
-                          <td>{l.scheduleStatus.replaceAll('_', ' ')}</td>
+                          <td data-label="<tr>
+                        <th>Name">{l.user.fullName}</td>
+                          <td data-label="Progress">{l.progressPct}%</td>
+                          <td data-label="Schedule">{words(l.scheduleStatus)}</td>
                         </tr>
                       ))}
                     </tbody>

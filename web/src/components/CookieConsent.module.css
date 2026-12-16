@@ -22,7 +22,7 @@
 .sw.on { background: var(--blue700); }
 .sw.on > span { transform: translateX(18px); }
 .sw:disabled { opacity: 0.6; cursor: not-allowed; }
-.btns { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin-top: 14px; }
+.btns { display: grid; grid-template-columns: 1fr 1.25fr 1.1fr; gap: 8px; margin-top: 14px; }
 .btns button { height: 44px; padding: 0 8px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.15s, background 0.2s, filter 0.2s; }
 .btns button:active:not(:disabled) { transform: scale(0.97); }
 .btns button:disabled { opacity: 0.6; cursor: default; }

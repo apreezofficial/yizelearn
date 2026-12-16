@@ -124,3 +124,5 @@
   .stepHeader h2 { font-size: 20px; }
 }
 .lesson{flex-wrap:wrap}
+/* button standard: see app/globals.css */
+.quiet{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}

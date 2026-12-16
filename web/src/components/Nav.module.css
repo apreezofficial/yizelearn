@@ -99,3 +99,6 @@
 
 .drawerLang { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 14px 4px; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
 .drawerLang span { flex: 1; }
+/* button standard: see app/globals.css */
+.exploreBtn,.lang{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}
+.iconBtn{min-width:var(--control-h);min-height:var(--control-h)}

@@ -38,3 +38,5 @@
   .copy p { font-size: 16px; }
   .shade { background: linear-gradient(0deg, rgba(8, 20, 36, 0.92) 8%, rgba(8, 20, 36, 0.6) 55%, rgba(8, 20, 36, 0.15)); }
 }
+/* button standard: see app/globals.css */
+.cta,.tab,.tabOn{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}

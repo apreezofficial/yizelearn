@@ -55,3 +55,5 @@
   .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
   .tab, .tabOn { flex: none; }
 }
+/* button standard: see app/globals.css */
+.tabOn{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}

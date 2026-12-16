@@ -1,4 +1,5 @@
 'use client';
+import {formatDate} from '@/lib/format';
 import {apiRequest} from '@/lib/session';
 import {useApi} from '@/lib/use-api';
 import {useAction} from '@/lib/use-action';
@@ -28,7 +29,7 @@ export function PrivacyControls() {
       <ul className={ws.lessonList}>
         {q.data?.data.map(r => (
           <li key={r.id}>
-            {r.type === 'data_export' ? 'Copy of my data' : 'Account deletion'} · {new Date(r.requestedAt).toLocaleDateString()} ·{' '}
+            {r.type === 'data_export' ? 'Copy of my data' : 'Account deletion'} · {formatDate(r.requestedAt)} ·{' '}
             {r.status === 'open' ? 'waiting' : r.outcome === 'rejected' ? 'declined (check your email)' : 'done'}
             {r.downloadUrl && <> · <a href={r.downloadUrl} target="_blank" rel="noopener noreferrer">Download</a></>}
           </li>

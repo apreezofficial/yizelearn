@@ -14,7 +14,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  height: 46px;
+  height: var(--control-h);
   padding: 0 18px 0 9px;
   border: 1px solid var(--sand-line, #dcd5ca);
   border-radius: 999px;
@@ -437,8 +437,8 @@
     bottom: calc(12px + var(--teach-bar, 0px));
   }
   .fab {
-    width: 48px;
-    height: 48px;
+    width: var(--control-h);
+    height: var(--control-h);
     padding: 0;
     justify-content: center;
   }
@@ -453,4 +453,11 @@
     width: calc(100vw - 24px);
     max-height: min(74dvh, 580px);
   }
+}
+
+/* phones: the help button sits at the end of the page instead of floating over buttons and fields */
+@media (max-width: 600px) {
+  .root { position: static; align-items: flex-end; padding: 8px 12px calc(16px + var(--teach-bar, 0px)); }
+  .root .panel { position: fixed; z-index: 70; left: 12px; right: 12px; bottom: calc(72px + var(--teach-bar, 0px)); width: auto; }
+  .closeFab { position: fixed; z-index: 70; right: 12px; bottom: calc(12px + var(--teach-bar, 0px)); }
 }

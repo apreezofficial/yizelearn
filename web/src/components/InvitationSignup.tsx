@@ -1,4 +1,5 @@
 'use client';
+import {formatDate} from '@/lib/format';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -141,7 +142,7 @@ export function InvitationSignup({ token }: { token: string }) {
             )}
             <p className={s.legal}>
               Invitation expires{' '}
-              {new Date(q.data.expiresAt).toLocaleDateString()}.
+              {formatDate(q.data.expiresAt)}.
             </p>
           </form>
         )}

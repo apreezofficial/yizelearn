@@ -207,7 +207,7 @@ export function AccountFrame({
             <WorkspaceIcon kind="menu" />
           </button>
           <div className={s.crumb}>
-            Workspace <span>/</span>
+            <span className={s.crumbRoot}>Workspace <span>/</span></span>
             <b>
               {effectiveArea === 'learner'
                 ? 'My learning'

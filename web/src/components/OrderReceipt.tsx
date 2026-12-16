@@ -1,4 +1,5 @@
 'use client';
+import {formatDateTime, words} from '@/lib/format';
 import {useState} from 'react';
 import {apiRequest} from '@/lib/session';
 import {useApi} from '@/lib/use-api';
@@ -16,10 +17,10 @@ export function OrderReceipt({orderId,titles}:{orderId:string;titles:string[]}) 
  return <section className={s.wrap} aria-label={`Receipt ${receipt.number}`}>
   <article className={s.paper}><header className={s.header}><Logo width={136} height={44} alt="Yizelearn"/><span>PAYMENT RECEIPT</span><b className={s.badge}><WorkspaceIcon kind="check"/>Payment received</b></header>
    <div className={s.body}><p className={s.kicker}>YOUR INVESTMENT IN LEARNING</p><h2>{formatMoney(receipt.total)}</h2><p className={s.lead}>A step forward, worth keeping.</p>
-    <dl className={s.details}><div><dt>Receipt number</dt><dd>#{receipt.number}</dd></div><div><dt>Issued</dt><dd>{new Date(receipt.issuedAt).toLocaleString()}</dd></div><div><dt>Payment method</dt><dd>{receipt.method.replaceAll('_',' ')}{receipt.cardLast4?` · •••• ${receipt.cardLast4}`:''}</dd></div></dl>
+    <dl className={s.details}><div><dt>Receipt number</dt><dd>#{receipt.number}</dd></div><div><dt>Issued</dt><dd>{formatDateTime(receipt.issuedAt)}</dd></div><div><dt>Payment method</dt><dd>{words(receipt.method)}{receipt.cardLast4?` · •••• ${receipt.cardLast4}`:''}</dd></div></dl>
     {!!titles.length&&<div className={s.courses}><h3>Courses</h3>{titles.map((title,i)=><p key={`${i}-${title}`}>{title}</p>)}</div>}
     <div className={s.total}><span>Total paid</span><strong>{formatMoney(receipt.total)}</strong></div>
-    <footer className={s.footer}><strong>Thank you for learning with Yizelearn.</strong><p>yizelearn.com · support@yizelearn.com</p>{receipt.emailedAt&&<p>Emailed {new Date(receipt.emailedAt).toLocaleString()}</p>}</footer>
+    <footer className={s.footer}><strong>Thank you for learning with Yizelearn.</strong><p>yizelearn.com · support@yizelearn.com</p>{receipt.emailedAt&&<p>Emailed {formatDateTime(receipt.emailedAt)}</p>}</footer>
    </div></article>
   <div className={s.actions}><button onClick={()=>window.print()}>Print / save receipt</button>{receipt.pdfUrl&&<button disabled={busy} onClick={async()=>{setBusy(true);setError('');try{const fresh=await apiRequest<Receipt>(`/me/orders/${encodeURIComponent(orderId)}/receipt`,{auth:true});if(!fresh.pdfUrl)throw new Error('The official PDF is not ready yet.');const url=new URL(fresh.pdfUrl);if(url.protocol!=='https:')throw new Error('Invalid receipt download URL.');window.location.assign(url.href);}catch(e){setError(e instanceof Error?e.message:'Could not open PDF.');}finally{setBusy(false);}}}>{busy?'Opening…':'Open official PDF'}</button>}</div>
   {error&&<p role="alert">{error}</p>}

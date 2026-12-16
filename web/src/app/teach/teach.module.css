@@ -47,3 +47,5 @@
   .cat { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 0; }
   .cta { margin-top: 56px; padding: 64px 20px; }
 }
+/* button standard: see app/globals.css */
+.ctaBtn,.cta{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}

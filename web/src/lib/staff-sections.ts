@@ -7,7 +7,8 @@ export type StaffSection = {
   detail?: string;
   idPath?: string;
   create?: 'course' | 'invitation' | 'category';
-  actions?: 'refund' | 'privacy';
+  /** Buttons for a record: on its detail page, or in the row when there is no detail page. */
+  actions?: 'refund' | 'privacy' | 'user' | 'certificate' | 'invitation' | 'category' | 'payment';
 };
 export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
   instructor: {
@@ -95,6 +96,7 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
         {label: 'Status', path: 'status'},
       ],
       detail: '/admin/users',
+      actions: 'user',
     },
     courses: {
       title: 'Course reviews',
@@ -114,10 +116,10 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
       endpoint: '/admin/categories',
       columns: [
         {label: 'Category', path: 'name'},
-        {label: 'Slug', path: 'slug'},
         {label: 'Courses', path: 'courseCount'},
       ],
       create: 'category',
+      actions: 'category',
     },
     invitations: {
       title: 'Invitations',
@@ -130,6 +132,7 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
         {label: 'Created', path: 'createdAt'},
       ],
       create: 'invitation',
+      actions: 'invitation',
     },
     payments: {
       title: 'Payments',
@@ -142,6 +145,7 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
         {label: 'Created', path: 'createdAt'},
       ],
       detail: '/admin/payments',
+      actions: 'payment',
     },
     refunds: {
       title: 'Refunds',
@@ -181,6 +185,7 @@ export const staffSections: Record<StaffArea, Record<string, StaffSection>> = {
         {label: 'Status', path: 'status'},
       ],
       detail: '/admin/certificates',
+      actions: 'certificate',
     },
     'support/tickets': {
       title: 'Support inbox',

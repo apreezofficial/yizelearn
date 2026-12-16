@@ -1,10 +1,13 @@
 'use client';
 
+import {formatDate, languageName} from '@/lib/format';
 import Link from 'next/link';
 import Image from 'next/image';
 import {useEffect, useRef, useState} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
-import {Award01Icon, ArrowDown01Icon, Calendar03Icon, CheckmarkCircle02Icon, Clock01Icon, FavouriteIcon, Globe02Icon, InfinityIcon, PlayIcon, SmartPhone01Icon, StarIcon, Tick02Icon, VideoReplayIcon} from '@/components/SolidIcon';
+import {Award01Icon, ArrowDown01Icon, Calendar03Icon, CheckmarkCircle02Icon, Clock01Icon, FavouriteIcon, Globe02Icon, InfinityIcon, PlayIcon, SmartPhone01Icon, StarIcon, Tick02Icon, VideoReplayIcon, QuestionMarkCircleIcon, PencilSquareIcon, DocumentTextIcon} from '@/components/SolidIcon';
+
+const LESSON_ICONS: Record<string, typeof VideoReplayIcon> = {video: VideoReplayIcon, quiz: QuestionMarkCircleIcon, assignment: PencilSquareIcon, document: DocumentTextIcon};
 import {formatMoney, type Course} from '@/lib/courses';
 import {totalLectures, totalMinutes, type Detail} from '@/lib/courseDetail';
 import {CourseCard, Heart, iconFor, useWish} from './CourseCard';
@@ -97,7 +100,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
           <div className={s.badges}>{c.tag && <span className={s.badge}>{c.tag === 'New' ? 'New' : 'Bestseller'}</span>}
             {c.reviews > 0 ? <span className={s.rate}><b>{c.rating.toFixed(1)}</b><Stars v={c.rating} /><u>({c.reviews.toLocaleString()} ratings)</u></span> : <span>No ratings yet</span>}</div>
           <p className={s.by}>Created by {c.instructorId ? <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`}>{c.instructor}</Link> : <a href="#instructor">{c.instructor}</a>}</p>
-          <div className={s.meta}><span><SolidIcon icon={Calendar03Icon} size={15} />{d.publishedAt ? `Published ${new Date(d.publishedAt).toLocaleDateString()}` : 'Short lessons'}</span><span><SolidIcon icon={Globe02Icon} size={15} />{d.language ?? 'Language not specified'}</span><span><SolidIcon icon={Clock01Icon} size={15} />{c.level}</span></div>
+          <div className={s.meta}><span><SolidIcon icon={Calendar03Icon} size={15} />{d.publishedAt ? `Published ${formatDate(d.publishedAt)}` : 'Short lessons'}</span><span><SolidIcon icon={Globe02Icon} size={15} />{d.language ? languageName(d.language) : 'Language not specified'}</span><span><SolidIcon icon={Clock01Icon} size={15} />{c.level}</span></div>
         </div>
       </div>
     </header>
@@ -119,7 +122,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
         {d.modules.length > 0 && <section>
           <h2>Course content</h2>
           <div className={s.contentHead}>
-            <span>{d.modules.length} sections · {lectures} lessons · {totalMinutes(d) > 0 ? `${dur(totalMinutes(d))} total length` : 'Learn at your own pace'}</span>
+            <span>{d.modules.length} {d.modules.length === 1 ? 'section' : 'sections'} · {lectures} {lectures === 1 ? 'lesson' : 'lessons'} · {totalMinutes(d) > 0 ? `${dur(totalMinutes(d))} total length` : 'Learn at your own pace'}</span>
             <button onClick={() => setOpen(allOpen ? [] : d.modules.map((_, i) => i))}>{allOpen ? 'Collapse all sections' : 'Expand all sections'}</button>
           </div>
           <div className={s.acc}>
@@ -129,7 +132,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
                 <b>{m.title}</b><span>{m.lectures.length} {m.lectures.length === 1 ? 'lesson' : 'lessons'}{m.lectures.some(l => l.minutes > 0) ? ` · ${dur(m.lectures.reduce((a, l) => a + l.minutes, 0))}` : ''}</span>
               </button>
               <div className={`${s.panel} ${open.includes(i) ? s.panelOpen : ''}`}><div><ul>
-                {m.lectures.map(l => <li key={l.id}><SolidIcon icon={VideoReplayIcon} size={16} /><span>{l.title}</span>{l.preview && <button type="button" onClick={() => setPreviewId(l.id)} className={s.prev}>Preview</button>}{l.minutes > 0 && <em>{dur(l.minutes)}</em>}</li>)}
+                {m.lectures.map(l => <li key={l.id}><SolidIcon icon={LESSON_ICONS[l.type ?? 'video'] ?? VideoReplayIcon} size={16} /><span>{l.title}</span>{l.preview && <button type="button" onClick={() => setPreviewId(l.id)} className={s.prev}>Preview</button>}{l.minutes > 0 && <em>{dur(l.minutes)}</em>}</li>)}
               </ul></div></div>
             </div>)}
           </div>
@@ -142,7 +145,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
           <h2>Learner reviews</h2>
           <p className={s.reviewSum}><SolidIcon icon={StarIcon} size={20} />{(d.reviews.avg ?? 0).toFixed(1)} course rating · {d.reviews.count.toLocaleString()} {d.reviews.count === 1 ? 'review' : 'reviews'}</p>
           <ul className={s.reviews}>{d.reviews.items.map(r => <li key={r.id}>
-            <div><i>{r.author.split(' ').map(n => n[0]).join('').slice(0, 2)}</i><b>{r.author}</b><Stars v={r.rating} /><time>{new Date(r.date).toLocaleDateString('en', {month: 'short', year: 'numeric'})}</time></div>
+            <div><i>{r.author.split(' ').map(n => n[0]).join('').slice(0, 2)}</i><b>{r.author}</b><Stars v={r.rating} /><time>{formatDate(r.date)}</time></div>
             {r.comment && <p>{r.comment}</p>}
           </li>)}</ul>
         </section>}

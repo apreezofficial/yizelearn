@@ -1,4 +1,5 @@
 'use client';
+import {words} from '@/lib/format';
 import {useEffect, useState} from 'react';
 import {useApi} from '@/lib/use-api';
 import {apiRequest, getSession} from '@/lib/session';
@@ -52,7 +53,7 @@ export function CourseReview({course, reload}: {course: Detail; reload: () => vo
                   <button className={s.btnCompact} aria-expanded={open === l.id} onClick={() => setOpen(open === l.id ? '' : l.id)}>
                     {open === l.id ? 'Close' : 'Open'}
                   </button>{' '}
-                  <strong>{l.title}</strong> · {l.type}{l.isPublished ? '' : ' · hidden from learners'}{l.isPreview ? ' · free preview' : ''}
+                  <strong>{l.title}</strong> · {words(l.type)}{l.isPublished ? '' : ' · hidden from learners'}{l.isPreview ? ' · free preview' : ''}
                   {open === l.id && <ReviewLesson lesson={l} />}
                 </li>
               ))}

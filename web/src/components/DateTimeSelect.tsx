@@ -43,7 +43,7 @@ function formatDisplayDate(raw: string): string {
   const parsed = parseYmd(raw);
   if (!parsed) return '';
   const dt = new Date(parsed.year, parsed.month, parsed.day);
-  return dt.toLocaleDateString(undefined, {
+  return dt.toLocaleDateString('en-GB', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

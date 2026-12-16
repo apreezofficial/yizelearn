@@ -1,4 +1,5 @@
 'use client';
+import {formatDate, words} from '@/lib/format';
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import {useState} from 'react';
@@ -13,7 +14,7 @@ type Application = {id: string; status: 'pending' | 'approved' | 'rejected'; hea
 type Mine = {application: Application | null; canApply: boolean};
 type Reviewed = Application & {applicant: {fullName: string; email: string}; decidedByName: string | null};
 
-const day = (iso: string) => new Date(iso).toLocaleDateString([], {dateStyle: 'medium'});
+const day = (iso: string) => formatDate(iso);
 const webLink = (url: string | null) => (url && /^https?:\/\//i.test(url) ? url : null); // never render another scheme as a link
 
 /** For a signed-in learner on /teach/start: apply, or see where the application stands. */
@@ -73,7 +74,7 @@ export function InstructorApplications() {
     {!q.data ? <ApiState {...q} /> : <>
       {q.items.map(x => <section key={x.id} className={s.progressCard}>
         <h3>{x.applicant.fullName}</h3>
-        <p>{x.applicant.email} · applied {day(x.createdAt)}{x.status !== 'pending' && x.decidedAt ? ` · ${x.status} ${day(x.decidedAt)}${x.decidedByName ? ` by ${x.decidedByName}` : ''}` : ''}</p>
+        <p>{x.applicant.email} · applied {day(x.createdAt)}{x.status !== 'pending' && x.decidedAt ? ` · ${words(x.status)} ${day(x.decidedAt)}${x.decidedByName ? ` by ${x.decidedByName}` : ''}` : ''}</p>
         <p><b>{x.headline}</b></p>
         <p>Wants to teach: {x.topics}</p>
         <p style={{whiteSpace: 'pre-wrap'}}>{x.bio}</p>

@@ -1,4 +1,5 @@
 'use client';
+import {formatDate, formatDateTime, words} from '@/lib/format';
 import Link from 'next/link';
 import {useState} from 'react';
 import {invalidateNotifications} from '@/lib/notification-events';
@@ -22,7 +23,7 @@ export function LiveHome() {
 }
 export function LiveEnrollments() {
  const q=usePagedApi<Enrollment>('/me/enrollments?limit=20');
- return <AccountFrame title="My courses">{!q.data?<ApiState {...q}/>:<><div className={grid.courseGrid}>{q.items.map(e=><section className={s.progressCard} key={e.id}><h2>{e.course.title}</h2><p>{e.status.replaceAll('_',' ')} · {e.completedLessons} of {e.totalLessons} lessons</p><progress max="100" value={e.progressPct}/><p>{e.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${e.id}`}>Open course →</Link></section>)}</div>{!q.items.length&&<p>You have not enrolled in a course yet. <Link className={ws.btnCompact} href="/courses">Browse courses →</Link></p>}<MoreResults {...q}/></>}</AccountFrame>
+ return <AccountFrame title="My courses">{!q.data?<ApiState {...q}/>:<><div className={grid.courseGrid}>{q.items.map(e=><section className={s.progressCard} key={e.id}><h2>{e.course.title}</h2><p>{words(e.status)} · {e.completedLessons} of {e.totalLessons} lessons</p><progress max="100" value={e.progressPct}/><p>{e.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${e.id}`}>Open course →</Link></section>)}</div>{!q.items.length&&<p>You have not enrolled in a course yet. <Link className={ws.btnCompact} href="/courses">Browse courses →</Link></p>}<MoreResults {...q}/></>}</AccountFrame>
 }
 export function LiveProfile() {
   const q = useApi<Me>('/me');
@@ -80,7 +81,7 @@ export function LiveProfile() {
                 <h2>{q.data.fullName}</h2>
                 <p>
                   {q.data.email} · Joined{' '}
-                  {new Date(q.data.createdAt).toLocaleDateString()}
+                  {formatDate(q.data.createdAt)}
                 </p>
               </div>
               <span className={s.rolePill}>{q.data.role}</span>
@@ -214,5 +215,5 @@ export function LiveProfile() {
 export function LiveNotifications() {
  const q=usePagedApi<Notification>('/notifications?limit=20');const[error,setError]=useState(''); const[busy,setBusy]=useState(false);
  async function mark(id?:string){setBusy(true);try{await apiRequest(id?`/notifications/${id}/read`:'/notifications/read-all',{auth:true,method:'POST'});invalidateNotifications()}catch(e){setError(e instanceof Error?e.message:'Unable to update.')}finally{setBusy(false)}}
- return <AccountFrame title="Notifications" allowAnyRole>{!q.data?<ApiState {...q}/>:<><button disabled={busy||!q.items.some(n=>!n.read)} onClick={()=>mark()}>Mark all read</button>{error&&<p role="alert">{error}</p>}{q.items.map(n=><article className={s.notice} key={n.id}><div><strong>{n.title}</strong><p>{n.body}</p><time>{new Date(n.createdAt).toLocaleString()}</time>{!n.read&&<button disabled={busy} onClick={()=>mark(n.id)}>Mark read</button>}</div></article>)}{!q.items.length&&<p>No notifications yet.</p>}<MoreResults {...q}/></>}</AccountFrame>
+ return <AccountFrame title="Notifications" allowAnyRole>{!q.data?<ApiState {...q}/>:<><button disabled={busy||!q.items.some(n=>!n.read)} onClick={()=>mark()}>Mark all read</button>{error&&<p role="alert">{error}</p>}{q.items.map(n=><article className={s.notice} key={n.id}><div><strong>{n.title}</strong><p>{n.body}</p><time>{formatDateTime(n.createdAt)}</time>{!n.read&&<button disabled={busy} onClick={()=>mark(n.id)}>Mark read</button>}</div></article>)}{!q.items.length&&<p>No notifications yet.</p>}<MoreResults {...q}/></>}</AccountFrame>
 }

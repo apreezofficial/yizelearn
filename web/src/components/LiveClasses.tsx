@@ -1,4 +1,5 @@
 'use client';
+import {formatDateTime, words} from '@/lib/format';
 import {CustomSelect} from './CustomSelect';
 import {CustomDateTimeSelect} from './DateTimeSelect';
 import Link from 'next/link';
@@ -15,7 +16,7 @@ type LiveSession = {id: string; courseId: string | null; title: string; provider
 type Booking = {id: string; status: string; waitlistPosition: number | null; canCancel: boolean; session: LiveSession};
 type Attendee = {learner: {id: string; fullName: string}; bookingStatus: string; attendedPct: number | null};
 
-const when = (iso: string) => new Date(iso).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'});
+const when = (iso: string) => formatDateTime(iso);
 const over = (session: LiveSession) => session.status === 'ended' || session.status === 'cancelled';
 const explain = (e: unknown) => {
   if (e instanceof ApiProblem && e.code === 'conflict') return 'You already have a class at that time.';
@@ -163,7 +164,7 @@ function Attendance({id}: {id: string}) {
   return <>
     <button onClick={() => setShow(!show)}>{show ? 'Hide learners' : 'Show learners'}</button>
     {show && (!q.data ? <ApiState {...q} /> : q.data.data.length
-      ? <ul>{q.data.data.map(x => <li key={x.learner.id}>{x.learner.fullName} · {x.bookingStatus.replaceAll('_', ' ')}{x.attendedPct !== null && ` · attended ${Math.round(x.attendedPct)}%`}</li>)}</ul>
+      ? <ul>{q.data.data.map(x => <li key={x.learner.id}>{x.learner.fullName} · {words(x.bookingStatus)}{x.attendedPct !== null && ` · attended ${Math.round(x.attendedPct)}%`}</li>)}</ul>
       : <p>No learners have booked yet.</p>)}
   </>;
 }
@@ -181,7 +182,7 @@ export function InstructorLive() {
     {!q.data ? <ApiState {...q} /> : <>
       {q.items.map(x => <section key={x.id} className={s.progressCard}>
         <h3>{x.title}</h3>
-        <p>{when(x.startsAt)} · {x.durationMin} min · {x.status === 'live' ? 'Happening now' : x.status} · {x.bookedCount} of {x.capacity} booked</p>
+        <p>{when(x.startsAt)} · {x.durationMin} min · {x.status === 'live' ? 'Happening now' : words(x.status)} · {x.bookedCount} of {x.capacity} booked</p>
         {!over(x) && <JoinClass path={`/instructor/live-sessions/${x.id}/join`} session={x} label={x.status === 'live' ? 'Return to class' : 'Start class'} />}
         {x.status === 'live' && <button disabled={a.busy} onClick={() => change(x.id, 'end')}>End class</button>}
         {x.status === 'scheduled' && <button disabled={a.busy} onClick={() => change(x.id, 'cancel')}>Cancel class</button>}{' '}

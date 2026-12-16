@@ -1,4 +1,5 @@
 'use client';
+import {words} from '@/lib/format';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
@@ -144,7 +145,7 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
           <nav aria-label="Lessons in this section">
             <ol className={s.lessons}>
               {lesson.siblings.map(other => {
-                const label = <>{other.state === 'completed' ? '✓ ' : ''}{other.position}. {other.title}<small>{other.locked ? 'Locked' : other.durationMin ? `${other.durationMin} min` : other.type}</small></>;
+                const label = <>{other.state === 'completed' ? '✓ ' : ''}{other.position}. {other.title}<small>{other.locked ? 'Locked' : other.durationMin ? `${other.durationMin} min` : words(other.type)}</small></>;
                 return (
                   <li key={other.id}>
                     {other.id === lesson.id ? <span className={s.playing} aria-current="page">{label}</span>

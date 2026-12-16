@@ -1,4 +1,5 @@
 'use client';
+import {formatDate, words} from '@/lib/format';
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -26,7 +27,7 @@ import {
 } from './InstructorEngagement';
 import { InstructorApplications } from './InstructorApplications';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
-import { PrivacyActions, RefundActions, TicketThread } from './StaffActions';
+import { RecordActions, TicketThread } from './StaffActions';
 import { CourseReview } from './CourseReview';
 import type { Ticket } from '@/lib/api-contract';
 import s from './Workspace.module.css';
@@ -46,8 +47,9 @@ function labelFor(value: unknown): string {
   if (typeof value === 'number') return value.toLocaleString();
   if (typeof value === 'string')
     return /^\d{4}-\d\d-\d\dT/.test(value)
-      ? new Date(value).toLocaleDateString()
-      : /^[a-z]+(_[a-z]+)+$/.test(value) ? value.replaceAll('_', ' ') : value;
+      ? formatDate(value)
+      // codes like "in_review" or "active" become words; names, emails and references stay as written
+      : /^[a-z]+(_[a-z]+)*$/.test(value) ? words(value) : value;
   if (typeof value === 'object') {
     const row = value as Row;
     if (typeof row.amountMinor === 'number' && typeof row.currency === 'string')
@@ -59,6 +61,15 @@ function labelFor(value: unknown): string {
       if (row[k] !== undefined) return labelFor(row[k]);
   }
   return 'View details';
+}
+const FIELD_NAMES: Record<string, string> = {
+  cardLast4: 'Card ending', coursesCount: 'Courses', createdAt: 'Created', failureReason: 'Why it failed', ip: 'IP address', joinedAt: 'Joined', lastActiveAt: 'Last active',
+  lastCheckAt: 'Last checked', mfaEnabled: 'Two-step sign-in', orderNumber: 'Order number', paidAt: 'Paid', pdfReady: 'PDF ready', providerReference: 'Payment reference',
+  scorePct: 'Score (%)', suspendReason: 'Why suspended', suspendedAt: 'Suspended', updatedAt: 'Updated', issuedAt: 'Issued', issuedBy: 'Issued by',
+};
+function fieldName(key: string) {
+  const spaced = key.replace(/([A-Z])/g, ' $1').toLowerCase();
+  return FIELD_NAMES[key] ?? spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 function Metrics({
   items,
@@ -383,7 +394,7 @@ function StaffList({
                   {rows.map((row, i) => (
                     <tr key={String(row.id ?? i)}>
                       {config.columns.map(col => (
-                        <td key={col.path}>
+                        <td key={col.path} data-label={col.label}>
                           {col.path === 'status' ? (
                             <span className={s.status}>
                               {labelFor(at(row, col.path))}
@@ -395,13 +406,13 @@ function StaffList({
                           )}
                         </td>
                       ))}
-                      {config.actions && (
-                        <td>
-                          {config.actions === 'refund' ? <RefundActions row={row} done={q.reload} /> : <PrivacyActions row={row} done={q.reload} />}
+                      {config.actions && !config.detail && (
+                        <td data-label="Actions">
+                          <RecordActions kind={config.actions} row={row} done={q.reload} />
                         </td>
                       )}
                       {config.detail && (
-                        <td>
+                        <td data-label="">
                           {typeof at(row, config.idPath ?? 'id') === 'string' && (
                             <Link
                               className={s.btnCompact}
@@ -610,27 +621,20 @@ function StaffDetail({
           ) : (
             <section className={s.panel}>
               <h2>Details</h2>
-              <div className={s.detailGrid}>
+              <dl className={s.facts}>
                 {Object.entries(q.data)
                   .filter(
                     ([key, value]) =>
-                      ![
-                        'id',
-                        'permissions',
-                        'messages',
-                        'items',
-                        'modules',
-                        'events',
-                        'audit',
-                      ].includes(key) && !Array.isArray(value),
+                      !/^(id|initials|permissions|messages|items|modules|events|audit)$|Id$|Url$/.test(key) && !Array.isArray(value),
                   )
                   .map(([key, value]) => (
                     <div key={key}>
-                      <dt>{key.replace(/([A-Z])/g, ' $1')}</dt>
+                      <dt>{fieldName(key)}</dt>
                       <dd>{labelFor(value)}</dd>
                     </div>
                   ))}
-              </div>
+              </dl>
+              {config.actions && <RecordActions kind={config.actions} row={q.data} done={q.reload} />}
             </section>
           )}
           {config.endpoint === '/admin/integrations' && (

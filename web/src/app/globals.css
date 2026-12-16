@@ -201,3 +201,18 @@ body { top: 0 !important; }
 .step-up button{min-height:42px;padding:9px 16px;border:1px solid var(--sand-line);border-radius:10px;background:var(--surface);color:var(--blue900);font-weight:600;font-size:13px;cursor:pointer}
 .step-up button.primary{border-color:var(--blue700);background:var(--blue700);color:#fff}
 .step-up button:disabled{opacity:.6;cursor:default}
+
+/* One button standard (go-live plan, Phase 3): 44px, 10px corners, one text size. 36px only inside tables on computers. */
+:root{--control-h:44px;--control-radius:10px;--control-font:14px}
+.primary,.support-form .primary,.step-up button{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}
+/* delete, decline and revoke look different and ask first */
+html body button.danger,html body a.danger{border-color:var(--danger);background:var(--surface);color:var(--danger)}
+html body button.danger:hover:not(:disabled){background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+
+/* progress bars in the site's colours instead of the browser's grey block */
+progress{-webkit-appearance:none;appearance:none;width:100%;max-width:420px;height:8px;border:0;border-radius:999px;overflow:hidden;background:var(--blue100)}
+progress::-webkit-progress-bar{background:var(--blue100)}
+progress::-webkit-progress-value{background:var(--blue700);border-radius:999px}
+progress::-moz-progress-bar{background:var(--blue700);border-radius:999px}
+.ticket-row{width:100%;max-width:700px;margin-bottom:10px;text-align:left;justify-items:start;font:inherit;color:inherit;cursor:pointer}
+.ticket-row[aria-pressed=true]{border-color:var(--blue700);background:var(--blue50)}

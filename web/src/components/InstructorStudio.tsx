@@ -1,4 +1,5 @@
 'use client';
+import {words} from '@/lib/format';
 import Link from 'next/link';
 import {CustomSelect} from './CustomSelect';
 import { useEffect, useRef, useState } from 'react';
@@ -439,7 +440,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                       <span>
                         <strong>{l.title}</strong>
                         <small>
-                          {l.type} ·{' '}
+                          {words(l.type)} ·{' '}
                           {l.isPublished ? 'Included in course' : 'Hidden from learners'}
                           {l.isPreview ? ' · Free preview enabled' : ''}
                         </small>
@@ -524,7 +525,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                           'assignment',
                         ] as LessonType[]
                       ).map(t => (
-                        <option key={t}>{t}</option>
+                        <option key={t} value={t}>{words(t)}</option>
                       ))}
                     </CustomSelect>
                   </label>

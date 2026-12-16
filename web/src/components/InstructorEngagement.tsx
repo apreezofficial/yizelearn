@@ -1,5 +1,6 @@
 'use client';
 
+import {formatDate, formatDateTime} from '@/lib/format';
 import Link from 'next/link';
 import { useState } from 'react';
 import { apiRequest, useSession } from '@/lib/session';
@@ -63,7 +64,7 @@ type Announcement = {
 };
 
 const fmtDateTime = (iso: string) =>
-  new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  formatDateTime(iso);
 
 export function InstructorDiscussions({ threadId }: { threadId?: string }) {
   if (threadId) return <DiscussionDetail id={threadId} />;
@@ -139,19 +140,20 @@ function DiscussionList() {
               <tbody>
                 {q.items.map(thread => (
                   <tr key={thread.id}>
-                    <td style={{ whiteSpace: 'normal', maxWidth: 320 }}>
+                    <td data-label="<tr>
+                  <th>Question" style={{ whiteSpace: 'normal', maxWidth: 320 }}>
                       <strong>{thread.title || thread.body.slice(0, 80)}</strong>
                     </td>
-                    <td>{thread.lessonTitle}</td>
-                    <td>{thread.author?.fullName ?? 'Learner'}</td>
-                    <td>{thread.replyCount}</td>
-                    <td>
+                    <td data-label="Lesson">{thread.lessonTitle}</td>
+                    <td data-label="Learner">{thread.author?.fullName ?? 'Learner'}</td>
+                    <td data-label="Replies">{thread.replyCount}</td>
+                    <td data-label="Status">
                       <span className={s.status}>
                         {thread.hasInstructorReply ? 'Answered' : 'Needs reply'}
                       </span>
                     </td>
-                    <td>{new Date(thread.createdAt).toLocaleDateString()}</td>
-                    <td>
+                    <td data-label="Asked">{formatDate(thread.createdAt)}</td>
+                    <td data-label="">
                       <Link
                         className={s.btnCompact}
                         href={`/instructor/discussions/${encodeURIComponent(thread.id)}`}
@@ -552,20 +554,19 @@ function AnnouncementList() {
               <tbody>
                 {q.items.map(item => (
                   <tr key={item.id}>
-                    <td>{item.title}</td>
-                    <td>{item.audienceLabel}</td>
-                    <td>
+                    <td data-label="<tr>
+                  <th>Announcement">{item.title}</td>
+                    <td data-label="Audience">{item.audienceLabel}</td>
+                    <td data-label="Status">
                       <span className={s.status}>
                         {item.status.replaceAll('_', ' ')}
                       </span>
                     </td>
-                    <td>{item.recipientCount}</td>
-                    <td>
-                      {new Date(
-                        item.sentAt ?? item.sendAt ?? item.createdAt,
-                      ).toLocaleDateString()}
+                    <td data-label="Recipients">{item.recipientCount}</td>
+                    <td data-label="Date">
+                      {formatDate(item.sentAt ?? item.sendAt ?? item.createdAt)}
                     </td>
-                    <td>
+                    <td data-label="">
                       <Link
                         className={s.btnCompact}
                         href={`/instructor/announcements/${encodeURIComponent(item.id)}`}
@@ -587,14 +588,6 @@ function AnnouncementList() {
             Share updates, reminders, or new resources with learners enrolled in
             your courses.
           </p>
-          <button
-            type="button"
-            className="primary"
-            style={{ marginTop: 14 }}
-            onClick={() => setCompose(true)}
-          >
-            + New announcement
-          </button>
         </div>
       )}
     </AccountFrame>

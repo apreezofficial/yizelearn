@@ -8,7 +8,7 @@
 .heroText h1 { max-width: 640px; margin: 0; font-size: clamp(36px, 4.6vw, 58px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.06; animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .heroText p { max-width: 520px; margin: 22px 0 0; font-size: 18px; line-height: 1.55; color: rgba(255, 255, 255, 0.82); animation: rise 0.7s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; animation: rise 0.7s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.primary, .ghost { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 8px; font-size: 15px; font-weight: 600; transition: transform 0.15s, background 0.2s, filter 0.2s; }
+.primary, .ghost { display: inline-flex; align-items: center; gap: 8px; height: var(--control-h); padding: 0 22px; border-radius: 8px; font-size: 15px; font-weight: 600; transition: transform 0.15s, background 0.2s, filter 0.2s; }
 .primary { background: var(--marigold); color: #0F1B30; }
 .primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
 .ghost { border: 1px solid rgba(255, 255, 255, 0.55); color: #fff; }
@@ -72,7 +72,7 @@
 .payBtn { margin-top: 12px; padding: 11px; border-radius: 8px; background: #0F1B30; color: #fff; text-align: center; font-weight: 600; }
 .under { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; margin-top: 28px; align-items: start; }
 .under p { margin: 0 0 22px; max-width: 420px; font-size: 16.5px; line-height: 1.6; color: #2C3340; }
-.black { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 8px; background: #0F1B30; color: #fff; font-size: 15px; font-weight: 600; transition: transform 0.15s, background 0.2s; }
+.black { display: inline-flex; align-items: center; gap: 8px; height: var(--control-h); padding: 0 20px; border-radius: 8px; background: #0F1B30; color: #fff; font-size: 15px; font-weight: 600; transition: transform 0.15s, background 0.2s; }
 .black:hover { background: #1C2A44; transform: translateY(-1px); }
 .note { padding: 18px; border: 1px solid #DDE0E6; border-radius: 14px; background: #fff; }
 .note b { display: block; margin-bottom: 6px; font-size: 15px; color: #0F1B30; }
@@ -121,3 +121,6 @@
   .announce a { padding: 0 48px 0 12px; gap: 10px; font-size: 14px; }
   .announce .annText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+/* button standard: see app/globals.css */
+.primary{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:6px;border-radius:var(--control-radius);font-size:var(--control-font)}
+.announce button{min-width:var(--control-h);min-height:var(--control-h)}
