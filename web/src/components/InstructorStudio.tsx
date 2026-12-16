@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {CustomSelect} from './CustomSelect';
 import { useEffect, useRef, useState } from 'react';
 import { ApiProblem, apiRequest } from '@/lib/session';
@@ -20,6 +21,7 @@ import { ApiState, MoreResults } from './AccountFrame';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import { QuizEditor, AssignmentEditor } from './InstructorAssessments';
 import s from './InstructorStudio.module.css';
+import ws from './Workspace.module.css';
 
 type Tab = 'basics' | 'curriculum' | 'thumbnail' | 'pricing' | 'publish';
 const setupSteps: {key:Tab;title:string;help:string}[] = [
@@ -1003,11 +1005,22 @@ function Publishing({
   const lessons = curriculum.data?.modules.flatMap(section => section.lessons);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const isPublished = course.status === 'published';
   return (
     <section>
-      <h2>Ready for review?</h2>
+      <h2>{isPublished ? 'Course status: Published' : 'Ready for review?'}</h2>
+      {isPublished && (
+        <div className={s.attached} role="status">
+          <strong>This course is live to learners.</strong>
+          <p>
+            You can edit course details, lessons, videos, cover image, and pricing on the earlier steps at any time — your saved changes update the live course directly without going back to review.
+          </p>
+        </div>
+      )}
       <button className={s.quiet} disabled={q.loading||busy} onClick={() => {q.reload(); curriculum.reload();}}>Refresh readiness checks</button>
-      <p>Review each requirement below. “Complete” means the server has accepted that requirement; “Needs attention” means you must make a change. Submitting sends your course for approval, and does not make it public immediately.</p>
+      {!isPublished && (
+        <p>Review each requirement below. “Complete” means the server has accepted that requirement; “Needs attention” means you must make a change. Submitting sends your course for approval, and does not make it public immediately.</p>
+      )}
       {!q.data ? (
         <ApiState {...q} />
       ) : (
@@ -1030,35 +1043,41 @@ function Publishing({
               </li>
             ))}
           </ul>
-          <button
-            className="primary"
-            disabled={
-              busy ||
-              !q.data.canPublish ||
-              ['in_review', 'published'].includes(course.status)
-            }
-            onClick={async () => {
-              setBusy(true);
-              setMessage('');
-              try {
-                await apiRequest(`/instructor/courses/${course.id}/publish`, {
-                  auth: true,
-                  method: 'POST',
-                });
-                reload();
-                q.reload();
-                setMessage('Course submitted for publication review.');
-              } catch (e) {
-                setMessage(
-                  e instanceof Error ? e.message : 'Could not submit course.',
-                );
-              } finally {
-                setBusy(false);
+          {isPublished ? (
+            <Link className={ws.btnLink} href="/instructor/courses">
+              ← Back to my courses
+            </Link>
+          ) : (
+            <button
+              className="primary"
+              disabled={
+                busy ||
+                !q.data.canPublish ||
+                course.status === 'in_review'
               }
-            }}
-          >
-            Submit for review
-          </button>
+              onClick={async () => {
+                setBusy(true);
+                setMessage('');
+                try {
+                  await apiRequest(`/instructor/courses/${course.id}/publish`, {
+                    auth: true,
+                    method: 'POST',
+                  });
+                  reload();
+                  q.reload();
+                  setMessage('Course submitted for publication review.');
+                } catch (e) {
+                  setMessage(
+                    e instanceof Error ? e.message : 'Could not submit course.',
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {course.status === 'in_review' ? 'Submitted for review' : 'Submit for review'}
+            </button>
+          )}
         </>
       )}
       {message && <p role="status">{message}</p>}
