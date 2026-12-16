@@ -3,7 +3,7 @@ import {CustomSelect} from './CustomSelect';
 import {CustomDateSelect} from './DateTimeSelect';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useApi, usePagedApi } from '@/lib/use-api';
 import { apiRequest, useSession } from '@/lib/session';
 import type {
@@ -25,16 +25,23 @@ export function CohortWorkspace({
   id?: string;
 }) {
   const session = useSession();
+  const pathname = usePathname();
   const allowed = session?.user.role === area;
   const root = area === 'manager' ? '/manager' : '/admin/cohorts';
+  const liveId =
+    pathname === root
+      ? undefined
+      : pathname?.startsWith(`${root}/`)
+        ? decodeURIComponent(pathname.slice(root.length + 1).split('/')[0] ?? '') || undefined
+        : id;
   return (
     <AccountFrame
       area={area}
-      title={id ? 'Cohort workspace' : 'Institutional cohorts'}
+      title={liveId ? 'Cohort workspace' : 'Institutional cohorts'}
     >
       {allowed &&
-        (id ? (
-          <CohortDetail id={id} root={root} />
+        (liveId ? (
+          <CohortDetail key={liveId} id={liveId} root={root} />
         ) : (
           <CohortList root={root} />
         ))}

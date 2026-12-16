@@ -2,7 +2,7 @@
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { apiRequest, useSession } from '@/lib/session';
 import { useApi, usePagedApi } from '@/lib/use-api';
 import type {
@@ -81,21 +81,39 @@ export function StaffWorkspace({
   area: StaffArea;
   segments?: string[];
 }) {
-  if (area === 'instructor' && segments[0] === 'profile')
+  const pathname = usePathname();
+  const prefix = `/${area}`;
+  const activeSegments =
+    pathname === prefix
+      ? []
+      : pathname?.startsWith(`${prefix}/`)
+        ? pathname
+            .slice(prefix.length + 1)
+            .split('/')
+            .filter(Boolean)
+            .map(seg => {
+              try {
+                return decodeURIComponent(seg);
+              } catch {
+                return seg;
+              }
+            })
+        : segments;
+  if (area === 'instructor' && activeSegments[0] === 'profile')
     return <InstructorProfile />;
-  if (area === 'instructor' && segments[0] === 'live-sessions')
+  if (area === 'instructor' && activeSegments[0] === 'live-sessions')
     return <InstructorLive />;
-  if (area === 'instructor' && segments[0] === 'discussions')
-    return <InstructorDiscussions threadId={segments[1]} />;
-  if (area === 'instructor' && segments[0] === 'announcements')
-    return <InstructorAnnouncements announcementId={segments[1]} />;
-  if (area === 'admin' && segments[0] === 'instructor-applications')
+  if (area === 'instructor' && activeSegments[0] === 'discussions')
+    return <InstructorDiscussions threadId={activeSegments[1]} />;
+  if (area === 'instructor' && activeSegments[0] === 'announcements')
+    return <InstructorAnnouncements announcementId={activeSegments[1]} />;
+  if (area === 'admin' && activeSegments[0] === 'instructor-applications')
     return <InstructorApplications />;
-  if (area === 'admin' && segments[0] === 'cohorts')
-    return <CohortWorkspace area="admin" id={segments[1]} />;
+  if (area === 'admin' && activeSegments[0] === 'cohorts')
+    return <CohortWorkspace area="admin" id={activeSegments[1]} />;
   const sectionKey =
-    segments[0] === 'support' ? 'support/tickets' : segments[0];
-  const id = segments[0] === 'support' ? segments[2] : segments[1];
+    activeSegments[0] === 'support' ? 'support/tickets' : activeSegments[0];
+  const id = activeSegments[0] === 'support' ? activeSegments[2] : activeSegments[1];
   const config = sectionKey ? staffSections[area][sectionKey] : undefined;
   if (sectionKey && !config)
     return (
@@ -106,7 +124,7 @@ export function StaffWorkspace({
         </div>
       </AccountFrame>
     );
-  if (config && id) return <StaffDetail area={area} config={config} id={id} />;
+  if (config && id) return <StaffDetail key={`${config.endpoint}:${id}`} area={area} config={config} id={id} />;
   return config ? (
     <StaffList key={config.endpoint} area={area} config={config} />
   ) : (
