@@ -52,13 +52,20 @@ async function send(path: string, options: RequestOptions, accessToken: string |
   const {body: payload, idempotent, timeoutMs = 20000, anonymous, ...init} = options;
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
+  headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  headers.set('Pragma', 'no-cache');
   if (payload !== undefined) headers.set('Content-Type', 'application/json');
   if (idempotent && !headers.has('Idempotency-Key')) headers.set('Idempotency-Key', idempotencyKey());
   if (accessToken && !anonymous) headers.set('Authorization', `Bearer ${accessToken}`);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(`${API_BASE_URL}${path}`, {...init, headers, body: payload === undefined ? undefined : JSON.stringify(payload), signal: controller.signal});
+    return await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers,
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+      signal: controller.signal,
+    });
   } catch {
     throw new ApiError('Can\'t reach yizelearn right now. Check your connection and try again.', 0, {code: 'network'});
   } finally { clearTimeout(timer); }

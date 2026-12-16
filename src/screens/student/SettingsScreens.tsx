@@ -1,11 +1,12 @@
 import {PaymentReceipt} from '../../components/PaymentReceipt';
 import {Sheet} from '../../components/Sheet';
 import type {PaymentReceipt as ReceiptData} from '../../api/endpoints';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions} from 'react-native';
 import {Icon, type IconName} from '../../components/Icon';
 import {BottomButton, PrimaryAction, TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {haptic} from '../../theme/system';
 import {errorCodes, isErrorWithCode, pick as pickFile, types} from '@react-native-documents/picker';
 import {accountApi, uploadsApi, type NotificationPrefItem, type OrderSummary} from '../../api/endpoints';
@@ -80,31 +81,32 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
   const initials = (form.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const [photo, setPhoto] = useState<string | undefined>();
 
-  useEffect(() => {
+  const loadProfile = useCallback(async () => {
     if (!session.isSignedIn()) return;
-    let active = true;
-    Promise.all([
-      accountApi.profile(),
-      accountApi.notificationPreferences().catch(() => ({items: [] as NotificationPrefItem[]})),
-    ])
-      .then(([me, np]) => {
-        if (!active) return;
-        const next = {name: me.fullName, email: me.email, phone: me.phone ?? '', school: '', bio: ''};
-        setSaved(next);
-        setForm(next);
-        setPhoto(me.avatarUrl ?? undefined);
-        setRoleLabel(me.role.charAt(0).toUpperCase() + me.role.slice(1));
-        setPrefs(np.items);
-        setLearner(me.fullName, me.email);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+    try {
+      const [me, np] = await Promise.all([
+        accountApi.profile(),
+        accountApi.notificationPreferences().catch(() => ({items: [] as NotificationPrefItem[]})),
+      ]);
+      const next = {name: me.fullName, email: me.email, phone: me.phone ?? '', school: '', bio: ''};
+      setSaved(next);
+      setForm(next);
+      setPhoto(me.avatarUrl ?? undefined);
+      setRoleLabel(me.role.charAt(0).toUpperCase() + me.role.slice(1));
+      setPrefs(np.items);
+      setLearner(me.fullName, me.email);
+    } catch {
+      /* keep current state */
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  const refreshControl = usePullToRefresh(loadProfile);
 
   const changePhoto = async () => {
     if (!session.isSignedIn()) { Alert.alert('Log in first', 'Your photo is saved to your account.'); return; }
@@ -162,7 +164,7 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
 
   return <View style={styles.screen}>
     <TitleBar title="Profile" onBack={onBack} />
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Rise style={styles.avatarBlock}>
         <Pressable onPress={changePhoto} disabled={uploadingPhoto} style={styles.avatar} accessibilityRole="button" accessibilityLabel="Change photo">
           {photo ? <Image source={{uri: photo}} style={styles.photo} /> : <Text style={[font, styles.avatarText]}>{initials}</Text>}

@@ -10,9 +10,10 @@ import {ModuleList} from '../../components/ModuleList';
 import {EmptyState} from '../../components/States';
 import type {UiReview} from '../../api/mappers';
 import {formatDuration, formatNumber} from '../../data/catalog';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, motion, radius, spacing, type} from '../../theme/tokens';
 
-type Props = {course: Course; modules: Module[]; reviews: UiReview[]; breakdown: number[]; loading?: boolean; saved: boolean; enrolled?: boolean; onBack: () => void; onToggleSave: () => void; onPreview: (lesson: Lesson) => void; onEnrol: () => void; onSelectCourse?: (course: Course) => void};
+type Props = {course: Course; modules: Module[]; reviews: UiReview[]; breakdown: number[]; loading?: boolean; saved: boolean; enrolled?: boolean; onRefresh?: () => Promise<unknown> | void; onBack: () => void; onToggleSave: () => void; onPreview: (lesson: Lesson) => void; onEnrol: () => void; onSelectCourse?: (course: Course) => void};
 const tabs = ['Overview', 'Curriculum', 'Reviews'] as const;
 type Tab = (typeof tabs)[number];
 const outExpo = Easing.bezier(...motion.outExpo);
@@ -25,8 +26,9 @@ export function CourseUnavailableScreen({onBack, onBrowse, onSupport}: {onBack: 
   </View>;
 }
 
-export function CourseScreen({course, modules, reviews, breakdown, loading, saved, enrolled, onBack, onToggleSave, onPreview, onEnrol, onSelectCourse}: Props) {
+export function CourseScreen({course, modules, reviews, breakdown, loading, saved, enrolled, onRefresh, onBack, onToggleSave, onPreview, onEnrol, onSelectCourse}: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
+  const refreshControl = usePullToRefresh(onRefresh);
   const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null);
   const [authorOpen, setAuthorOpen] = useState(false);
   const [tabLayouts, setTabLayouts] = useState<Partial<Record<Tab, LayoutRectangle>>>({});
@@ -60,7 +62,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
   };
 
   return <View style={styles.screen}>
-    <ScrollView ref={scroll} stickyHeaderIndices={[2]} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scroll} refreshControl={refreshControl} stickyHeaderIndices={[2]} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <View style={styles.hero}>
         {course.thumbnailUrl && <Image source={{uri: course.thumbnailUrl}} style={StyleSheet.absoluteFill} resizeMode="cover" />}
         <View style={styles.heroScrim} pointerEvents="none" />

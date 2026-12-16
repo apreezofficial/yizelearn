@@ -6,16 +6,18 @@ import {ProgressBar} from '../../components/Chalkboard';
 import {EmptyState} from '../../components/States';
 import type {EnrolmentView} from '../../api/mappers';
 import {artIndex} from '../../data/catalog';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
 type Tab = 'In progress' | 'Completed' | 'Wishlist';
 const tabs: Tab[] = ['In progress', 'Completed', 'Wishlist'];
 const font = {fontFamily: fonts.family};
 
-type Props = {enrolments: EnrolmentView[]; wishlist: Course[]; onOpen: (course: Course) => void; onExplore: () => void};
+type Props = {enrolments: EnrolmentView[]; wishlist: Course[]; onRefresh?: () => Promise<unknown> | void; onOpen: (course: Course) => void; onExplore: () => void};
 
-export function MyCourseScreen({enrolments, wishlist, onOpen, onExplore}: Props) {
+export function MyCourseScreen({enrolments, wishlist, onRefresh, onOpen, onExplore}: Props) {
   const [tab, setTab] = useState<Tab>('In progress');
+  const refreshControl = usePullToRefresh(onRefresh);
   const rows = useMemo(() => {
     if (tab === 'Wishlist') return wishlist.map(course => ({course, progress: undefined as number | undefined}));
     const status = tab === 'In progress' ? 'in-progress' : 'completed';
@@ -29,7 +31,7 @@ export function MyCourseScreen({enrolments, wishlist, onOpen, onExplore}: Props)
         <Text style={[font, styles.segmentText, tab === t && styles.segmentTextOn]}>{t}</Text>
       </Pressable>)}
     </View>
-    <FlatList ListFooterComponent={<TabBarSpacer />} data={rows} keyExtractor={r => r.course.id} contentContainerStyle={styles.list}
+    <FlatList refreshControl={refreshControl} ListFooterComponent={<TabBarSpacer />} data={rows} keyExtractor={r => r.course.id} contentContainerStyle={styles.list}
       ListEmptyComponent={tab === 'Wishlist'
         ? <EmptyState key={tab} icon="heart" title="Nothing saved yet" message="Tap the heart on any course to save it for later." actionLabel="Explore courses" onAction={onExplore} />
         : tab === 'In progress'

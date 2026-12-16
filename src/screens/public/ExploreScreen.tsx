@@ -5,14 +5,16 @@ import {CategoryChips, CourseCard, SearchField, TabBarSpacer} from '../../compon
 import {Icon} from '../../components/Icon';
 import {EmptyState} from '../../components/States';
 import {formatNumber} from '../../data/catalog';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, spacing, type} from '../../theme/tokens';
 import {activeFilterCount, browseCourses, defaultFilters, nextSort, sortLabels, type Browse} from './browse';
 import {FilterSheet} from './FilterSheet';
 
-type Props = {courses: Course[]; categories: readonly string[]; browse: Browse; onBrowse: (browse: Browse) => void; onCourse: (course: Course) => void};
+type Props = {courses: Course[]; categories: readonly string[]; browse: Browse; onRefresh?: () => Promise<unknown> | void; onBrowse: (browse: Browse) => void; onCourse: (course: Course) => void};
 
-export function ExploreScreen({courses, categories, browse, onBrowse, onCourse}: Props) {
+export function ExploreScreen({courses, categories, browse, onRefresh, onBrowse, onCourse}: Props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const refreshControl = usePullToRefresh(onRefresh);
   const results = useMemo(() => browseCourses(courses, browse), [courses, browse]);
   const filterCount = activeFilterCount(browse.filters);
   const set = (patch: Partial<Browse>) => onBrowse({...browse, ...patch});
@@ -22,7 +24,7 @@ export function ExploreScreen({courses, categories, browse, onBrowse, onCourse}:
       <View style={styles.bleed}><CategoryChips items={categories} active={browse.category} onSelect={category => set({category})} /></View>
       <View style={styles.meta}><Text style={[font, styles.count]}>{formatNumber(results.length)} {results.length === 1 ? 'course' : 'courses'}</Text><Pressable onPress={() => set({sort: nextSort[browse.sort]})} hitSlop={10} style={styles.sortButton}><Icon name="sort" size={18} color={colors.blue700} /><Text style={[font, styles.sort]}>{sortLabels[browse.sort]}</Text></Pressable></View>
     </View>
-    <FlatList ListFooterComponent={<TabBarSpacer />} data={results} keyExtractor={c => c.id} contentContainerStyle={styles.list} renderItem={({item}) => <CourseCard course={item} index={courses.indexOf(item)} onPress={() => onCourse(item)} />} ListEmptyComponent={<NoResults query={browse.query} courses={courses} onSearch={query => set({query})} onClear={() => onBrowse({...browse, query: '', category: 'All', filters: defaultFilters})} />} />
+    <FlatList refreshControl={refreshControl} ListFooterComponent={<TabBarSpacer />} data={results} keyExtractor={c => c.id} contentContainerStyle={styles.list} renderItem={({item}) => <CourseCard course={item} index={courses.indexOf(item)} onPress={() => onCourse(item)} />} ListEmptyComponent={<NoResults query={browse.query} courses={courses} onSearch={query => set({query})} onClear={() => onBrowse({...browse, query: '', category: 'All', filters: defaultFilters})} />} />
     <FilterSheet visible={filtersOpen} courses={courses} browse={browse} onApply={filters => {set({filters}); setFiltersOpen(false);}} onClose={() => setFiltersOpen(false)} />
   </View>;
 }

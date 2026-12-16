@@ -5,6 +5,7 @@ import {assignmentApi, uploadsApi, type AssignmentApi, type PickedFile} from '..
 import {Icon} from '../../components/Icon';
 import {PrimaryAction, TitleBar} from '../../components/Layout';
 import {EmptyState} from '../../components/States';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {haptic} from '../../theme/system';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
@@ -17,7 +18,7 @@ const tips = ['Save the document without large embedded media', 'Compress it int
 const fmtDue = (iso: string | null) =>
   iso ? `Due ${new Date(iso).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})}` : 'No due date';
 
-export function AssessmentScreen({assignmentId, onBack}: {assignmentId?: string; onBack: () => void}) {
+export function AssessmentScreen({assignmentId, onBack, onSubmitted}: {assignmentId?: string; onBack: () => void; onSubmitted?: () => void}) {
   const [data, setData] = useState<AssignmentApi | null>(null);
   const [loading, setLoading] = useState(!!assignmentId);
   const [error, setError] = useState('');
@@ -44,6 +45,8 @@ export function AssessmentScreen({assignmentId, onBack}: {assignmentId?: string;
   useEffect(() => {
     void load();
   }, [load]);
+
+  const refreshControl = usePullToRefresh(load);
 
   const tooBig = !!file && file.mb > MAX_MB;
 
@@ -85,6 +88,7 @@ export function AssessmentScreen({assignmentId, onBack}: {assignmentId?: string;
       await assignmentApi.submit(assignmentId, {uploadIds, note: note.trim()});
       setFile(undefined);
       setNote('');
+      onSubmitted?.();
       haptic.success();
       Alert.alert('Assignment submitted', 'Your submission has been sent to your instructor.');
       await load();
@@ -103,7 +107,7 @@ export function AssessmentScreen({assignmentId, onBack}: {assignmentId?: string;
   return (
     <View style={styles.screen}>
       <TitleBar title="Assignment" onBack={onBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {!assignmentId ? (
           <EmptyState title="No assignment selected" message="Open an assignment lesson from your course to submit work." />
         ) : loading ? (

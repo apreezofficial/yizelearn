@@ -5,7 +5,7 @@ import {toCourse} from '../api/mappers';
 import type {Course} from '../api/types';
 import {categories as sampleCategories, sampleCourses} from '../data/catalog';
 
-export type Catalog = {courses: Course[]; categories: string[]; loading: boolean; source: 'api' | 'sample'; refresh: () => void};
+export type Catalog = {courses: Course[]; categories: string[]; loading: boolean; source: 'api' | 'sample'; refresh: () => Promise<void>};
 
 /**
  * The courses people can browse: the API's published courses and categories. While the API has no courses yet (or can't be
@@ -31,5 +31,5 @@ export function useCatalog(): Catalog {
     const subscription = AppState.addEventListener('change', state => {if (state === 'active') {void load();}});
     return () => {alive.current = false; subscription.remove();};
   }, [load]);
-  return {...state, refresh: () => { void load(); }};
+  return {...state, refresh: load};
 }

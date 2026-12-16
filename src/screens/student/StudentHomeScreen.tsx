@@ -8,9 +8,10 @@ import {Rise} from '../../components/Motion';
 import {formatNaira} from '../../data/catalog';
 import {learnerName} from '../../data/learning';
 import type {ContinueCard} from '../../hooks/useLearning';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, palettes, spacing, type} from '../../theme/tokens';
 
-type Props = {recommended: Course[]; categories: string[]; continueLearning?: ContinueCard; loading?: boolean; hasUnread?: boolean; onResume: () => void; onExplore: () => void; onCourse: (course: Course) => void; onNotifications: () => void};
+type Props = {recommended: Course[]; categories: string[]; continueLearning?: ContinueCard; loading?: boolean; hasUnread?: boolean; onRefresh?: () => Promise<unknown> | void; onResume: () => void; onExplore: () => void; onCourse: (course: Course) => void; onNotifications: () => void};
 const font = {fontFamily: fonts.family};
 
 /** Progress as the design draws it: a solid run for what is done, then chalk dots for what is left. */
@@ -69,16 +70,17 @@ function CourseTile({course, index, onPress}: {course: Course; index: number; on
   </Rise>;
 }
 
-export function StudentHomeScreen({recommended: picks, categories, continueLearning, loading, hasUnread, onResume, onExplore, onCourse, onNotifications}: Props) {
+export function StudentHomeScreen({recommended: picks, categories, continueLearning, loading, hasUnread, onRefresh, onResume, onExplore, onCourse, onNotifications}: Props) {
   const [query, setQuery] = useState('');
   const [chip, setChip] = useState('All');
+  const refreshControl = usePullToRefresh(onRefresh);
   const chips = categories.length ? categories : ['All'];
   const recommended = useMemo(() => {
     const q = query.trim().toLowerCase();
     return picks.filter(c => (chip === 'All' || c.category === chip) && (!q || c.title.toLowerCase().includes(q)));
   }, [picks, chip, query]);
 
-  return <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+  return <ScrollView style={styles.screen} contentContainerStyle={styles.content} refreshControl={refreshControl} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
     <Rise style={styles.header}>
       <Text style={[font, styles.hello]}>Hi,  {learnerName}</Text>
       <Pressable onPress={onNotifications} hitSlop={12} style={styles.bell} accessibilityRole="button" accessibilityLabel="Notifications, unread">

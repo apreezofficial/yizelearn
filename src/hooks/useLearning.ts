@@ -7,7 +7,7 @@ import type {Course} from '../api/types';
 export type ContinueCard = {title: string; lesson: string; lessonNumber: number; lessonsTotal: number; progress: number};
 export type Learning = {
   loading: boolean; error?: string; name?: string; hasUnread: boolean; unread: number;
-  continueLearning?: ContinueCard; recommended: Course[]; enrolments: EnrolmentView[]; refresh: () => void;
+  continueLearning?: ContinueCard; recommended: Course[]; enrolments: EnrolmentView[]; refresh: () => Promise<void>;
 };
 
 const empty = {loading: true, hasUnread: false, unread: 0, recommended: [] as Course[], enrolments: [] as EnrolmentView[]};
@@ -17,7 +17,7 @@ export function useLearning(enabled: boolean): Learning {
   const [state, setState] = useState<Omit<Learning, 'refresh'>>(empty);
   const alive = useRef(true);
   const load = useCallback(async () => {
-    setState(s => ({...s, loading: true, error: undefined}));
+    setState(s => (s.enrolments.length || s.recommended.length ? {...s, error: undefined} : {...s, loading: true, error: undefined}));
     try {
       const [home, enrolments] = await Promise.all([learningApi.home(), learningApi.enrollments()]);
       if (!alive.current) return;
@@ -37,5 +37,5 @@ export function useLearning(enabled: boolean): Learning {
     const subscription = AppState.addEventListener('change', state => {if(enabled && state === 'active') void load();});
     return () => { alive.current = false; subscription.remove(); };
   }, [enabled, load]);
-  return {...state, refresh: () => { void load(); }};
+  return {...state, refresh: load};
 }

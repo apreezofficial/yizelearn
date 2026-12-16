@@ -7,6 +7,7 @@ import {ChalkCard, ProgressBar} from '../../components/Chalkboard';
 import {TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
 import {EmptyState} from '../../components/States';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
 const font = {fontFamily: fonts.family};
@@ -39,6 +40,8 @@ export function GradesScreen({onBack, onAssessment, onCourses}: {onBack: () => v
     void load();
   }, [load]);
 
+  const refreshControl = usePullToRefresh(load);
+
   const courseNames = useMemo(
     () => ['All', ...Array.from(new Set(items.map(i => i.courseTitle).filter(Boolean)))],
     [items],
@@ -70,7 +73,7 @@ export function GradesScreen({onBack, onAssessment, onCourses}: {onBack: () => v
           onAction={onCourses}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {courseNames.length > 2 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
               {courseNames.map(c => (

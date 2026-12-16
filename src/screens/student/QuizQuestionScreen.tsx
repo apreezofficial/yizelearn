@@ -4,13 +4,14 @@ import {quizApi, type QuizAttemptApi, type QuizInfoApi, type QuizResultApi} from
 import {ChalkCard} from '../../components/Chalkboard';
 import {PrimaryAction, TitleBar} from '../../components/Layout';
 import {EmptyState, Notice} from '../../components/States';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {haptic, useOnline} from '../../theme/system';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
-type Props = {quizId?: string; onBack: () => void; onNext?: () => void};
+type Props = {quizId?: string; onBack: () => void; onSubmitted?: () => void; onNext?: () => void};
 const font = {fontFamily: fonts.family};
 
-export function QuizQuestionScreen({quizId, onBack}: Props) {
+export function QuizQuestionScreen({quizId, onBack, onSubmitted}: Props) {
   const online = useOnline();
   const [info, setInfo] = useState<QuizInfoApi | null>(null);
   const [attempt, setAttempt] = useState<QuizAttemptApi | null>(null);
@@ -41,6 +42,8 @@ export function QuizQuestionScreen({quizId, onBack}: Props) {
   useEffect(() => {
     void loadQuiz();
   }, [loadQuiz]);
+
+  const refreshControl = usePullToRefresh(loadQuiz);
 
   const startOrResume = async () => {
     if (!quizId || !info || busy) return;
@@ -90,6 +93,7 @@ export function QuizQuestionScreen({quizId, onBack}: Props) {
       } else {
         const res = await quizApi.submitAttempt(attempt.id);
         setResult(res);
+        onSubmitted?.();
         haptic.success();
       }
     } catch (e) {
@@ -102,7 +106,7 @@ export function QuizQuestionScreen({quizId, onBack}: Props) {
   return (
     <View style={styles.screen}>
       <TitleBar title={info?.title ?? 'Quiz'} onBack={onBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {!online && (
           <View style={styles.offline}>
             <Notice tone="warning" title="You are offline" message="Reconnect to save and submit your quiz." />

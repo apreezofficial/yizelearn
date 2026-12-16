@@ -6,6 +6,7 @@ import {CertificateTemplate} from '../../components/CertificateTemplate';
 import {PrimaryAction, TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
 import {EmptyState} from '../../components/States';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, spacing, type} from '../../theme/tokens';
 
 const font = {fontFamily: fonts.family};
@@ -37,6 +38,8 @@ export function CertificatesScreen({onBack, onLearn}: {onBack: () => void; onLea
     void load();
   }, [load]);
 
+  const refreshControl = usePullToRefresh(load);
+
   const downloadPdf = async (cert: CertificateItem) => {
     try {
       const res = await accountApi.certificateDownload(cert.id);
@@ -58,7 +61,7 @@ export function CertificatesScreen({onBack, onLearn}: {onBack: () => void; onLea
       ) : items.length === 0 ? (
         <EmptyState icon="award" title="No certificates yet" message="Complete a course to earn your first certificate." actionLabel="Continue learning" onAction={onLearn} />
       ) : (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {items.map((cert, i) => (
             <Rise key={cert.id} delay={i * 80} style={styles.certBlock}>
               <CertificateTemplate learnerName={cert.learnerName} course={cert.courseTitle} />

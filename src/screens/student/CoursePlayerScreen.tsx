@@ -16,6 +16,7 @@ import {ChalkCard} from '../../components/Chalkboard';
 import {Icon} from '../../components/Icon';
 import {PrimaryAction} from '../../components/Layout';
 import {EmptyState} from '../../components/States';
+import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {haptic} from '../../theme/system';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
@@ -26,13 +27,15 @@ const font = {fontFamily: fonts.family};
 type Props = {
   course?: Course;
   initialModules?: Module[];
+  onRefresh?: () => Promise<unknown> | void;
+  onProgressChange?: () => void;
   onBack: () => void;
   onQuiz: (quizId: string) => void;
   onAssignment: (assignmentId: string) => void;
   onReport: () => void;
 };
 
-export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onAssignment, onReport}: Props) {
+export function CoursePlayerScreen({course, initialModules, onRefresh, onProgressChange, onBack, onQuiz, onAssignment, onReport}: Props) {
   const [tab, setTab] = useState<Tab>('Lessons');
   const [modules, setModules] = useState<Module[]>(initialModules ?? []);
   const [activeLessonId, setActiveLessonId] = useState<string>('');
@@ -47,26 +50,23 @@ export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onAs
   const [completing, setCompleting] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
 
-  useEffect(() => {
+  const loadCurriculum = useCallback(async () => {
     if (!course?.id) return;
-    let cancelled = false;
-    catalogApi
-      .curriculum(course.id)
-      .then(cur => {
-        if (cancelled) return;
-        const list = toModules(cur);
-        setModules(list);
-        const all = list.flatMap(m => m.lessons);
-        const firstIncomplete = all.find(l => !l.completed) ?? all[0];
-        if (firstIncomplete && !activeLessonId) {
-          setActiveLessonId(firstIncomplete.id);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [course?.id, activeLessonId]);
+    try {
+      const cur = await catalogApi.curriculum(course.id);
+      const list = toModules(cur);
+      setModules(list);
+      const all = list.flatMap(m => m.lessons);
+      const firstIncomplete = all.find(l => !l.completed) ?? all[0];
+      setActiveLessonId(prev => prev || firstIncomplete?.id || '');
+    } catch {
+      /* keep current modules */
+    }
+  }, [course?.id]);
+
+  useEffect(() => {
+    void loadCurriculum();
+  }, [loadCurriculum]);
 
   const allLessons = modules.flatMap(m => m.lessons);
   const currentId = activeLessonId || allLessons[0]?.id || '';
@@ -103,6 +103,16 @@ export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onAs
     if (currentId) void loadLesson(currentId);
   }, [currentId, loadLesson]);
 
+  const refreshAll = useCallback(async () => {
+    await Promise.all([
+      loadCurriculum(),
+      currentId ? loadLesson(currentId) : Promise.resolve(),
+      onRefresh?.(),
+    ]);
+  }, [loadCurriculum, currentId, loadLesson, onRefresh]);
+
+  const refreshControl = usePullToRefresh(refreshAll);
+
   const markComplete = async () => {
     if (!currentId || completing) return;
     setCompleting(true);
@@ -110,6 +120,8 @@ export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onAs
       await learningApi.completeLesson(course?.id ?? '', currentId);
       setCompletedIds(prev => (prev.includes(currentId) ? prev : [...prev, currentId]));
       haptic.success();
+      await Promise.all([loadCurriculum(), loadLesson(currentId)]);
+      onProgressChange?.();
     } catch (e) {
       Alert.alert('Could not save progress', e instanceof Error ? e.message : 'Try again.');
     } finally {
@@ -141,7 +153,7 @@ export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onAs
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView refreshControl={refreshControl} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.video}>
           {videoLoading ? (
             <View style={styles.stageCenter}>
