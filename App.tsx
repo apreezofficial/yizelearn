@@ -217,8 +217,13 @@ function AppContent() {
   const savedForLater = serverCart ? serverCart.savedForLater : courses.filter(c => saved.includes(c.id) && !cart.includes(c.id));
   const totals = serverCart ? {subtotal: serverCart.subtotal, discount: serverCart.discount, total: serverCart.total} : cartTotals(cartItems, promo);
   // Flow A1: buying needs an account, so guests sign in first; signed-in learners add to cart.
+  const isEnrolled = !!course && learning.enrolments.some(e => e.course.id === course.id);
   const enrol = () => {
     if (!course) return;
+    if (isEnrolled) {
+      nav('Player');
+      return;
+    }
     if (role === 'Instructor' || role === 'Administrator') {
       Alert.alert(
         'Learner account required',
@@ -313,9 +318,9 @@ function AppContent() {
     : page === 'Explore' ? <ExploreScreen courses={courses} categories={catalog.categories} browse={browse} onBrowse={setBrowse} onCourse={openCourse} />
     : courseGone ? <CourseUnavailableScreen onBack={() => nav(courseFrom)} onBrowse={() => nav('Explore')} onSupport={openReport} />
     : courseLoading ? loadingView
-    : page === 'Course' && course ? <CourseScreen key={course.id} course={course} modules={detail.modules} reviews={detail.reviews} breakdown={detail.breakdown} loading={detail.loading} saved={isSaved} onBack={() => nav(courseFrom)} onToggleSave={toggleSave} onPreview={() => {}} onEnrol={enrol} />
+    : page === 'Course' && course ? <CourseScreen key={course.id} course={course} modules={detail.modules} reviews={detail.reviews} breakdown={detail.breakdown} loading={detail.loading} saved={isSaved} enrolled={isEnrolled} onBack={() => nav(courseFrom)} onToggleSave={toggleSave} onPreview={() => {}} onEnrol={enrol} onSelectCourse={openCourse} />
     : page === 'Cart' && (role === 'Instructor' || role === 'Administrator') ? <Pending title="Learner section" message={`You are signed in as ${role === 'Instructor' ? 'an instructor' : 'an administrator'}, so you cannot access the learner cart here.`} actionLabel="Return to workspace" onAction={() => reset('Dashboard')} onBack={() => reset('Dashboard')} />
-    : page === 'Cart' ? <CartScreen items={cartItems} savedForLater={savedForLater} promo={promo} totals={serverCart ? totals : undefined} onApplyPromo={applyPromo} onPromo={changePromo} onRemove={removeFromCart} onCourse={openCourse} onCheckout={startCheckout} onBrowse={() => nav('Explore')} onBack={role === 'Guest' ? undefined : () => nav(cartFrom)} />
+    : page === 'Cart' ? <CartScreen items={cartItems} savedForLater={savedForLater} promo={promo} totals={serverCart ? totals : undefined} hasTabBar={role === 'Guest'} onApplyPromo={applyPromo} onPromo={changePromo} onRemove={removeFromCart} onCourse={openCourse} onCheckout={startCheckout} onBrowse={() => nav('Explore')} onBack={role === 'Guest' ? undefined : () => nav(cartFrom)} />
       : page === 'Login' ? <LoginScreen onBack={() => nav(afterAuth === 'Dashboard' ? 'Landing' : 'Cart')} onSignUp={() => nav('SignUp')} onSso={() => nav('Sso')} onForgot={() => nav('Forgot')} onSignedIn={signedIn} onNeedsEmailCode={email => { setPending({email}); nav('Verify'); }} onTwoStep={challenge => { setPending({email: '', challenge}); nav('Verify'); }} />
     : page === 'SignUp' ? <SignUpScreen onBack={() => nav('Login')} onLogin={() => nav('Login')} onSent={(email, name) => { setPending({email, name}); nav('Verify'); }} />
     : page === 'Verify' ? <VerifyCodeScreen key={pending.email + (pending.challenge ?? '')} email={pending.email} challengeToken={pending.challenge} onBack={() => nav(pending.name ? 'SignUp' : 'Login')} onVerified={signedIn} />

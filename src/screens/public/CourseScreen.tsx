@@ -3,6 +3,7 @@ import {Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View, 
 import type {Course, Lesson, Module} from '../../api/types';
 import {EnrolBar, Rating, RoundButton, Stars} from '../../components/Catalog';
 import {CoursePreviewSheet} from '../../components/CoursePreviewSheet';
+import {InstructorProfileSheet} from '../../components/InstructorProfileSheet';
 import {Icon, type IconName} from '../../components/Icon';
 import {TitleBar} from '../../components/Layout';
 import {ModuleList} from '../../components/ModuleList';
@@ -11,7 +12,7 @@ import type {UiReview} from '../../api/mappers';
 import {formatDuration, formatNumber} from '../../data/catalog';
 import {colors, fonts, motion, radius, spacing, type} from '../../theme/tokens';
 
-type Props = {course: Course; modules: Module[]; reviews: UiReview[]; breakdown: number[]; loading?: boolean; saved: boolean; onBack: () => void; onToggleSave: () => void; onPreview: (lesson: Lesson) => void; onEnrol: () => void};
+type Props = {course: Course; modules: Module[]; reviews: UiReview[]; breakdown: number[]; loading?: boolean; saved: boolean; enrolled?: boolean; onBack: () => void; onToggleSave: () => void; onPreview: (lesson: Lesson) => void; onEnrol: () => void; onSelectCourse?: (course: Course) => void};
 const tabs = ['Overview', 'Curriculum', 'Reviews'] as const;
 type Tab = (typeof tabs)[number];
 const outExpo = Easing.bezier(...motion.outExpo);
@@ -24,13 +25,13 @@ export function CourseUnavailableScreen({onBack, onBrowse, onSupport}: {onBack: 
   </View>;
 }
 
-export function CourseScreen({course, modules, reviews, breakdown, loading, saved, onBack, onToggleSave, onPreview, onEnrol}: Props) {
+export function CourseScreen({course, modules, reviews, breakdown, loading, saved, enrolled, onBack, onToggleSave, onPreview, onEnrol, onSelectCourse}: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
   const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null);
+  const [authorOpen, setAuthorOpen] = useState(false);
   const [tabLayouts, setTabLayouts] = useState<Partial<Record<Tab, LayoutRectangle>>>({});
   const indicator = useRef({x: new Animated.Value(0), w: new Animated.Value(0)}).current;
   const content = useRef(new Animated.Value(1)).current;
-  const hero = useRef(new Animated.Value(0)).current;
   const scroll = useRef<ScrollViewInstance>(null);
   const tabsY = useRef(0);
   const initials = (course.instructorName || '?').split(' ').map(p => p[0]).join('').slice(0, 2);
@@ -40,9 +41,6 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
     setPreviewLesson(lesson);
     onPreview(lesson);
   };
-
-  // Hero shapes settle into place when the page opens.
-  useEffect(() => { Animated.timing(hero, {toValue: 1, duration: motion.slow, easing: outExpo, useNativeDriver: true}).start(); }, [hero]);
 
   // Slide the underline to the active tab once its position is known.
   useEffect(() => {
@@ -60,18 +58,12 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
     Animated.timing(content, {toValue: 1, duration: motion.base, easing: outExpo, useNativeDriver: true}).start();
     scroll.current?.scrollTo({y: Math.max(0, tabsY.current - 8), animated: true});
   };
-  const shape = (delay: number, from: number) => ({
-    opacity: hero.interpolate({inputRange: [0, delay, 1], outputRange: [0, 0, 1]}),
-    transform: [{translateY: hero.interpolate({inputRange: [0, 1], outputRange: [from, 0]})}, {scale: hero.interpolate({inputRange: [0, 1], outputRange: [0.7, 1]})}],
-  });
 
   return <View style={styles.screen}>
     <ScrollView ref={scroll} stickyHeaderIndices={[2]} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <View style={styles.hero}>
-        {course.thumbnailUrl && <Image source={{uri:course.thumbnailUrl}} style={StyleSheet.absoluteFill} resizeMode="cover"/>}
-        <Animated.View style={[styles.square, shape(0, 30)]} />
-        <Animated.View style={[styles.disc, shape(0.15, 40)]} />
-        <Animated.View style={[styles.dot, shape(0.3, 50)]} />
+        {course.thumbnailUrl && <Image source={{uri: course.thumbnailUrl}} style={StyleSheet.absoluteFill} resizeMode="cover" />}
+        <View style={styles.heroScrim} pointerEvents="none" />
         <RoundButton icon="back" onPress={onBack} style={styles.heroLeft} label="Back" />
         <RoundButton icon={saved ? 'heartFilled' : 'heart'} color={saved ? colors.danger : colors.ink} onPress={onToggleSave} style={styles.heroRight} label={saved ? 'Remove from wishlist' : 'Save to wishlist'} />
         {previewLessons[0] && (
@@ -81,7 +73,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
             accessibilityRole="button"
             accessibilityLabel="Preview this course">
             <View style={styles.previewPlayCircle}>
-              <Icon name="play" size={14} color={colors.blue900} />
+              <Icon name="play" size={14} color="#17335A" />
             </View>
             <Text style={[font, styles.previewPillText]}>Preview this course</Text>
           </Pressable>
@@ -91,7 +83,15 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
       <View style={styles.head}>
         <Text style={[font, styles.title]}>{course.title}</Text>
         <Rating value={course.rating} count={course.ratingsCount} />
-        <View style={styles.instructor}><View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View><Text style={[font, styles.instructorName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.durationMinutes ? formatDuration(course.durationMinutes) + ' · ' : ''}{course.lessonsCount} lessons</Text></View>
+        <Pressable
+          onPress={() => setAuthorOpen(true)}
+          style={({pressed}) => [styles.instructor, pressed && {opacity: 0.75}]}
+          accessibilityRole="button"
+          accessibilityLabel={`View ${course.instructorName}'s instructor profile`}>
+          <View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View>
+          <Text style={[font, styles.instructorName]}>{course.instructorName}</Text>
+          <Text style={[font, styles.facts]}>{course.durationMinutes ? formatDuration(course.durationMinutes) + ' · ' : ''}{course.lessonsCount} lessons</Text>
+        </Pressable>
       </View>
 
       <View style={styles.tabsWrap} onLayout={e => { tabsY.current = e.nativeEvent.layout.y; }}>
@@ -115,7 +115,19 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
           <Text style={[styles.heading, styles.gap, font]}>About this course</Text>
           <Text style={[font, styles.about]}>{course.summary}</Text>
           <Text style={[styles.heading, styles.gap, font]}>Your instructor</Text>
-          <View style={styles.teacher}><View style={[styles.avatar, styles.avatarLarge]}><Text style={[styles.avatarText, styles.avatarTextLarge, font]}>{initials}</Text></View><View style={styles.teacherCopy}><Text style={[font, styles.teacherName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.category} instructor · {formatNumber(course.ratingsCount)} learners</Text></View></View>
+          <Pressable
+            onPress={() => setAuthorOpen(true)}
+            style={({pressed}) => [styles.teacher, pressed && {opacity: 0.8}]}
+            accessibilityRole="button"
+            accessibilityLabel={`View ${course.instructorName}'s instructor profile`}>
+            <View style={[styles.avatar, styles.avatarLarge]}>
+              <Text style={[styles.avatarText, styles.avatarTextLarge, font]}>{initials}</Text>
+            </View>
+            <View style={styles.teacherCopy}>
+              <Text style={[font, styles.teacherName]}>{course.instructorName}</Text>
+              <Text style={[font, styles.facts]}>{course.category} instructor · Tap to view profile →</Text>
+            </View>
+          </Pressable>
         </>}
         {tab === 'Curriculum' && <>
           <Text style={[font, styles.summary]}>{loading && !modules.length ? 'Loading the curriculum…' : `${modules.length} modules · ${lessons} lessons · ${formatDuration(course.durationMinutes)}`}</Text>
@@ -134,13 +146,20 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
         </>}
       </Animated.View>
     </ScrollView>
-    <EnrolBar price={course.price} onEnrol={onEnrol} />
+    <EnrolBar price={course.price} enrolled={enrolled} onEnrol={onEnrol} />
     <CoursePreviewSheet
       visible={!!previewLesson}
       courseTitle={course.title}
       lessons={previewLessons}
       initialLessonId={previewLesson?.id}
       onClose={() => setPreviewLesson(null)}
+    />
+    <InstructorProfileSheet
+      visible={authorOpen}
+      instructorId={course.instructorId}
+      fallbackName={course.instructorName}
+      onSelectCourse={onSelectCourse}
+      onClose={() => setAuthorOpen(false)}
     />
   </View>;
 }
@@ -153,15 +172,13 @@ const font = {fontFamily: fonts.family};
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.cream},
   scroll: {paddingBottom: 32},
-  hero: {height: 240, backgroundColor: colors.sky, overflow: 'hidden'},
-  square: {position: 'absolute', left: '17%', top: 70, width: 92, height: 84, borderRadius: 6, backgroundColor: colors.marigold},
-  disc: {position: 'absolute', right: '12%', top: 74, width: 128, height: 128, borderRadius: 64, backgroundColor: colors.sand},
-  dot: {position: 'absolute', left: '30%', top: 140, width: 52, height: 52, borderRadius: 26, backgroundColor: colors.blue700},
+  hero: {height: 240, backgroundColor: '#17335A', overflow: 'hidden'},
+  heroScrim: {position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, backgroundColor: 'rgba(12, 22, 38, 0.35)'},
   heroLeft: {position: 'absolute', left: 16, top: 16},
   heroRight: {position: 'absolute', right: 16, top: 16},
-  previewPill: {position: 'absolute', bottom: 16, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(20, 31, 51, 0.86)'},
-  previewPlayCircle: {width: 28, height: 28, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingLeft: 2},
-  previewPillText: {fontSize: type.small, color: colors.white, fontFamily: fonts.bold},
+  previewPill: {position: 'absolute', bottom: 16, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(20, 31, 51, 0.9)'},
+  previewPlayCircle: {width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', paddingLeft: 2},
+  previewPillText: {fontSize: type.small, color: colors.onAccent, fontFamily: fonts.bold},
   head: {paddingHorizontal: spacing.screen, paddingTop: 20},
   title: {fontSize: type.title, lineHeight: 32, color: colors.ink, fontFamily: fonts.display, marginBottom: 10},
   instructor: {flexDirection: 'row', alignItems: 'center', marginTop: 16, gap: 10},

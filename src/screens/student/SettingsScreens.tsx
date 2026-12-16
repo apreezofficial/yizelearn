@@ -8,9 +8,9 @@ import {BottomButton, PrimaryAction, TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
 import {haptic} from '../../theme/system';
 import {errorCodes, isErrorWithCode, pick as pickFile, types} from '@react-native-documents/picker';
-import {accountApi, uploadsApi, type OrderSummary} from '../../api/endpoints';
+import {accountApi, uploadsApi, type NotificationPrefItem, type OrderSummary} from '../../api/endpoints';
 import {session} from '../../api/session';
-import {learner} from '../../data/learning';
+import {learner, setLearner} from '../../data/learning';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
 const font = {fontFamily: fonts.family};
@@ -37,10 +37,41 @@ function Field({label, value, onChangeText, keyboardType, multiline}: {label: st
 export function ProfileScreen({onBack}: {onBack: () => void}) {
   const [saved, setSaved] = useState(profileSeed);
   const [form, setForm] = useState(profileSeed);
+  const [loading, setLoading] = useState(session.isSignedIn());
+  const [saving, setSaving] = useState(false);
+  const [roleLabel, setRoleLabel] = useState('Learner');
+  const [prefs, setPrefs] = useState<NotificationPrefItem[]>([]);
   const set = (key: keyof typeof form) => (v: string) => setForm(f => ({...f, [key]: v}));
-  const changed = JSON.stringify(form) !== JSON.stringify(saved);
-  const initials = form.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const changed = form.name.trim() !== saved.name.trim() || form.phone.trim() !== saved.phone.trim();
+  const initials = (form.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const [photo, setPhoto] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (!session.isSignedIn()) return;
+    let active = true;
+    Promise.all([
+      accountApi.profile(),
+      accountApi.notificationPreferences().catch(() => ({items: [] as NotificationPrefItem[]})),
+    ])
+      .then(([me, np]) => {
+        if (!active) return;
+        const next = {name: me.fullName, email: me.email, phone: me.phone ?? '', school: '', bio: ''};
+        setSaved(next);
+        setForm(next);
+        setPhoto(me.avatarUrl ?? undefined);
+        setRoleLabel(me.role.charAt(0).toUpperCase() + me.role.slice(1));
+        setPrefs(np.items);
+        setLearner(me.fullName, me.email);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const changePhoto = async () => {
     if (!session.isSignedIn()) { Alert.alert('Log in first', 'Your photo is saved to your account.'); return; }
     try {
@@ -52,6 +83,38 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
       if (!(isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED)) Alert.alert('Could not change your photo', e instanceof Error ? e.message : 'Try again.');
     }
   };
+
+  const saveProfile = async () => {
+    if (!session.isSignedIn()) { setSaved(form); haptic.success(); return; }
+    setSaving(true);
+    try {
+      const me = await accountApi.updateProfile({
+        fullName: form.name.trim(),
+        phone: form.phone.trim() || null,
+      });
+      const next = {...form, name: me.fullName, phone: me.phone ?? ''};
+      setSaved(next);
+      setForm(next);
+      setLearner(me.fullName, me.email);
+      haptic.success();
+      Alert.alert('Profile saved', 'Your details are up to date.');
+    } catch (e) {
+      Alert.alert('Could not save profile', e instanceof Error ? e.message : 'Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const togglePref = async (item: NotificationPrefItem, enabled: boolean) => {
+    setPrefs(list => list.map(p => (p.type === item.type ? {...p, enabled} : p)));
+    try {
+      await accountApi.updateNotificationPreference(item.type, enabled);
+    } catch (e) {
+      setPrefs(list => list.map(p => (p.type === item.type ? {...p, enabled: !enabled} : p)));
+      Alert.alert('Could not update preference', e instanceof Error ? e.message : 'Try again.');
+    }
+  };
+
   return <View style={styles.screen}>
     <TitleBar title="Profile" onBack={onBack} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -61,17 +124,38 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
           <Icon name="upload" size={16} color={colors.onAccent} />
         </Pressable>
         <Text style={[font, styles.avatarName]}>{form.name || 'Your name'}</Text>
-        <Text style={[font, styles.avatarMeta]}>Learner · {form.school}</Text>
+        <Text style={[font, styles.avatarMeta]}>{roleLabel}{form.email ? ` · ${form.email}` : ''}</Text>
       </Rise>
-      <Rise delay={90}>
-        <Field label="Full name" value={form.name} onChangeText={set('name')} />
-        <Field label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" />
-        <Field label="Phone number" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
-        <Field label="School or organisation" value={form.school} onChangeText={set('school')} />
-        <Field label="About you" value={form.bio} onChangeText={set('bio')} multiline />
-      </Rise>
+      {loading ? <ActivityIndicator color={colors.blue700} style={{marginTop: 20}} /> : (
+        <>
+          <Rise delay={90}>
+            <Field label="Full name" value={form.name} onChangeText={set('name')} />
+            <Field label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" />
+            <Field label="Phone number" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
+          </Rise>
+          {prefs.length > 0 && (
+            <Section title="Notification preferences" delay={140}>
+              {prefs.map((item, idx) => (
+                <View key={item.type} style={[styles.row, idx > 0 && styles.rowLine]}>
+                  <View style={styles.rowCopy}>
+                    <Text style={[font, styles.rowTitle]}>
+                      {item.type.replaceAll('_', ' ').replace(/^\w/, c => c.toUpperCase())}
+                    </Text>
+                    {item.mandatory ? <Text style={[font, styles.rowMeta]}>Required</Text> : null}
+                  </View>
+                  <Switch
+                    value={item.enabled}
+                    disabled={item.mandatory}
+                    onValueChange={val => void togglePref(item, val)}
+                  />
+                </View>
+              ))}
+            </Section>
+          )}
+        </>
+      )}
     </ScrollView>
-    <BottomButton label={changed ? 'Save changes' : 'Saved'} disabled={!changed || !form.name.trim()} onPress={() => { setSaved(form); haptic.success(); Alert.alert('Profile saved', 'Your details are up to date.'); }} />
+    <BottomButton label={saving ? 'Saving…' : changed ? 'Save changes' : 'Saved'} disabled={saving || !changed || !form.name.trim()} onPress={() => void saveProfile()} />
   </View>;
 }
 

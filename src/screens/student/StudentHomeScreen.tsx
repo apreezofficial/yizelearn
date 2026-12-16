@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   dot: {width: 5, height: 5, borderRadius: 3, backgroundColor: 'rgba(254, 249, 242, 0.55)'},
   percent: {fontSize: type.small, color: colors.chalkText, fontFamily: fonts.bold},
   resume: {alignSelf: 'flex-start', height: 42, minWidth: 140, paddingHorizontal: 26, borderRadius: 10, backgroundColor: '#F4F1EA', alignItems: 'center', justifyContent: 'center'},
-  resumeText: {fontSize: type.label, color: colors.ink, fontFamily: fonts.bold},
+  resumeText: {fontSize: type.label, color: palettes.light.ink, fontFamily: fonts.bold},
   eraser: {position: 'absolute', right: 18, bottom: 12, width: 38, height: 9, borderRadius: 5, backgroundColor: '#D9D6CC'},
   pressed: {opacity: 0.8},
   chips: {gap: 14, alignItems: 'center', paddingHorizontal: spacing.screen, paddingTop: 26},

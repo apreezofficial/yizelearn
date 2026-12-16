@@ -54,8 +54,16 @@ export function RoundButton({icon, onPress, size = 44, color = colors.ink, style
   return <Pressable onPress={onPress} onPressIn={onPress ? haptic.tap : undefined} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} style={({pressed}) => [styles.round, {width: size, height: size, borderRadius: size / 2}, style, pressed && styles.pressed]}><Icon name={icon} size={size * 0.52} color={color} /></Pressable>;
 }
 
-export function EnrolBar({price, onEnrol}: {price?: number; onEnrol: () => void}) {
-  return <View style={styles.enrolBar}><View><Text style={[font, styles.enrolLabel]}>Price</Text><Text style={[font, styles.enrolPrice]}>{formatNaira(price)}</Text></View><Pressable onPress={onEnrol} style={({pressed}) => [styles.enrolButton, pressed && styles.pressed]}><Text style={[font, styles.enrolText]}>Enrol now</Text></Pressable></View>;
+export function EnrolBar({price, enrolled, onEnrol}: {price?: number; enrolled?: boolean; onEnrol: () => void}) {
+  return <View style={styles.enrolBar}>
+    <View>
+      <Text style={[font, styles.enrolLabel]}>{enrolled ? 'Status' : 'Price'}</Text>
+      <Text style={[font, styles.enrolPrice]}>{enrolled ? 'Enrolled' : formatNaira(price)}</Text>
+    </View>
+    <Pressable onPress={onEnrol} style={({pressed}) => [styles.enrolButton, pressed && styles.pressed]}>
+      <Text style={[font, styles.enrolText]}>{enrolled ? 'Continue learning' : 'Enrol now'}</Text>
+    </Pressable>
+  </View>;
 }
 
 export type TabItem<T extends string> = {key: T; label: string; icon: IconName};
@@ -116,9 +124,9 @@ const styles = StyleSheet.create({
   tabLabel: {fontSize: type.tab, color: colors.muted},
   tabLabelActive: {color: colors.sky, fontFamily: fonts.bold},
   glassWrap: {position: 'absolute', left: 14, right: 14},
-  glassBar: {flexDirection: 'row', height: 66, borderRadius: 33, paddingHorizontal: 6, alignItems: 'center'},
+  glassBar: {flexDirection: 'row', height: 66, borderRadius: 33, paddingHorizontal: 6, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.22)', shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: {width: 0, height: 8}},
   glassTab: {flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', gap: 2},
-  glassActive: {position: 'absolute', top: 0, bottom: 0, left: 2, right: 2, borderRadius: 28, backgroundColor: colors.blue100, opacity: 0.85},
+  glassActive: {position: 'absolute', top: 3, bottom: 3, left: 3, right: 3, borderRadius: 26, backgroundColor: colors.blue100, opacity: 0.48},
   glassIcon: {width: 40, height: 28},
   glassLabel: {fontSize: 11, color: colors.ink, fontFamily: fonts.semibold},
   glassLabelActive: {color: colors.blue700, fontFamily: fonts.bold},

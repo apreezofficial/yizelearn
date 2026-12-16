@@ -103,7 +103,7 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
           <Text style={[font, styles.stageLesson]} numberOfLines={2}>{active.title}</Text>
           {loading ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color={colors.white} />
+              <ActivityIndicator color={colors.onAccent} />
               <Text style={[font, styles.loadingText]}>Preparing HD preview…</Text>
             </View>
           ) : error ? (
@@ -122,7 +122,7 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
                 style={({pressed}) => [styles.watchBtn, pressed && styles.pressed]}
                 accessibilityRole="button"
                 accessibilityLabel={`Watch ${active.title} in HD`}>
-                <Icon name="play" size={18} color={colors.white} />
+                <Icon name="play" size={18} color={colors.onAccent} />
                 <Text style={[font, styles.watchBtnText]}>Watch HD preview</Text>
               </Pressable>
             </>
@@ -144,7 +144,7 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
                   accessibilityRole="button"
                   accessibilityState={{selected: isSelected}}>
                   <View style={[styles.rowIcon, isSelected && styles.rowIconActive]}>
-                    <Icon name="play" size={14} color={isSelected ? colors.white : colors.blue700} />
+                    <Icon name="play" size={14} color={isSelected ? colors.onAccent : colors.blue700} />
                   </View>
                   <View style={styles.rowCopy}>
                     <Text style={[font, styles.rowTitle, isSelected && styles.rowTitleActive]} numberOfLines={1}>
@@ -174,13 +174,13 @@ const styles = StyleSheet.create({
   stage: {borderRadius: radius.card, backgroundColor: '#132036', padding: 20, gap: 10, marginBottom: 18},
   stageBadge: {alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(116, 167, 227, 0.22)'},
   stageBadgeText: {fontSize: 11, color: '#9CC6E0', fontFamily: fonts.bold},
-  stageLesson: {fontSize: type.subheading, color: colors.white, fontFamily: fonts.bold},
+  stageLesson: {fontSize: type.subheading, color: colors.onAccent, fontFamily: fonts.bold},
   stageMeta: {fontSize: type.caption, color: 'rgba(255,255,255,0.75)'},
   loadingRow: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8},
   loadingText: {fontSize: type.small, color: 'rgba(255,255,255,0.88)'},
   errorText: {fontSize: type.small, color: '#F7A8A8'},
   watchBtn: {marginTop: 6, minHeight: 46, borderRadius: 12, backgroundColor: colors.blue700, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 18},
-  watchBtnText: {fontSize: type.label, color: colors.white, fontFamily: fonts.bold},
+  watchBtnText: {fontSize: type.label, color: colors.onAccent, fontFamily: fonts.bold},
   listSection: {maxHeight: 220},
   listHeading: {fontSize: type.caption, color: colors.muted, fontFamily: fonts.bold, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.8},
   list: {maxHeight: 190},

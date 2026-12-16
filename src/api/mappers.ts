@@ -9,7 +9,7 @@ const level = (l: string): CourseLevel => (l.charAt(0).toUpperCase() + l.slice(1
 export function toCourse(c: ApiCourseCard, extra: Partial<Course> = {}): Course {
   return {
     id: c.id, title: c.title, summary: c.subtitle ?? undefined, status: c.availability === 'unpublished' ? 'draft' : 'published',
-    lessonsCount: c.lessonCount, price: naira(c.price), instructorName: c.instructor.fullName, category: c.category.name, level: level(c.level),
+    lessonsCount: c.lessonCount, price: naira(c.price), instructorName: c.instructor.fullName, instructorId: c.instructor.id, category: c.category.name, level: level(c.level),
     rating: c.ratingAvg ?? undefined, ratingsCount: c.ratingCount, durationMinutes: c.durationMin ?? undefined, thumbnailUrl: c.thumbnailUrl ?? undefined, ...extra,
   };
 }

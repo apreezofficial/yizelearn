@@ -48,6 +48,17 @@ export const authApi = {
 // Catalogue (public: works signed out)
 export type CourseQuery = {q?: string; category?: string; level?: string; ratingMin?: number; priceMin?: number; priceMax?: number; freeOnly?: boolean; sort?: 'popular' | 'newest' | 'rating' | 'price_asc' | 'price_desc'; limit?: number; cursor?: string};
 
+export type PublicInstructorProfile = {
+  id: string;
+  fullName: string;
+  headline: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  website: string | null;
+  links: {label: string; url: string}[];
+  stats: {coursesCount: number; learnersCount: number; ratingAvg: number | null; ratingCount: number; reviewCount: number};
+};
+
 export const catalogApi = {
   categories: () => request<Page<ApiCategory>>(`/categories${qs({limit: 100})}`, {anonymous: !session.isSignedIn()}),
   courses: (query: CourseQuery = {}) => request<Page<ApiCourseCard>>(`/courses${qs({limit: 50, ...query})}`),
@@ -56,6 +67,8 @@ export const catalogApi = {
   curriculum: (id: string) => request<ApiCurriculum>(`/courses/${id}/curriculum`),
   reviews: (id: string, limit = 10) => request<ApiReviews>(`/courses/${id}/reviews${qs({limit})}`),
   similar: (id: string) => request<Page<ApiCourseCard>>(`/courses/${id}/similar${qs({limit: 6})}`),
+  instructor: (id: string) => request<PublicInstructorProfile>(`/instructors/${encodeURIComponent(id)}`, {anonymous: !session.isSignedIn()}),
+  instructorCourses: (id: string) => request<Page<ApiCourseCard>>(`/instructors/${encodeURIComponent(id)}/courses${qs({limit: 20})}`, {anonymous: !session.isSignedIn()}),
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -131,7 +144,23 @@ export const ticketsApi = {
   topics: () => request<Page<{key: TicketTopic; label: string}>>('/support/topics'),
   create: (v: {topic: TicketTopic; subject: string; message: string}) => request<{id: string; number: number}>('/support/tickets', {method: 'POST', idempotent: true, body: v}),
 };
+export type MeProfile = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  role: string;
+  avatarUrl: string | null;
+  createdAt: string;
+};
+export type NotificationPrefItem = {type: string; enabled: boolean; mandatory?: boolean};
+
 export const accountApi = {
+  profile: () => request<MeProfile>('/me'),
+  updateProfile: (body: {fullName: string; phone?: string | null}) => request<MeProfile>('/me', {method: 'PATCH', body}),
+  notificationPreferences: () => request<{items: NotificationPrefItem[]}>('/me/notification-preferences'),
+  updateNotificationPreference: (type: string, enabled: boolean) =>
+    request<void>('/me/notification-preferences', {method: 'PUT', body: {items: [{type, enabled}]}}),
   orders: () => request<Page<OrderSummary>>(`/me/orders${qs({limit: 50})}`),
   cards: () => request<Page<{id: string; brand: string; last4: string; expMonth: number; expYear: number; isDefault?: boolean}>>('/me/payment-methods'),
   receipt: (orderId: string) => request<PaymentReceipt>(`/me/orders/${orderId}/receipt`),

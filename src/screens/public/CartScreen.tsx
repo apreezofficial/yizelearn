@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import type {Course} from '../../api/types';
-import {CourseArt, CourseCard, Rating} from '../../components/Catalog';
+import {CourseArt, CourseCard, Rating, TabBarSpacer} from '../../components/Catalog';
 import {Icon} from '../../components/Icon';
 import {BottomButton, TitleBar} from '../../components/Layout';
 import {EmptyState} from '../../components/States';
@@ -9,9 +9,9 @@ import {artIndex, formatNaira} from '../../data/catalog';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 import {cartTotals, isValidPromo, normalisePromo} from './cart';
 
-type Props = {items: Course[]; savedForLater: Course[]; promo?: string; totals?: {subtotal: number; discount: number; total: number}; onApplyPromo?: (code: string) => Promise<string | undefined>; onPromo: (code?: string) => void; onRemove: (course: Course) => void; onCourse: (course: Course) => void; onCheckout: () => void; onBrowse: () => void; onBack?: () => void};
+type Props = {items: Course[]; savedForLater: Course[]; promo?: string; totals?: {subtotal: number; discount: number; total: number}; hasTabBar?: boolean; onApplyPromo?: (code: string) => Promise<string | undefined>; onPromo: (code?: string) => void; onRemove: (course: Course) => void; onCourse: (course: Course) => void; onCheckout: () => void; onBrowse: () => void; onBack?: () => void};
 
-export function CartScreen({items, savedForLater, promo, totals: serverTotals, onApplyPromo, onPromo, onRemove, onCourse, onCheckout, onBrowse, onBack}: Props) {
+export function CartScreen({items, savedForLater, promo, totals: serverTotals, hasTabBar, onApplyPromo, onPromo, onRemove, onCourse, onCheckout, onBrowse, onBack}: Props) {
   const [code, setCode] = useState('');
   const [promoError, setPromoError] = useState('');
   const totals = serverTotals ?? cartTotals(items, promo);
@@ -42,7 +42,12 @@ export function CartScreen({items, savedForLater, promo, totals: serverTotals, o
       </>}
       {savedForLater.length > 0 && <><Text style={[font, styles.section]}>Saved for later</Text>{savedForLater.map(course => <CourseCard key={course.id} course={course} index={artIndex(course.id)} onPress={() => onCourse(course)} />)}</>}
     </ScrollView>
-    {items.length > 0 && <BottomButton label="Continue on website" onPress={onCheckout} />}
+    {items.length > 0 && (
+      <View>
+        <BottomButton label="Continue on website" onPress={onCheckout} />
+        {hasTabBar && <TabBarSpacer />}
+      </View>
+    )}
   </View>;
 }
 
