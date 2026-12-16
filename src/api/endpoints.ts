@@ -311,16 +311,135 @@ export const ordersApi = {
 // File uploads: ask for an upload slot, send the bytes to the signed address, then confirm. Files up to the single-upload limit.
 export type PickedFile = {uri: string; name: string; type: string; size: number};
 export const uploadsApi = {
-  upload: async (file: PickedFile, purpose: 'avatar' | 'assignment_submission' | 'ticket_attachment'): Promise<string> => {
-    const slot = await request<{id: string; mode: 'single' | 'multipart'; single?: {url: string; method: string; headers?: Record<string, string>}}>('/uploads', {method: 'POST', idempotent: true, body: {purpose, fileName: file.name, contentType: file.type, sizeBytes: file.size}});
-    if (slot.mode !== 'single' || !slot.single) throw new ApiError('That file is too large to send from the app.', 413);
+  upload: async (
+    file: PickedFile,
+    purpose: 'avatar' | 'assignment_submission' | 'ticket_attachment',
+    resourceId?: string,
+  ): Promise<string> => {
+    const contentType = file.type || 'application/octet-stream';
     const bytes = await (await fetch(file.uri)).blob();
-    const put = await fetch(slot.single.url, {method: slot.single.method || 'PUT', headers: {'Content-Type': file.type, ...(slot.single.headers ?? {})}, body: bytes});
-    if (!put.ok) throw new ApiError('The upload did not finish. Try again.', put.status);
+    const sizeBytes = file.size > 0 ? file.size : bytes.size;
+    if (!sizeBytes || sizeBytes <= 0) throw new ApiError('Could not read the selected file.', 400);
+    const slot = await request<{
+      id: string;
+      mode: 'single' | 'multipart';
+      single?: {url: string; method: string; headers?: Record<string, string>; fields?: Record<string, string>};
+    }>('/uploads', {
+      method: 'POST',
+      idempotent: true,
+      body: {
+        purpose,
+        fileName: file.name || 'upload.bin',
+        contentType,
+        sizeBytes,
+        ...(resourceId ? {resourceId} : {}),
+      },
+    });
+    if (slot.mode !== 'single' || !slot.single) throw new ApiError('That file is too large to send from the app.', 413);
+    const method = (slot.single.method || 'PUT').toUpperCase();
+    let res: Response;
+    if (method === 'POST') {
+      const form = new FormData();
+      for (const [k, v] of Object.entries(slot.single.fields ?? {})) {
+        form.append(k, v);
+      }
+      form.append('file', {uri: file.uri, name: file.name || 'upload.bin', type: contentType} as unknown as Blob);
+      res = await fetch(slot.single.url, {
+        method: 'POST',
+        headers: slot.single.headers,
+        body: form,
+      });
+    } else {
+      res = await fetch(slot.single.url, {
+        method,
+        headers: {'Content-Type': contentType, ...(slot.single.headers ?? {})},
+        body: bytes,
+      });
+    }
+    if (!res.ok) throw new ApiError('The upload did not finish. Try again.', res.status);
     await request<unknown>(`/uploads/${slot.id}/complete`, {method: 'POST', body: {}});
     return slot.id;
   },
   setAvatar: (uploadId: string) => request<{avatarUrl: string | null}>('/me/avatar', {method: 'PUT', body: {uploadId}}),
+};
+
+export type QuizInfoApi = {
+  id: string;
+  title: string;
+  questionCount: number;
+  passMarkPct: number;
+  timeLimitMinutes: number | null;
+  unlocked: boolean;
+  lockedReason?: string | null;
+  inProgressAttemptId?: string | null;
+};
+
+export type QuizQuestionApi = {
+  id: string;
+  position: number;
+  prompt: string;
+  type: 'single_choice' | 'multiple_choice' | 'true_false' | 'short_answer' | string;
+  options: {id: string; text: string}[];
+};
+
+export type QuizResultApi = {
+  scorePct: number;
+  passed: boolean;
+  correct: number;
+  total: number;
+  pendingManual?: boolean;
+};
+
+export type QuizAttemptApi = {
+  id: string;
+  deadlineAt: string | null;
+  questions: QuizQuestionApi[];
+  answers: {questionId: string; optionId?: string | null; text?: string | null}[];
+  result: QuizResultApi | null;
+};
+
+export type AssignmentSubmissionApi = {
+  id: string;
+  attemptNo: number;
+  status: string;
+  score: number | null;
+  maxScore: number | null;
+  feedback: string | null;
+  submittedAt?: string;
+};
+
+export type AssignmentApi = {
+  id: string;
+  title: string;
+  brief: string;
+  dueAt: string | null;
+  maxAttempts: number | null;
+  attemptsUsed: number;
+  mySubmissions: AssignmentSubmissionApi[];
+};
+
+export const quizApi = {
+  get: (quizId: string) => request<QuizInfoApi>(`/quizzes/${encodeURIComponent(quizId)}`),
+  startAttempt: (quizId: string) =>
+    request<QuizAttemptApi>(`/quizzes/${encodeURIComponent(quizId)}/attempts`, {method: 'POST', idempotent: true}),
+  getAttempt: (attemptId: string) => request<QuizAttemptApi>(`/quiz-attempts/${encodeURIComponent(attemptId)}`),
+  saveAnswer: (attemptId: string, questionId: string, body: {optionId?: string; text?: string; answeredAt: string}) =>
+    request<void>(`/quiz-attempts/${encodeURIComponent(attemptId)}/answers/${encodeURIComponent(questionId)}`, {
+      method: 'PUT',
+      body,
+    }),
+  submitAttempt: (attemptId: string) =>
+    request<QuizResultApi>(`/quiz-attempts/${encodeURIComponent(attemptId)}/submit`, {method: 'POST'}),
+};
+
+export const assignmentApi = {
+  get: (assignmentId: string) => request<AssignmentApi>(`/assignments/${encodeURIComponent(assignmentId)}`),
+  submit: (assignmentId: string, payload: {uploadIds: string[]; note: string}) =>
+    request<AssignmentSubmissionApi>(`/assignments/${encodeURIComponent(assignmentId)}/submissions`, {
+      method: 'POST',
+      idempotent: true,
+      body: payload,
+    }),
 };
 
 // Instructor and admin placeholders, not wired to the new contract yet (they belong to the instructor and admin apps).

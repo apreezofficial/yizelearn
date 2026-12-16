@@ -27,11 +27,12 @@ type Props = {
   course?: Course;
   initialModules?: Module[];
   onBack: () => void;
-  onQuiz: () => void;
+  onQuiz: (quizId: string) => void;
+  onAssignment: (assignmentId: string) => void;
   onReport: () => void;
 };
 
-export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onReport}: Props) {
+export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onAssignment, onReport}: Props) {
   const [tab, setTab] = useState<Tab>('Lessons');
   const [modules, setModules] = useState<Module[]>(initialModules ?? []);
   const [activeLessonId, setActiveLessonId] = useState<string>('');
@@ -172,6 +173,16 @@ export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onRe
                   <Text style={[font, styles.retryText]}>Reload video</Text>
                 </Pressable>
               )}
+              {!videoError && !!lessonDetail?.quizId && (
+                <Pressable onPress={() => onQuiz(lessonDetail.quizId!)} style={styles.retryBtn}>
+                  <Text style={[font, styles.retryText]}>Open quiz</Text>
+                </Pressable>
+              )}
+              {!videoError && !!lessonDetail?.assignmentId && (
+                <Pressable onPress={() => onAssignment(lessonDetail.assignmentId!)} style={styles.retryBtn}>
+                  <Text style={[font, styles.retryText]}>Open assignment</Text>
+                </Pressable>
+              )}
             </View>
           )}
           <RoundButton icon="back" onPress={onBack} label="Back" style={styles.back} />
@@ -221,11 +232,18 @@ export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onRe
                   {mod.lessons.map((lesson: Lesson) => {
                     const done = lesson.completed || completedIds.includes(lesson.id);
                     const isCurrent = lesson.id === currentId;
-                    const isQuiz = lesson.type === 'quiz';
                     return (
                       <Pressable
                         key={lesson.id}
-                        onPress={() => (isQuiz ? onQuiz() : setActiveLessonId(lesson.id))}
+                        onPress={() => {
+                          if (isCurrent && lessonDetail?.quizId) {
+                            onQuiz(lessonDetail.quizId);
+                          } else if (isCurrent && lessonDetail?.assignmentId) {
+                            onAssignment(lessonDetail.assignmentId);
+                          } else {
+                            setActiveLessonId(lesson.id);
+                          }
+                        }}
                         style={[styles.lesson, isCurrent && styles.lessonCurrent]}
                         accessibilityRole="button">
                         <View style={[styles.marker, done && styles.markerDone, isCurrent && styles.markerCurrent]}>

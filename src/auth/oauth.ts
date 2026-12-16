@@ -1,7 +1,9 @@
 import {InAppBrowser} from 'react-native-inappbrowser-reborn';
 
 export type OAuthProvider = 'google' | 'apple' | 'microsoft' | 'sso';
-export const MOBILE_OAUTH_REDIRECT = 'yizelearn://auth/callback';
+// The backend & Google OAuth allow https://yizelearn.com/auth/callback, which bridges mobile sessions back to yizelearn://auth/callback.
+export const MOBILE_OAUTH_REDIRECT = 'https://yizelearn.com/auth/callback';
+export const MOBILE_OAUTH_RETURN_SCHEME = 'yizelearn://auth/callback';
 
 // Pure-JS SHA-256 (FIPS 180-4) so PKCE S256 works identically on Hermes, JSC, and Jest with zero native deps.
 const K = [
@@ -118,7 +120,7 @@ export async function runAuthBrowserSession(authorizeUrl: string, expectedState:
   if (!(await InAppBrowser.isAvailable())) {
     throw new Error('In-app authentication browser is unavailable on this device.');
   }
-  const result = await InAppBrowser.openAuth(authorizeUrl, MOBILE_OAUTH_REDIRECT, {
+  const result = await InAppBrowser.openAuth(authorizeUrl, MOBILE_OAUTH_RETURN_SCHEME, {
     ephemeralWebSession: false,
     showTitle: true,
     enableUrlBarHiding: true,

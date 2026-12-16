@@ -25,12 +25,45 @@ function Section({title, delay, children}: {title: string; delay: number; childr
   </Rise>;
 }
 
-function Field({label, value, onChangeText, keyboardType, multiline}: {label: string; value: string; onChangeText: (v: string) => void; keyboardType?: KeyboardTypeOptions; multiline?: boolean}) {
+function Field({
+  label,
+  value,
+  onChangeText,
+  keyboardType,
+  multiline,
+  editable = true,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChangeText?: (v: string) => void;
+  keyboardType?: KeyboardTypeOptions;
+  multiline?: boolean;
+  editable?: boolean;
+  placeholder?: string;
+}) {
   const [focused, setFocused] = useState(false);
   return <View style={styles.fieldWrap}>
     <Text style={[font, styles.fieldLabel]}>{label}</Text>
-    <TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} multiline={multiline} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      style={[font, styles.field, multiline && styles.fieldMulti, focused && styles.fieldFocused]} placeholderTextColor={colors.muted} textAlignVertical={multiline ? 'top' : 'center'} />
+    <TextInput
+      value={value}
+      onChangeText={onChangeText}
+      keyboardType={keyboardType}
+      multiline={multiline}
+      editable={editable}
+      placeholder={placeholder}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[
+        font,
+        styles.field,
+        multiline && styles.fieldMulti,
+        focused && styles.fieldFocused,
+        !editable && styles.fieldReadOnly,
+      ]}
+      placeholderTextColor={colors.muted}
+      textAlignVertical={multiline ? 'top' : 'center'}
+    />
   </View>;
 }
 
@@ -39,6 +72,7 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
   const [form, setForm] = useState(profileSeed);
   const [loading, setLoading] = useState(session.isSignedIn());
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [roleLabel, setRoleLabel] = useState('Learner');
   const [prefs, setPrefs] = useState<NotificationPrefItem[]>([]);
   const set = (key: keyof typeof form) => (v: string) => setForm(f => ({...f, [key]: v}));
@@ -74,13 +108,24 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
 
   const changePhoto = async () => {
     if (!session.isSignedIn()) { Alert.alert('Log in first', 'Your photo is saved to your account.'); return; }
+    if (uploadingPhoto) return;
     try {
       const [res] = await pickFile({type: [types.images]});
-      const id = await uploadsApi.upload({uri: res.uri, name: res.name ?? 'photo.jpg', type: res.type ?? 'image/jpeg', size: res.size ?? 0}, 'avatar');
+      setUploadingPhoto(true);
+      const id = await uploadsApi.upload(
+        {uri: res.uri, name: res.name ?? 'photo.jpg', type: res.type ?? 'image/jpeg', size: res.size ?? 0},
+        'avatar',
+      );
       const me = await uploadsApi.setAvatar(id);
       setPhoto(me.avatarUrl ?? res.uri);
+      haptic.success();
+      Alert.alert('Photo updated', 'Your profile photo has been saved.');
     } catch (e) {
-      if (!(isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED)) Alert.alert('Could not change your photo', e instanceof Error ? e.message : 'Try again.');
+      if (!(isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED)) {
+        Alert.alert('Could not change your photo', e instanceof Error ? e.message : 'Try again.');
+      }
+    } finally {
+      setUploadingPhoto(false);
     }
   };
 
@@ -119,9 +164,11 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
     <TitleBar title="Profile" onBack={onBack} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Rise style={styles.avatarBlock}>
-        <View style={styles.avatar}>{photo ? <Image source={{uri: photo}} style={styles.photo} /> : <Text style={[font, styles.avatarText]}>{initials}</Text>}</View>
-        <Pressable onPress={changePhoto} style={({pressed}) => [styles.camera, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Change photo">
-          <Icon name="upload" size={16} color={colors.onAccent} />
+        <Pressable onPress={changePhoto} disabled={uploadingPhoto} style={styles.avatar} accessibilityRole="button" accessibilityLabel="Change photo">
+          {photo ? <Image source={{uri: photo}} style={styles.photo} /> : <Text style={[font, styles.avatarText]}>{initials}</Text>}
+        </Pressable>
+        <Pressable onPress={changePhoto} disabled={uploadingPhoto} style={({pressed}) => [styles.camera, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Change photo">
+          {uploadingPhoto ? <ActivityIndicator size="small" color={colors.onAccent} /> : <Icon name="upload" size={16} color={colors.onAccent} />}
         </Pressable>
         <Text style={[font, styles.avatarName]}>{form.name || 'Your name'}</Text>
         <Text style={[font, styles.avatarMeta]}>{roleLabel}{form.email ? ` · ${form.email}` : ''}</Text>
@@ -129,9 +176,9 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
       {loading ? <ActivityIndicator color={colors.blue700} style={{marginTop: 20}} /> : (
         <>
           <Rise delay={90}>
-            <Field label="Full name" value={form.name} onChangeText={set('name')} />
-            <Field label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" />
-            <Field label="Phone number" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
+            <Field label="Full name" value={form.name} onChangeText={set('name')} placeholder="Your full name" />
+            <Field label="Email (read-only)" value={form.email} editable={false} keyboardType="email-address" />
+            <Field label="Phone number" value={form.phone} onChangeText={set('phone')} placeholder="Add phone number" keyboardType="phone-pad" />
           </Rise>
           {prefs.length > 0 && (
             <Section title="Notification preferences" delay={140}>
@@ -147,6 +194,9 @@ export function ProfileScreen({onBack}: {onBack: () => void}) {
                     value={item.enabled}
                     disabled={item.mandatory}
                     onValueChange={val => void togglePref(item, val)}
+                    trackColor={{false: colors.sandLine, true: colors.blue700}}
+                    thumbColor={colors.onAccent}
+                    ios_backgroundColor={colors.sandLine}
                   />
                 </View>
               ))}
@@ -402,6 +452,7 @@ const styles = StyleSheet.create({
   field: {height: 52, borderRadius: radius.field, borderWidth: 1, borderColor: colors.sandLine, backgroundColor: colors.white, paddingHorizontal: 16, fontSize: type.body, color: colors.ink},
   fieldMulti: {height: 104, paddingTop: 14},
   fieldFocused: {borderColor: colors.blue700, borderWidth: 1.5},
+  fieldReadOnly: {backgroundColor: colors.sand, color: colors.muted},
   board: {backgroundColor: colors.chalk, borderRadius: radius.card, padding: 20, overflow: 'hidden'},
   swirl: {position: 'absolute', top: -40, right: -30, width: 140, height: 140, borderRadius: 70, borderWidth: 1.5, borderColor: 'rgba(254, 249, 242, 0.12)'},
   boardLabel: {fontSize: type.small, color: colors.chalkText, opacity: 0.8},

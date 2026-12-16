@@ -22,7 +22,18 @@ export function ModuleList({modules, onPreview}: {modules: Module[]; onPreview: 
 
 function LessonRow({lesson, onPreview}: {lesson: Lesson; onPreview: () => void}) {
   const isVideo = lesson.type === 'video';
-  const detail = isVideo ? `Video · ${lesson.durationMinutes} min` : `Quiz · ${lesson.questionsCount} questions`;
+  const detail =
+    lesson.type === 'video'
+      ? lesson.durationMinutes
+        ? `Video · ${lesson.durationMinutes} min`
+        : 'Video'
+      : lesson.type === 'quiz'
+      ? lesson.questionsCount
+        ? `Quiz · ${lesson.questionsCount} questions`
+        : 'Quiz'
+      : lesson.type === 'assignment'
+      ? 'Assignment'
+      : 'Document';
   return <Pressable onPress={lesson.preview ? onPreview : undefined} style={({pressed}) => [styles.lesson, pressed && lesson.preview && styles.pressed]}>
     <View style={[styles.lessonIcon, !isVideo && styles.lessonIconLocked]}><Icon name={isVideo ? 'play' : 'lock'} size={16} color={isVideo ? colors.blue700 : colors.muted} /></View>
     <View style={styles.lessonCopy}><Text style={[font, styles.lessonTitle]}>{lesson.title}</Text><Text style={[font, styles.lessonDetail]}>{detail}</Text></View>

@@ -225,7 +225,15 @@ export function GoogleCallback() {
   useEffect(() => {
     if (ran.current) return; // the code works once: never trade it twice (React runs effects twice in development)
     ran.current = true;
-    finishGoogle(new URLSearchParams(window.location.search))
+    const params = new URLSearchParams(window.location.search);
+    // If no web PKCE flow was started in this browser tab, hand the callback back to the native mobile app.
+    let hasWebFlow = false;
+    try { hasWebFlow = !!sessionStorage.getItem('yz-google-flow'); } catch { hasWebFlow = false; }
+    if (!hasWebFlow && (params.get('code') || params.get('error'))) {
+      window.location.replace(`yizelearn://auth/callback${window.location.search}`);
+      return;
+    }
+    finishGoogle(params)
       .then(r => {
         if (r.status !== 'authenticated') setError('Please log in with your email and password to finish.');
         else router.replace(landingForRole(r.user.role));

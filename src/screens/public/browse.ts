@@ -1,6 +1,6 @@
 import type {Course, CourseLevel} from '../../api/types';
 
-export const PRICE_BOUNDS: [number, number] = [1000, 30000];
+export const PRICE_BOUNDS: [number, number] = [0, 500000];
 export type CourseFilters = {rating: number; levels: CourseLevel[]; price: [number, number]};
 export type Sort = 'popular' | 'rating' | 'price';
 export type Browse = {query: string; category: string; filters: CourseFilters; sort: Sort};
@@ -19,7 +19,12 @@ export function searchCourses(courses: Course[], {query, category}: Pick<Browse,
 }
 
 export function filterCourses(courses: Course[], f: CourseFilters) {
-  return courses.filter(c => (c.rating || 0) >= f.rating && (!f.levels.length || (c.level && f.levels.includes(c.level))) && (c.price || 0) >= f.price[0] && (c.price || 0) <= f.price[1]);
+  const defaultPrice = f.price[0] === PRICE_BOUNDS[0] && f.price[1] === PRICE_BOUNDS[1];
+  return courses.filter(c =>
+    (c.rating || 0) >= f.rating &&
+    (!f.levels.length || (c.level && f.levels.includes(c.level))) &&
+    (defaultPrice || ((c.price || 0) >= f.price[0] && (c.price || 0) <= f.price[1])),
+  );
 }
 
 export function browseCourses(courses: Course[], b: Browse) {
