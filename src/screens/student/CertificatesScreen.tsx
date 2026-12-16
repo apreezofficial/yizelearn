@@ -1,54 +1,102 @@
-import React from 'react';
-import {ScrollView, Share, StyleSheet, Text, View} from 'react-native';
-import {Icon, type IconName} from '../../components/Icon';
-import {PrimaryAction, TitleBar} from '../../components/Layout';
+import React, {useCallback, useEffect, useState} from 'react';
+import {ActivityIndicator, Alert, Linking, ScrollView, Share, StyleSheet, Text, View} from 'react-native';
+import {accountApi, type CertificateItem} from '../../api/endpoints';
+import {session} from '../../api/session';
 import {CertificateTemplate} from '../../components/CertificateTemplate';
+import {PrimaryAction, TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
 import {EmptyState} from '../../components/States';
-import {badges, certificate} from '../../data/learning';
-import {learner} from '../../data/learning';
 import {colors, fonts, spacing, type} from '../../theme/tokens';
 
 const font = {fontFamily: fonts.family};
 
 export function CertificatesScreen({onBack, onLearn}: {onBack: () => void; onLearn: () => void}) {
-  return <View style={styles.screen}>
-    <TitleBar title="Certificates" onBack={onBack} />
-    {!certificate ? <EmptyState icon="award" title="No certificates yet" message="Complete a course to earn your first one." actionLabel="Continue learning" onAction={onLearn} /> :
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Rise>
-        <CertificateTemplate learnerName={learner.fullName} course={certificate.course} />
-      </Rise>
+  const [items, setItems] = useState<CertificateItem[]>([]);
+  const [loading, setLoading] = useState(session.isSignedIn());
+  const [error, setError] = useState('');
 
-      <Rise delay={100} style={styles.actions}>
-        <View style={styles.full}><PrimaryAction label="Share" onPress={() => Share.share({message: `I completed ${certificate?.course} on yizelearn.`})} /></View>
-      </Rise>
+  const load = useCallback(async () => {
+    if (!session.isSignedIn()) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const res = await accountApi.certificates();
+      setItems(res.data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load certificates.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-      <Rise delay={180}><Text style={[font, styles.section]}>Badges</Text></Rise>
-      <Rise delay={240} style={styles.grid}>
-        {badges.map(badge => <View key={badge.label} style={styles.badge} accessibilityLabel={`${badge.label}, ${badge.earned ? 'earned' : 'locked'}`}>
-          <View style={[styles.badgeIcon, badge.earned ? styles.badgeEarned : styles.badgeLocked]}>
-            <Icon name={badge.icon as IconName} size={24} color={badge.earned ? colors.blue700 : colors.muted} />
-          </View>
-          <Text style={[font, styles.badgeLabel, !badge.earned && styles.muted]}>{badge.label}</Text>
-        </View>)}
-      </Rise>
-    </ScrollView>}
-  </View>;
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const downloadPdf = async (cert: CertificateItem) => {
+    try {
+      const res = await accountApi.certificateDownload(cert.id);
+      await Linking.openURL(res.downloadUrl);
+    } catch (e) {
+      Alert.alert('Download unavailable', e instanceof Error ? e.message : 'Try again shortly.');
+    }
+  };
+
+  return (
+    <View style={styles.screen}>
+      <TitleBar title="Certificates" onBack={onBack} />
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.blue700} />
+        </View>
+      ) : error ? (
+        <EmptyState icon="alert" title="Could not load certificates" message={error} actionLabel="Try again" onAction={() => void load()} />
+      ) : items.length === 0 ? (
+        <EmptyState icon="award" title="No certificates yet" message="Complete a course to earn your first certificate." actionLabel="Continue learning" onAction={onLearn} />
+      ) : (
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {items.map((cert, i) => (
+            <Rise key={cert.id} delay={i * 80} style={styles.certBlock}>
+              <CertificateTemplate learnerName={cert.learnerName} course={cert.courseTitle} />
+              <Text style={[font, styles.meta]}>
+                {cert.code} · Issued {new Date(cert.issuedAt).toLocaleDateString()}
+                {cert.scorePct != null ? ` · ${cert.scorePct}%` : ''}
+              </Text>
+              <View style={styles.actions}>
+                <View style={styles.half}>
+                  <PrimaryAction
+                    label="Share"
+                    onPress={() =>
+                      Share.share({
+                        message: `I completed ${cert.courseTitle} on yizelearn! Verify: https://yizelearn.com/verify/${cert.code}`,
+                      })
+                    }
+                  />
+                </View>
+                {cert.pdfReady && (
+                  <View style={styles.half}>
+                    <PrimaryAction label="Download PDF" outline onPress={() => void downloadPdf(cert)} />
+                  </View>
+                )}
+              </View>
+            </Rise>
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.cream},
+  center: {flex: 1, alignItems: 'center', justifyContent: 'center'},
   content: {padding: spacing.screen, paddingBottom: 28},
-  actions: {flexDirection: 'row', gap: 12, marginTop: 16},
-  full: {flex: 1},
+  certBlock: {marginBottom: 28},
+  meta: {fontSize: type.caption, color: colors.muted, marginTop: 10, textAlign: 'center'},
+  actions: {flexDirection: 'row', gap: 12, marginTop: 14},
   half: {flex: 1},
-  section: {fontSize: type.subheading, color: colors.ink, fontFamily: fonts.display, marginTop: 26, marginBottom: 12},
-  grid: {flexDirection: 'row', flexWrap: 'wrap', rowGap: 18},
-  badge: {width: '33.33%', alignItems: 'center', gap: 8},
-  badgeIcon: {width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center'},
-  badgeEarned: {backgroundColor: colors.blue100},
-  badgeLocked: {backgroundColor: colors.sand},
-  badgeLabel: {fontSize: type.caption, color: colors.ink, fontFamily: fonts.bold, textAlign: 'center'},
-  muted: {color: colors.muted},
 });

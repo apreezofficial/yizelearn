@@ -1,8 +1,4 @@
-// The signed-in session: access and refresh tokens, kept in memory and mirrored to a pluggable storage.
-// The app has no secure-storage library installed yet, so the default storage is in memory and a sign-in lasts until
-// the app closes. To remember the login, install react-native-keychain and pass an adapter to session.use(), e.g.
-//   session.use({get: async () => (await Keychain.getGenericPassword())?.password ?? null,
-//                set: v => Keychain.setGenericPassword('yz', v).then(() => {}), remove: () => Keychain.resetGenericPassword().then(() => {})})
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type SessionTokens = {accessToken: string; refreshToken: string; expiresAt: number};
 
@@ -12,12 +8,40 @@ export interface SessionStorage {
   remove(): Promise<void>;
 }
 
-const memoryStorage = (): SessionStorage => {
-  let value: string | null = null;
-  return {get: async () => value, set: async v => { value = v; }, remove: async () => { value = null; }};
+const SESSION_KEY = '@yizelearn/session_tokens_v1';
+
+const persistentStorage = (): SessionStorage => {
+  let mem: string | null = null;
+  return {
+    get: async () => {
+      try {
+        const stored = await AsyncStorage.getItem(SESSION_KEY);
+        if (stored !== null) mem = stored;
+        return stored ?? mem;
+      } catch {
+        return mem;
+      }
+    },
+    set: async v => {
+      mem = v;
+      try {
+        await AsyncStorage.setItem(SESSION_KEY, v);
+      } catch {
+        // Keep in memory if native storage is unavailable (e.g. unit tests)
+      }
+    },
+    remove: async () => {
+      mem = null;
+      try {
+        await AsyncStorage.removeItem(SESSION_KEY);
+      } catch {
+        // Ignore
+      }
+    },
+  };
 };
 
-let storage: SessionStorage = memoryStorage();
+let storage: SessionStorage = persistentStorage();
 let tokens: SessionTokens | null = null;
 const listeners = new Set<(signedIn: boolean) => void>();
 

@@ -132,10 +132,29 @@ export type PlaybackInfo = {
   cookies?: {name: string; value: string; domain: string; path: string; expiresAt: string}[];
 };
 
+export type LessonDetailApi = {
+  id: string;
+  title: string;
+  type: 'video' | 'document' | 'quiz' | 'assignment';
+  module: {id: string; title: string};
+  boardNotes: string[];
+  hasResources?: boolean;
+  quizId?: string | null;
+  assignmentId?: string | null;
+  state?: 'not_started' | 'in_progress' | 'completed';
+  nextLessonId?: string | null;
+};
+export type LessonResourceApi = {id: string; title: string; fileName: string; downloadUrl: string};
+
 export const learningApi = {
   home: () => request<ApiHomeFeed>('/me/home'),
   enrollments: (status?: 'in_progress' | 'completed') => request<Page<ApiEnrollment>>(`/me/enrollments${qs({limit: 100, status})}`),
   playback: (lessonId: string) => request<PlaybackInfo>(`/lessons/${lessonId}/playback`, {anonymous: !session.isSignedIn()}),
+  lessonDetail: (lessonId: string) => request<LessonDetailApi>(`/lessons/${encodeURIComponent(lessonId)}`),
+  lessonResources: (lessonId: string) => request<Page<LessonResourceApi>>(`/lessons/${encodeURIComponent(lessonId)}/resources`),
+  lessonDiscussion: (lessonId: string) => request<Page<DiscussionThreadItem>>(`/lessons/${encodeURIComponent(lessonId)}/discussion?limit=30`),
+  postLessonDiscussion: (lessonId: string, body: string, title?: string) =>
+    request<DiscussionThreadItem>(`/lessons/${encodeURIComponent(lessonId)}/discussion`, {method: 'POST', body: {body, ...(title ? {title} : {})}}),
   // Legacy names kept for the lesson screens that will be wired next.
   lesson: (_courseId: string, lessonId: string) => request<Lesson>(`/lessons/${lessonId}`),
   completeLesson: (_courseId: string, lessonId: string) => request<void>(`/lessons/${lessonId}/complete`, {method: 'POST'}),
@@ -185,12 +204,74 @@ export type NotificationPrefItem = {type: string; enabled: boolean; mandatory?: 
 
 export type LinkedIdentity = {provider: string; email: string | null; linkedAt: string};
 
+export type CertificateItem = {
+  id: string;
+  code: string;
+  courseId: string;
+  courseTitle: string;
+  learnerName: string;
+  scorePct: number | null;
+  issuedAt: string;
+  style: string;
+  status: string;
+  instructorName: string | null;
+  pdfReady: boolean;
+};
+export type GradeItemApi = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  itemType: string;
+  itemId: string;
+  title: string;
+  scorePct: number | null;
+  score: number | null;
+  maxScore: number | null;
+  status: 'graded' | 'pending';
+  gradedAt: string | null;
+};
+export type ConversationApi = {
+  id: string;
+  kind: 'direct' | 'support';
+  counterpart: {id: string | null; fullName: string; initials: string; avatarUrl: string | null; kind?: string};
+  courseId: string | null;
+  ticketId: string | null;
+  lastMessage: {text: string; sentAt: string} | null;
+  unread: boolean;
+  unreadCount: number;
+  updatedAt: string;
+};
+export type MessageApi = {
+  id: string;
+  conversationId: string;
+  senderId: string | null;
+  senderName: string | null;
+  text: string;
+  sentAt: string;
+  clientMessageId: string | null;
+  isMine: boolean;
+  readAt: string | null;
+};
+
+export const messagesApi = {
+  list: () => request<Page<ConversationApi>>('/conversations?limit=50'),
+  messages: (conversationId: string) => request<Page<MessageApi>>(`/conversations/${encodeURIComponent(conversationId)}/messages?limit=50`),
+  send: (conversationId: string, text: string) =>
+    request<MessageApi>(`/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      method: 'POST',
+      body: {text, clientMessageId: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`},
+    }),
+};
+
 export const accountApi = {
   profile: () => request<MeProfile>('/me'),
   updateProfile: (body: {fullName: string; phone?: string | null}) => request<MeProfile>('/me', {method: 'PATCH', body}),
   notificationPreferences: () => request<{items: NotificationPrefItem[]}>('/me/notification-preferences'),
   updateNotificationPreference: (type: string, enabled: boolean) =>
     request<void>('/me/notification-preferences', {method: 'PUT', body: {items: [{type, enabled}]}}),
+  certificates: () => request<Page<CertificateItem>>('/me/certificates?limit=50'),
+  certificateDownload: (id: string) => request<{downloadUrl: string}>(`/me/certificates/${encodeURIComponent(id)}/download`),
+  grades: () => request<Page<GradeItemApi>>('/me/grades?limit=100'),
   identities: () => request<Page<LinkedIdentity>>('/me/identities'),
   linkIdentity: async (provider: 'google' | 'apple' | 'microsoft' | 'sso'): Promise<LinkedIdentity> => {
     const {codeVerifier, codeChallenge, state} = createPkcePair();

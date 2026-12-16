@@ -16,3 +16,19 @@ global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
 
 jest.mock('react-native-inappbrowser-reborn', () => ({InAppBrowser: {isAvailable: jest.fn(async () => true), open: jest.fn(async () => ({type: 'dismiss'})), close: jest.fn()}}));
 jest.mock('@react-native-clipboard/clipboard', () => ({__esModule:true,default:{getString:jest.fn(async()=> '')}}));
+
+jest.mock('@react-native-async-storage/async-storage', () => {
+  const store = new Map();
+  return {
+    __esModule: true,
+    default: {
+      getItem: jest.fn(async k => (store.has(k) ? store.get(k) : null)),
+      setItem: jest.fn(async (k, v) => { store.set(k, v); }),
+      removeItem: jest.fn(async k => { store.delete(k); }),
+    },
+  };
+});
+jest.mock('react-native-video', () => {
+  const {View} = require('react-native');
+  return {__esModule: true, default: View};
+});

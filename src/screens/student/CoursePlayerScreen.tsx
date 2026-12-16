@@ -1,141 +1,318 @@
-import React, {useState} from 'react';
-import {ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {InAppBrowser} from 'react-native-inappbrowser-reborn';
-import {learningApi} from '../../api/endpoints';
-import type {Lesson} from '../../api/types';
-import {CourseArt, RoundButton} from '../../components/Catalog';
-import {ChalkCard, ProgressBar} from '../../components/Chalkboard';
+import React, {useCallback, useEffect, useState} from 'react';
+import {ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import Video from 'react-native-video';
+import {
+  catalogApi,
+  learningApi,
+  type DiscussionThreadItem,
+  type LessonDetailApi,
+  type LessonResourceApi,
+  type PlaybackInfo,
+} from '../../api/endpoints';
+import {toModules} from '../../api/mappers';
+import type {Course, Lesson, Module} from '../../api/types';
+import {RoundButton} from '../../components/Catalog';
+import {ChalkCard} from '../../components/Chalkboard';
 import {Icon} from '../../components/Icon';
 import {PrimaryAction} from '../../components/Layout';
-import {EmptyState, Notice} from '../../components/States';
+import {EmptyState} from '../../components/States';
 import {haptic} from '../../theme/system';
-import {currentLessonId, doneLessonIds, moduleTwo, playingLesson} from '../../data/learning';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
 type Tab = 'Lessons' | 'Discussion' | 'Resources';
 const tabs: Tab[] = ['Lessons', 'Discussion', 'Resources'];
 const font = {fontFamily: fonts.family};
 
-type Props = {lessonId?: string; onBack: () => void; onQuiz: () => void; onReport: () => void};
+type Props = {
+  course?: Course;
+  initialModules?: Module[];
+  onBack: () => void;
+  onQuiz: () => void;
+  onReport: () => void;
+};
 
-export function CoursePlayerScreen({lessonId, onBack, onQuiz, onReport}: Props) {
+export function CoursePlayerScreen({course, initialModules, onBack, onQuiz, onReport}: Props) {
   const [tab, setTab] = useState<Tab>('Lessons');
-  const [video, setVideo] = useState<'idle' | 'loading' | 'failed'>('idle');
-  const play = async () => {
-    setVideo('loading');
+  const [modules, setModules] = useState<Module[]>(initialModules ?? []);
+  const [activeLessonId, setActiveLessonId] = useState<string>('');
+  const [lessonDetail, setLessonDetail] = useState<LessonDetailApi | null>(null);
+  const [playback, setPlayback] = useState<PlaybackInfo | null>(null);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [videoError, setVideoError] = useState('');
+  const [discussions, setDiscussions] = useState<DiscussionThreadItem[]>([]);
+  const [resources, setResources] = useState<LessonResourceApi[]>([]);
+  const [questionText, setQuestionText] = useState('');
+  const [posting, setPosting] = useState(false);
+  const [completing, setCompleting] = useState(false);
+  const [completedIds, setCompletedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!course?.id) return;
+    let cancelled = false;
+    catalogApi
+      .curriculum(course.id)
+      .then(cur => {
+        if (cancelled) return;
+        const list = toModules(cur);
+        setModules(list);
+        const all = list.flatMap(m => m.lessons);
+        const firstIncomplete = all.find(l => !l.completed) ?? all[0];
+        if (firstIncomplete && !activeLessonId) {
+          setActiveLessonId(firstIncomplete.id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [course?.id, activeLessonId]);
+
+  const allLessons = modules.flatMap(m => m.lessons);
+  const currentId = activeLessonId || allLessons[0]?.id || '';
+
+  const loadLesson = useCallback(async (id: string) => {
+    if (!id) return;
+    setVideoLoading(true);
+    setVideoError('');
+    setPlayback(null);
     try {
-      const targetId = lessonId || currentLessonId;
-      await learningApi.playback(targetId);
-      const url = `https://yizelearn.com/dashboard/lessons/${encodeURIComponent(targetId)}`;
-      if (await InAppBrowser.isAvailable()) {
-        await InAppBrowser.open(url, {
-          dismissButtonStyle: 'done',
-          preferredBarTintColor: '#132A46',
-          preferredControlTintColor: '#FFFFFF',
-          toolbarColor: '#132A46',
-          navigationBarColor: '#132A46',
-          showTitle: true,
-        });
-      } else {
-        await Linking.openURL(url);
+      const detail = await learningApi.lessonDetail(id);
+      setLessonDetail(detail);
+      if (detail.type === 'video') {
+        try {
+          setPlayback(await learningApi.playback(id));
+        } catch (e) {
+          setVideoError(e instanceof Error ? e.message : 'Video could not load.');
+        }
       }
-      setVideo('idle');
-    } catch {
-      haptic.warning();
-      setVideo('failed');
+      learningApi.lessonDiscussion(id).then(r => setDiscussions(r.data)).catch(() => setDiscussions([]));
+      if (detail.hasResources) {
+        learningApi.lessonResources(id).then(r => setResources(r.data)).catch(() => setResources([]));
+      } else {
+        setResources([]);
+      }
+    } catch (e) {
+      setVideoError(e instanceof Error ? e.message : 'Could not load lesson.');
+    } finally {
+      setVideoLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentId) void loadLesson(currentId);
+  }, [currentId, loadLesson]);
+
+  const markComplete = async () => {
+    if (!currentId || completing) return;
+    setCompleting(true);
+    try {
+      await learningApi.completeLesson(course?.id ?? '', currentId);
+      setCompletedIds(prev => (prev.includes(currentId) ? prev : [...prev, currentId]));
+      haptic.success();
+    } catch (e) {
+      Alert.alert('Could not save progress', e instanceof Error ? e.message : 'Try again.');
+    } finally {
+      setCompleting(false);
     }
   };
-  const [completed, setCompleted] = useState(false);
-  const lessonsDone = moduleTwo.lessons.filter(l => l.type !== 'quiz').every(l => doneLessonIds.includes(l.id));
-  const statusOf = (lesson: Lesson) => {
-    if (lesson.type === 'quiz') return lessonsDone ? 'open' : 'locked';
-    if (doneLessonIds.includes(lesson.id)) return 'done';
-    if (lesson.id === currentLessonId) return 'current';
-    return 'upcoming';
+
+  const postQuestion = async () => {
+    if (!currentId || !questionText.trim() || posting) return;
+    setPosting(true);
+    try {
+      await learningApi.postLessonDiscussion(currentId, questionText.trim());
+      setQuestionText('');
+      const r = await learningApi.lessonDiscussion(currentId);
+      setDiscussions(r.data);
+    } catch (e) {
+      Alert.alert('Could not post question', e instanceof Error ? e.message : 'Try again.');
+    } finally {
+      setPosting(false);
+    }
   };
 
-  return <View style={styles.screen}>
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {video === 'failed' ? <View style={[styles.video, styles.videoFailed]}>
-        <Pressable onPress={play} style={({pressed}) => [styles.retry, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Reload video"><Icon name="refresh" size={24} color={colors.onAccent} /></Pressable>
-        <Text style={[font, styles.failedTitle]}>This video will not load</Text>
-        <Text style={[font, styles.failedText]}>Check your connection and try again</Text>
-        <RoundButton icon="back" onPress={onBack} label="Back" style={styles.back} />
-      </View> : <View style={styles.video}>
-        <CourseArt index={2} size={150} />
-        <Pressable onPress={play} disabled={video === 'loading'} style={({pressed}) => [styles.playButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Play lesson">
-          {video === 'loading' ? <ActivityIndicator color={colors.blue700} /> : <Icon name="play" size={26} color={colors.blue700} />}
-        </Pressable>
-        <RoundButton icon="back" onPress={onBack} label="Back" style={styles.back} />
-        <View style={styles.timeBar}>
-          <Text style={[font, styles.time]}>{playingLesson.elapsed} / {playingLesson.duration}</Text>
-          <ProgressBar value={playingLesson.progress} track="rgba(254, 249, 242, 0.3)" fill={colors.sky} height={5} />
-        </View>
-      </View>}
+  const cookieHeader = playback?.cookies?.length
+    ? {Cookie: playback.cookies.map(c => `${c.name}=${c.value}`).join('; ')}
+    : undefined;
 
-      <View style={styles.body}>
-        {video === 'failed' && <View style={styles.saved}><Notice tone="success" title="Your progress is saved" message={`You will resume at ${playingLesson.elapsed}.`} /></View>}
-        <Text style={[font, styles.lessonTitle]}>{playingLesson.title}</Text>
-        <Text style={[font, styles.meta]}>{playingLesson.moduleTitle} · Lesson {playingLesson.lessonNumber} of {playingLesson.lessonsTotal}</Text>
+  const isCompleted = lessonDetail?.state === 'completed' || completedIds.includes(currentId);
+  const activeIndex = allLessons.findIndex(l => l.id === currentId);
 
-        {video === 'failed' && <View style={styles.failedActions}>
-          <View style={styles.half}><PrimaryAction label="Reload video" onPress={play} /></View>
-          <View style={styles.half}><PrimaryAction label="Report a problem" outline onPress={onReport} /></View>
-        </View>}
-
-        <ChalkCard style={styles.board}>
-          <Text style={[font, styles.boardTitle]}>On the board</Text>
-          {playingLesson.takeaways.map(point => <View key={point} style={styles.point}>
-            <Icon name="check" size={18} color={colors.chalkText} />
-            <Text style={[font, styles.pointText]}>{point}</Text>
-          </View>)}
-        </ChalkCard>
-
-        <View style={styles.tabs}>
-          {tabs.map(t => <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, tab === t && styles.tabOn]} accessibilityRole="tab" accessibilityState={{selected: tab === t}}>
-            <Text style={[font, styles.tabText, tab === t && styles.tabTextOn]}>{t}</Text>
-          </Pressable>)}
-        </View>
-
-        {tab === 'Lessons' ? moduleTwo.lessons.map(lesson => {
-          const status = statusOf(lesson);
-          const isQuiz = lesson.type === 'quiz';
-          const detail = isQuiz ? `Quiz · ${lesson.questionsCount} questions` : `Video · ${lesson.durationMinutes} min`;
-          return <Pressable key={lesson.id} disabled={status === 'locked'} onPress={() => (isQuiz ? onQuiz() : undefined)} style={styles.lesson} accessibilityRole="button" accessibilityState={{disabled: status === 'locked'}}>
-            <View style={[styles.marker, status === 'done' && styles.markerDone, status === 'current' && styles.markerCurrent]}>
-              {status === 'done' && <Icon name="check" size={16} color={colors.onSky} />}
-              {status === 'current' && <Icon name="play" size={12} color={colors.blue700} />}
-              {status === 'locked' && <Icon name="lock" size={16} color={colors.muted} />}
+  return (
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.video}>
+          {videoLoading ? (
+            <View style={styles.stageCenter}>
+              <ActivityIndicator color={colors.onAccent} />
+              <Text style={[font, styles.stageText]}>Loading lesson…</Text>
             </View>
-            <View style={styles.lessonCopy}>
-              <Text style={[font, styles.rowTitle]}>{lesson.title}</Text>
-              <Text style={[font, styles.rowDetail]}>{detail}</Text>
+          ) : playback ? (
+            <Video
+              key={playback.hlsUrl}
+              source={{
+                uri: playback.hlsUrl,
+                ...(cookieHeader ? {headers: cookieHeader} : {}),
+              }}
+              style={styles.videoEl}
+              controls
+              resizeMode="contain"
+              onError={() => {
+                haptic.warning();
+                setVideoError('This video stopped loading. Check your connection and try again.');
+              }}
+            />
+          ) : (
+            <View style={styles.stageCenter}>
+              <Text style={[font, styles.failedTitle]}>
+                {videoError || (lessonDetail?.type === 'quiz' ? 'Quiz lesson' : lessonDetail?.type === 'assignment' ? 'Assignment lesson' : 'Ready to learn')}
+              </Text>
+              {!!videoError && (
+                <Pressable onPress={() => void loadLesson(currentId)} style={styles.retryBtn}>
+                  <Text style={[font, styles.retryText]}>Reload video</Text>
+                </Pressable>
+              )}
             </View>
-          </Pressable>;
-        }) : <EmptyState title={tab === 'Discussion' ? 'No discussion yet' : 'No resources yet'} message="The instructor has not added anything here for this lesson." />}
+          )}
+          <RoundButton icon="back" onPress={onBack} label="Back" style={styles.back} />
+        </View>
+
+        <View style={styles.body}>
+          <Text style={[font, styles.lessonTitle]}>{lessonDetail?.title ?? course?.title ?? 'Lesson'}</Text>
+          <Text style={[font, styles.meta]}>
+            {lessonDetail?.module?.title ?? course?.title ?? ''}
+            {allLessons.length > 0 && activeIndex >= 0 ? ` · Lesson ${activeIndex + 1} of ${allLessons.length}` : ''}
+          </Text>
+
+          {!!videoError && (
+            <View style={styles.failedActions}>
+              <View style={styles.half}><PrimaryAction label="Reload video" onPress={() => void loadLesson(currentId)} /></View>
+              <View style={styles.half}><PrimaryAction label="Report a problem" outline onPress={onReport} /></View>
+            </View>
+          )}
+
+          {lessonDetail?.boardNotes && lessonDetail.boardNotes.length > 0 && (
+            <ChalkCard style={styles.board}>
+              <Text style={[font, styles.boardTitle]}>On the board</Text>
+              {lessonDetail.boardNotes.map((point, idx) => (
+                <View key={idx} style={styles.point}>
+                  <Icon name="check" size={18} color={colors.chalkText} />
+                  <Text style={[font, styles.pointText]}>{point}</Text>
+                </View>
+              ))}
+            </ChalkCard>
+          )}
+
+          <View style={styles.tabs}>
+            {tabs.map(t => (
+              <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, tab === t && styles.tabOn]} accessibilityRole="tab" accessibilityState={{selected: tab === t}}>
+                <Text style={[font, styles.tabText, tab === t && styles.tabTextOn]}>{t}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {tab === 'Lessons' && (
+            allLessons.length === 0 ? (
+              <EmptyState title="No lessons yet" message="Lessons for this course will appear here." />
+            ) : (
+              modules.map(mod => (
+                <View key={mod.id} style={styles.modGroup}>
+                  <Text style={[font, styles.modHeading]}>{mod.title}</Text>
+                  {mod.lessons.map((lesson: Lesson) => {
+                    const done = lesson.completed || completedIds.includes(lesson.id);
+                    const isCurrent = lesson.id === currentId;
+                    const isQuiz = lesson.type === 'quiz';
+                    return (
+                      <Pressable
+                        key={lesson.id}
+                        onPress={() => (isQuiz ? onQuiz() : setActiveLessonId(lesson.id))}
+                        style={[styles.lesson, isCurrent && styles.lessonCurrent]}
+                        accessibilityRole="button">
+                        <View style={[styles.marker, done && styles.markerDone, isCurrent && styles.markerCurrent]}>
+                          {done ? <Icon name="check" size={16} color={colors.onSky} /> : <Icon name="play" size={12} color={colors.blue700} />}
+                        </View>
+                        <View style={styles.lessonCopy}>
+                          <Text style={[font, styles.rowTitle]}>{lesson.title}</Text>
+                          <Text style={[font, styles.rowDetail]}>
+                            {lesson.type}{lesson.durationMinutes ? ` · ${lesson.durationMinutes} min` : ''}
+                          </Text>
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))
+            )
+          )}
+
+          {tab === 'Discussion' && (
+            <View>
+              <View style={styles.askBox}>
+                <TextInput
+                  value={questionText}
+                  onChangeText={setQuestionText}
+                  placeholder="Ask a question about this lesson…"
+                  placeholderTextColor={colors.muted}
+                  multiline
+                  style={[font, styles.askInput]}
+                />
+                <PrimaryAction label={posting ? 'Posting…' : 'Post question'} onPress={() => void postQuestion()} />
+              </View>
+              {discussions.length === 0 ? (
+                <EmptyState title="No discussion yet" message="Be the first to ask a question about this lesson." />
+              ) : (
+                discussions.map(d => (
+                  <View key={d.id} style={styles.threadCard}>
+                    <Text style={[font, styles.rowTitle]}>{d.title || d.author.fullName}</Text>
+                    <Text style={[font, styles.rowDetail]}>{d.body}</Text>
+                    <Text style={[font, styles.threadMeta]}>
+                      {d.author.fullName} · {d.replyCount} {d.replyCount === 1 ? 'reply' : 'replies'}
+                    </Text>
+                  </View>
+                ))
+              )}
+            </View>
+          )}
+
+          {tab === 'Resources' && (
+            resources.length === 0 ? (
+              <EmptyState title="No resources yet" message="The instructor has not added downloadable files for this lesson." />
+            ) : (
+              resources.map(file => (
+                <Pressable key={file.id} onPress={() => Linking.openURL(file.downloadUrl)} style={styles.lesson}>
+                  <View style={styles.marker}><Icon name="book" size={16} color={colors.blue700} /></View>
+                  <View style={styles.lessonCopy}>
+                    <Text style={[font, styles.rowTitle]}>{file.title}</Text>
+                    <Text style={[font, styles.rowDetail]}>{file.fileName}</Text>
+                  </View>
+                </Pressable>
+              ))
+            )
+          )}
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <PrimaryAction
+          label={completing ? 'Saving…' : isCompleted ? 'Completed' : 'Mark as complete'}
+          onPress={() => void markComplete()}
+        />
       </View>
-    </ScrollView>
-
-    <View style={styles.footer}>
-      <PrimaryAction label={completed ? 'Completed' : 'Mark as complete'} onPress={() => setCompleted(true)} />
     </View>
-  </View>;
+  );
 }
 
 const styles = StyleSheet.create({
   screen: {flex: 1, backgroundColor: colors.cream},
   content: {paddingBottom: 24},
-  video: {height: 230, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', overflow: 'hidden'},
-  playButton: {position: 'absolute', width: 64, height: 64, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingLeft: 4},
+  video: {width: '100%', aspectRatio: 16 / 9, backgroundColor: '#0A0F1A', overflow: 'hidden', justifyContent: 'center'},
+  videoEl: {width: '100%', height: '100%'},
+  stageCenter: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 10},
+  stageText: {fontSize: type.small, color: colors.onAccent},
   back: {position: 'absolute', left: 14, top: 14, backgroundColor: colors.white},
-  timeBar: {position: 'absolute', left: 16, right: 16, bottom: 14, gap: 8},
-  time: {fontSize: type.caption, color: colors.chalkText, fontFamily: fonts.bold},
-  pressed: {opacity: 0.85},
-  videoFailed: {backgroundColor: colors.blue900, paddingHorizontal: 24},
-  retry: {width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255, 255, 255, 0.16)', alignItems: 'center', justifyContent: 'center', marginBottom: 14},
-  failedTitle: {fontSize: type.label, color: colors.chalkText, fontFamily: fonts.bold, textAlign: 'center'},
-  failedText: {fontSize: type.caption, color: colors.chalkText, opacity: 0.8, marginTop: 4, textAlign: 'center'},
-  saved: {marginBottom: 16},
+  failedTitle: {fontSize: type.label, color: colors.onAccent, fontFamily: fonts.bold, textAlign: 'center'},
+  retryBtn: {paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.blue700},
+  retryText: {fontSize: type.small, color: colors.onAccent, fontFamily: fonts.bold},
   failedActions: {flexDirection: 'row', gap: 12, marginBottom: 22},
   half: {flex: 1},
   body: {paddingHorizontal: spacing.screen, paddingTop: 20},
@@ -150,12 +327,19 @@ const styles = StyleSheet.create({
   tabOn: {borderBottomColor: colors.sky},
   tabText: {fontSize: type.label, color: colors.muted, fontFamily: fonts.semibold},
   tabTextOn: {color: colors.ink, fontFamily: fonts.bold},
-  lesson: {flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: 1, borderBottomColor: colors.line},
+  modGroup: {marginBottom: 14},
+  modHeading: {fontSize: type.small, color: colors.muted, fontFamily: fonts.bold, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.6},
+  lesson: {flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, borderBottomWidth: 1, borderBottomColor: colors.line, paddingHorizontal: 6},
+  lessonCurrent: {backgroundColor: colors.blue50, borderRadius: 10},
   marker: {width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: colors.sandLine, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center'},
   markerDone: {backgroundColor: colors.sky, borderColor: colors.sky},
   markerCurrent: {borderColor: colors.blue700, borderWidth: 2},
   lessonCopy: {flex: 1},
   rowTitle: {fontSize: type.label, color: colors.ink, fontFamily: fonts.bold},
   rowDetail: {fontSize: type.caption, color: colors.muted, marginTop: 3},
+  askBox: {gap: 10, marginBottom: 18},
+  askInput: {minHeight: 74, borderWidth: 1, borderColor: colors.sandLine, borderRadius: 12, padding: 12, color: colors.ink, backgroundColor: colors.white, textAlignVertical: 'top'},
+  threadCard: {padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.sandLine, backgroundColor: colors.white, marginBottom: 10},
+  threadMeta: {fontSize: 11, color: colors.muted, marginTop: 8},
   footer: {paddingHorizontal: spacing.screen, paddingVertical: 14, backgroundColor: colors.barBg, borderTopWidth: 1, borderTopColor: colors.line},
 });

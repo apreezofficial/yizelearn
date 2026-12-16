@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {InAppBrowser} from 'react-native-inappbrowser-reborn';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import Video from 'react-native-video';
 import {learningApi, type PlaybackInfo} from '../api/endpoints';
 import type {Lesson} from '../api/types';
 import {colors, fonts, radius, type} from '../theme/tokens';
@@ -8,7 +8,6 @@ import {Icon} from './Icon';
 import {Sheet} from './Sheet';
 
 const font = {fontFamily: fonts.family};
-const WEB_PREVIEW_BASE = 'https://yizelearn.com/lessons';
 
 type Props = {
   visible: boolean;
@@ -19,8 +18,8 @@ type Props = {
 };
 
 /**
- * In-page course preview bottom sheet so learners stay on the course page
- * instead of navigating away to a separate screen.
+ * In-page native course preview bottom sheet using react-native-video (AVPlayer / ExoPlayer).
+ * Plays HLS streams right inside the app without ever redirecting to a browser URL.
  */
 export function CoursePreviewSheet({visible, courseTitle, lessons, initialLessonId, onClose}: Props) {
   const [selectedId, setSelectedId] = useState<string>(initialLessonId ?? lessons[0]?.id ?? '');
@@ -36,6 +35,17 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
 
   const active = lessons.find(l => l.id === selectedId) ?? lessons[0];
 
+  const loadPlayback = (lessonId: string) => {
+    setLoading(true);
+    setError('');
+    setPlayback(null);
+    return learningApi
+      .playback(lessonId)
+      .then(info => setPlayback(info))
+      .catch(e => setError(e instanceof Error ? e.message : 'Preview video is unavailable right now.'))
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
     if (!visible || !active?.id) return;
     let cancelled = false;
@@ -48,7 +58,7 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
         if (!cancelled) setPlayback(info);
       })
       .catch(e => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Preview stream is unavailable right now.');
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Preview video is unavailable right now.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -58,29 +68,12 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
     };
   }, [visible, active?.id]);
 
-  async function watchHd() {
-    if (!active) return;
-    const url = `${WEB_PREVIEW_BASE}/${encodeURIComponent(active.id)}`;
-    try {
-      if (await InAppBrowser.isAvailable()) {
-        await InAppBrowser.open(url, {
-          dismissButtonStyle: 'done',
-          preferredBarTintColor: '#132A46',
-          preferredControlTintColor: '#FFFFFF',
-          toolbarColor: '#132A46',
-          navigationBarColor: '#132A46',
-          showTitle: true,
-        });
-      } else {
-        await Linking.openURL(url);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to open video preview.');
-    }
-  }
+  const cookieHeader = playback?.cookies?.length
+    ? {Cookie: playback.cookies.map(c => `${c.name}=${c.value}`).join('; ')}
+    : undefined;
 
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} tall>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
           <Text style={[font, styles.eyebrow]}>COURSE PREVIEW</Text>
@@ -96,38 +89,40 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
       </View>
 
       {active && (
-        <View style={styles.stage}>
-          <View style={styles.stageBadge}>
-            <Text style={[font, styles.stageBadgeText]}>HD Preview</Text>
-          </View>
-          <Text style={[font, styles.stageLesson]} numberOfLines={2}>{active.title}</Text>
+        <View style={styles.playerBox}>
           {loading ? (
-            <View style={styles.loadingRow}>
+            <View style={styles.stageCenter}>
               <ActivityIndicator color={colors.onAccent} />
-              <Text style={[font, styles.loadingText]}>Preparing HD preview…</Text>
+              <Text style={[font, styles.loadingText]}>Loading HD preview…</Text>
             </View>
-          ) : error ? (
-            <Text style={[font, styles.errorText]}>{error}</Text>
-          ) : (
-            <>
-              <Text style={[font, styles.stageMeta]}>
-                {playback?.durationSec
-                  ? `${Math.max(1, Math.round(playback.durationSec / 60))} min`
-                  : active.durationMinutes
-                  ? `${active.durationMinutes} min`
-                  : 'Free sample'} · Adaptive HD stream ready
-              </Text>
-              <Pressable
-                onPress={watchHd}
-                style={({pressed}) => [styles.watchBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel={`Watch ${active.title} in HD`}>
-                <Icon name="play" size={18} color={colors.onAccent} />
-                <Text style={[font, styles.watchBtnText]}>Watch HD preview</Text>
+          ) : error || !playback ? (
+            <View style={styles.stageCenter}>
+              <Text style={[font, styles.errorText]}>{error || 'Preview stream unavailable.'}</Text>
+              <Pressable onPress={() => void loadPlayback(active.id)} style={styles.retryBtn}>
+                <Text style={[font, styles.retryBtnText]}>Try again</Text>
               </Pressable>
-            </>
+            </View>
+          ) : (
+            <Video
+              key={playback.hlsUrl}
+              source={{
+                uri: playback.hlsUrl,
+                ...(cookieHeader ? {headers: cookieHeader} : {}),
+              }}
+              style={styles.video}
+              controls
+              resizeMode="contain"
+              paused={!visible}
+              onError={() => setError('Video playback stopped. Tap Try again to reload.')}
+            />
           )}
         </View>
+      )}
+
+      {active && (
+        <Text style={[font, styles.nowPlaying]} numberOfLines={2}>
+          Playing: {active.title}
+        </Text>
       )}
 
       {lessons.length > 0 && (
@@ -165,25 +160,23 @@ export function CoursePreviewSheet({visible, courseTitle, lessons, initialLesson
 }
 
 const styles = StyleSheet.create({
-  header: {flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16},
+  header: {flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14},
   headerCopy: {flex: 1},
   eyebrow: {fontSize: 11, letterSpacing: 1.1, color: colors.blue700, fontFamily: fonts.bold, marginBottom: 4},
   title: {fontSize: type.heading, color: colors.ink, fontFamily: fonts.display},
   closeBtn: {width: 40, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.sandLine, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center'},
   pressed: {opacity: 0.8},
-  stage: {borderRadius: radius.card, backgroundColor: '#132036', padding: 20, gap: 10, marginBottom: 18},
-  stageBadge: {alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(116, 167, 227, 0.22)'},
-  stageBadgeText: {fontSize: 11, color: '#9CC6E0', fontFamily: fonts.bold},
-  stageLesson: {fontSize: type.subheading, color: colors.onAccent, fontFamily: fonts.bold},
-  stageMeta: {fontSize: type.caption, color: 'rgba(255,255,255,0.75)'},
-  loadingRow: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8},
-  loadingText: {fontSize: type.small, color: 'rgba(255,255,255,0.88)'},
-  errorText: {fontSize: type.small, color: '#F7A8A8'},
-  watchBtn: {marginTop: 6, minHeight: 46, borderRadius: 12, backgroundColor: colors.blue700, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 18},
-  watchBtnText: {fontSize: type.label, color: colors.onAccent, fontFamily: fonts.bold},
-  listSection: {maxHeight: 220},
+  playerBox: {width: '100%', aspectRatio: 16 / 9, borderRadius: radius.card, backgroundColor: '#0A0F1A', overflow: 'hidden', marginBottom: 12},
+  video: {width: '100%', height: '100%'},
+  stageCenter: {flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 10},
+  loadingText: {fontSize: type.small, color: colors.onAccent},
+  errorText: {fontSize: type.small, color: '#F7A8A8', textAlign: 'center'},
+  retryBtn: {paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.blue700},
+  retryBtnText: {fontSize: type.small, color: colors.onAccent, fontFamily: fonts.bold},
+  nowPlaying: {fontSize: type.label, color: colors.ink, fontFamily: fonts.bold, marginBottom: 14},
+  listSection: {flex: 1},
   listHeading: {fontSize: type.caption, color: colors.muted, fontFamily: fonts.bold, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.8},
-  list: {maxHeight: 190},
+  list: {flex: 1},
   row: {flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.sandLine, backgroundColor: colors.white, marginBottom: 8},
   rowActive: {borderColor: colors.blue700, backgroundColor: colors.blue50},
   rowIcon: {width: 32, height: 32, borderRadius: 16, backgroundColor: colors.blue100, alignItems: 'center', justifyContent: 'center'},
