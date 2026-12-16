@@ -16,13 +16,12 @@ const font = {fontFamily: fonts.family};
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_SECONDS = 30;
 
-function describe(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Can\'t reach yizelearn right now. Check your connection and try again.';
-}
+import type {OAuthProvider} from '../../auth/oauth';
 
-// Google and Apple sign-in need their SDKs and provider keys. Until those are set up, the buttons say so.
-function notConnected(provider: string) {
-  Alert.alert(provider, `${provider} sign-in is not connected yet. Use your email for now.`);
+function describe(error: unknown) {
+  if (error instanceof ApiError) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  return 'Can\'t reach yizelearn right now. Check your connection and try again.';
 }
 
 type LoginProps = {onBack?: () => void; onSignUp: () => void; onSso: () => void; onForgot: () => void; onSignedIn: (user: User) => void; onNeedsEmailCode: (email: string) => void; onTwoStep: (challengeToken: string) => void};
@@ -31,10 +30,27 @@ export function LoginScreen({onBack, onSignUp, onSso, onForgot, onSignedIn, onNe
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState<OAuthProvider | null>(null);
   const [touched, setTouched] = useState(false);
   const valid = EMAIL.test(email.trim());
   const emailError = touched && email.trim() && !valid ? 'Enter a full email address, like ap@example.com' : undefined;
   const ready = valid && password.length > 0;
+
+  const signInWithProvider = async (provider: OAuthProvider) => {
+    if (busy || oauthBusy) return;
+    setOauthBusy(provider);
+    setError('');
+    try {
+      const result = await authApi.federatedSignIn(provider);
+      if (result.status === 'two-step') onTwoStep(result.challengeToken);
+      else onSignedIn(result.user);
+    } catch (e) {
+      const msg = describe(e);
+      if (msg !== 'Sign-in was cancelled.') setError(msg);
+    } finally {
+      setOauthBusy(null);
+    }
+  };
 
   const submit = async () => {
     setTouched(true);
@@ -68,8 +84,8 @@ export function LoginScreen({onBack, onSignUp, onSso, onForgot, onSignedIn, onNe
 
     <Divider label="or continue with" />
     <View style={styles.social}>
-      <SocialButton label="Google" logo={<GoogleLogo />} onPress={() => notConnected('Google')} />
-      {Platform.OS === 'ios' && <SocialButton label="Apple" logo={<AppleLogo color={colors.ink} />} onPress={() => notConnected('Apple')} />}
+      <SocialButton label={oauthBusy === 'google' ? 'Connecting…' : 'Google'} logo={<GoogleLogo />} onPress={() => void signInWithProvider('google')} />
+      {Platform.OS === 'ios' && <SocialButton label={oauthBusy === 'apple' ? 'Connecting…' : 'Apple'} logo={<AppleLogo color={colors.ink} />} onPress={() => void signInWithProvider('apple')} />}
     </View>
 
     <Pressable onPress={onSso} style={({pressed}) => [styles.sso, pressed && styles.pressed]} accessibilityRole="button">
@@ -80,8 +96,8 @@ export function LoginScreen({onBack, onSignUp, onSso, onForgot, onSignedIn, onNe
   </ScrollView>;
 }
 
-type SignUpProps = {onBack: () => void; onLogin: () => void; onSent: (email: string, name: string) => void};
-export function SignUpScreen({onBack, onLogin, onSent}: SignUpProps) {
+type SignUpProps = {onBack: () => void; onLogin: () => void; onSent: (email: string, name: string) => void; onSignedIn?: (user: User) => void; onTwoStep?: (challengeToken: string) => void};
+export function SignUpScreen({onBack, onLogin, onSent, onSignedIn, onTwoStep}: SignUpProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -89,8 +105,25 @@ export function SignUpScreen({onBack, onLogin, onSent}: SignUpProps) {
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState<OAuthProvider | null>(null);
   const passwordOk = password.length >= 8 && password.trim().toLowerCase() !== email.trim().toLowerCase();
   const ready = name.trim().length >= 2 && EMAIL.test(email.trim()) && passwordOk && agreed;
+
+  const signUpWithProvider = async (provider: OAuthProvider) => {
+    if (busy || oauthBusy) return;
+    setOauthBusy(provider);
+    setError('');
+    try {
+      const result = await authApi.federatedSignIn(provider);
+      if (result.status === 'two-step') onTwoStep?.(result.challengeToken);
+      else onSignedIn?.(result.user);
+    } catch (e) {
+      const msg = describe(e);
+      if (msg !== 'Sign-in was cancelled.') setError(msg);
+    } finally {
+      setOauthBusy(null);
+    }
+  };
 
   const submit = async () => {
     if (!ready || busy) return;
@@ -124,8 +157,8 @@ export function SignUpScreen({onBack, onLogin, onSent}: SignUpProps) {
 
       <Divider label="or sign up with" />
       <View style={styles.social}>
-        <SocialButton label="Google" logo={<GoogleLogo />} onPress={() => notConnected('Google')} />
-        {Platform.OS === 'ios' && <SocialButton label="Apple" logo={<AppleLogo color={colors.ink} />} onPress={() => notConnected('Apple')} />}
+        <SocialButton label={oauthBusy === 'google' ? 'Connecting…' : 'Google'} logo={<GoogleLogo />} onPress={() => void signUpWithProvider('google')} />
+        {Platform.OS === 'ios' && <SocialButton label={oauthBusy === 'apple' ? 'Connecting…' : 'Apple'} logo={<AppleLogo color={colors.ink} />} onPress={() => void signUpWithProvider('apple')} />}
       </View>
 
       <Text style={[font, styles.footer]}>Already have an account? <Text onPress={onLogin} style={styles.link}>Log in</Text></Text>
@@ -288,12 +321,12 @@ function Divider({label}: {label: string}) {
   return <View style={styles.divider}><View style={styles.rule} /><Text style={[font, styles.dividerText]}>{label}</Text><View style={styles.rule} /></View>;
 }
 
-type SsoProps = {onBack: () => void; onEmailLogin: () => void};
+type SsoProps = {onBack: () => void; onEmailLogin: () => void; onSignedIn?: (user: User) => void; onTwoStep?: (challengeToken: string) => void};
 type SsoStep = 'email' | 'confirm' | 'signing';
 const SIGNING_STEPS = ['Opening your organisation’s sign-in', 'Checking your account', 'Setting up yizelearn'];
 
 /** School or work SSO: find the organisation from the email, confirm it, then sign in through its identity provider. */
-export function SsoScreen({onBack, onEmailLogin}: SsoProps) {
+export function SsoScreen({onBack, onEmailLogin, onSignedIn, onTwoStep}: SsoProps) {
   const [step, setStep] = useState<SsoStep>('email');
   const [email, setEmail] = useState('');
   const [org, setOrg] = useState<Organisation | undefined>();
@@ -318,9 +351,22 @@ export function SsoScreen({onBack, onEmailLogin}: SsoProps) {
     }
   };
 
-  // Signing in through the organisation's page needs an in-app browser and its redirect set up first.
-  const signIn = () => {
-    notConnected(org?.name ?? 'School or work');
+  const signIn = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setStep('signing');
+    try {
+      const result = await authApi.federatedSignIn('sso', email.trim());
+      if (result.status === 'two-step') onTwoStep?.(result.challengeToken);
+      else onSignedIn?.(result.user);
+    } catch (e) {
+      setStep('confirm');
+      const msg = describe(e);
+      if (msg !== 'Sign-in was cancelled.') setError(msg);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const back = step === 'confirm' ? () => { setStep('email'); setError(''); } : onBack;

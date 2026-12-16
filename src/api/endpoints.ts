@@ -1,4 +1,5 @@
 import {disconnectPush} from '../realtime/useFirebaseNotifications';
+import {createPkcePair, MOBILE_OAUTH_REDIRECT, runAuthBrowserSession, type OAuthProvider} from '../auth/oauth';
 import {ApiError, request} from './client';
 import type {ApiAuthResult, ApiCart, ApiCategory, ApiCourseCard, ApiCourseDetail, ApiCurriculum, ApiEnrollment, ApiHomeFeed, ApiReviews, ApiTokens, Page} from './contract';
 import {session} from './session';
@@ -32,6 +33,33 @@ export const authApi = {
   forgotPassword: (email: string) => request<void>('/auth/password/forgot', {method: 'POST', anonymous: true, body: {email}}),
   resetPassword: (email: string, code: string, newPassword: string) => request<void>('/auth/password/reset', {method: 'POST', anonymous: true, body: {email, code, newPassword}}),
   ssoDiscover: (email: string) => request<{available: boolean; connectionId?: string | null; name?: string | null; protocol?: string | null}>('/auth/sso/discover', {method: 'POST', anonymous: true, body: {email}}),
+  federatedSignIn: async (provider: OAuthProvider, email?: string): Promise<SignInResult> => {
+    const {codeVerifier, codeChallenge, state} = createPkcePair();
+    const started = await request<{authorizeUrl: string; state: string}>('/auth/federated/start', {
+      method: 'POST',
+      anonymous: true,
+      body: {
+        provider,
+        redirectUri: MOBILE_OAUTH_REDIRECT,
+        codeChallenge,
+        state,
+        ...(email ? {email} : {}),
+      },
+    });
+    const callback = await runAuthBrowserSession(started.authorizeUrl, started.state);
+    return finishAuth(
+      await request<ApiAuthResult>('/auth/federated/exchange', {
+        method: 'POST',
+        anonymous: true,
+        body: {
+          code: callback.code,
+          codeVerifier,
+          redirectUri: MOBILE_OAUTH_REDIRECT,
+          state: callback.state,
+        },
+      }),
+    );
+  },
   me: async (): Promise<User> => {
     const m = await request<{id: string; fullName: string; email: string; role: 'learner' | 'instructor' | 'manager' | 'admin'; avatarUrl: string | null; emailVerified: boolean; landing?: string}>('/me');
     return toUser({...m, landing: m.landing ?? 'learner_home'});
@@ -155,12 +183,28 @@ export type MeProfile = {
 };
 export type NotificationPrefItem = {type: string; enabled: boolean; mandatory?: boolean};
 
+export type LinkedIdentity = {provider: string; email: string | null; linkedAt: string};
+
 export const accountApi = {
   profile: () => request<MeProfile>('/me'),
   updateProfile: (body: {fullName: string; phone?: string | null}) => request<MeProfile>('/me', {method: 'PATCH', body}),
   notificationPreferences: () => request<{items: NotificationPrefItem[]}>('/me/notification-preferences'),
   updateNotificationPreference: (type: string, enabled: boolean) =>
     request<void>('/me/notification-preferences', {method: 'PUT', body: {items: [{type, enabled}]}}),
+  identities: () => request<Page<LinkedIdentity>>('/me/identities'),
+  linkIdentity: async (provider: 'google' | 'apple' | 'microsoft' | 'sso'): Promise<LinkedIdentity> => {
+    const {codeVerifier, codeChallenge, state} = createPkcePair();
+    const started = await request<{authorizeUrl: string; state: string}>(`/me/identities/${encodeURIComponent(provider)}/link`, {
+      method: 'POST',
+      body: {redirectUri: MOBILE_OAUTH_REDIRECT, codeChallenge, state},
+    });
+    const callback = await runAuthBrowserSession(started.authorizeUrl, started.state);
+    return request<LinkedIdentity>(`/me/identities/${encodeURIComponent(provider)}/link/complete`, {
+      method: 'POST',
+      body: {code: callback.code, codeVerifier, redirectUri: MOBILE_OAUTH_REDIRECT, state: callback.state},
+    });
+  },
+  unlinkIdentity: (provider: string) => request<void>(`/me/identities/${encodeURIComponent(provider)}`, {method: 'DELETE'}),
   orders: () => request<Page<OrderSummary>>(`/me/orders${qs({limit: 50})}`),
   cards: () => request<Page<{id: string; brand: string; last4: string; expMonth: number; expYear: number; isDefault?: boolean}>>('/me/payment-methods'),
   receipt: (orderId: string) => request<PaymentReceipt>(`/me/orders/${orderId}/receipt`),

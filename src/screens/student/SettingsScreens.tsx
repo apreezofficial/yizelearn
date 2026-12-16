@@ -267,19 +267,83 @@ export function PrivacyScreen({onBack}: {onBack: () => void}) {
   </View>;
 }
 
-const providers: {id: string; name: string; icon: IconName; detail: string}[] = [
+const providers: {id: 'google' | 'apple' | 'microsoft' | 'sso'; name: string; icon: IconName; detail: string}[] = [
   {id: 'google', name: 'Google', icon: 'google', detail: 'Sign in with your Google account'},
   {id: 'apple', name: 'Apple', icon: 'apple', detail: 'Sign in with Apple ID'},
-  {id: 'school', name: 'School or work (SSO)', icon: 'school', detail: 'University of Lagos'},
+  {id: 'sso', name: 'School or work (SSO)', icon: 'school', detail: 'Institutional single sign-on'},
 ];
 
 export function ConnectedAccountsScreen({onBack}: {onBack: () => void}) {
-  const [linked, setLinked] = useState<Record<string, boolean>>({google: true, apple: false, school: true});
-  const toggle = (id: string, name: string) => {
-    if (!linked[id]) { setLinked(l => ({...l, [id]: true})); return; }
-    if (Object.values(linked).filter(Boolean).length === 1) { Alert.alert('Keep one sign-in', 'You need at least one way to sign in.'); return; }
-    Alert.alert(`Disconnect ${name}?`, 'You won’t be able to sign in with it until you connect it again.', [{text: 'Cancel', style: 'cancel'}, {text: 'Disconnect', style: 'destructive', onPress: () => setLinked(l => ({...l, [id]: false}))}]);
+  const [linkedMap, setLinkedMap] = useState<Record<string, string | null>>({});
+  const [loading, setLoading] = useState(session.isSignedIn());
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = () => {
+    if (!session.isSignedIn()) return;
+    setLoading(true);
+    accountApi
+      .identities()
+      .then(res => {
+        const next: Record<string, string | null> = {};
+        for (const item of res.data) next[item.provider] = item.email ?? 'Connected';
+        setLinkedMap(next);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const toggle = async (id: 'google' | 'apple' | 'microsoft' | 'sso', name: string) => {
+    if (!session.isSignedIn()) {
+      Alert.alert('Log in first', 'Sign in to manage your connected accounts.');
+      return;
+    }
+    const isLinked = id in linkedMap;
+    if (!isLinked) {
+      setBusyId(id);
+      try {
+        const identity = await accountApi.linkIdentity(id);
+        setLinkedMap(prev => ({...prev, [identity.provider]: identity.email ?? 'Connected'}));
+        haptic.success();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Could not connect account.';
+        if (msg !== 'Sign-in was cancelled.') Alert.alert(`Could not connect ${name}`, msg);
+      } finally {
+        setBusyId(null);
+      }
+      return;
+    }
+    Alert.alert(
+      `Disconnect ${name}?`,
+      'You won’t be able to sign in with it until you connect it again.',
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Disconnect',
+          style: 'destructive',
+          onPress: async () => {
+            setBusyId(id);
+            try {
+              await accountApi.unlinkIdentity(id);
+              setLinkedMap(prev => {
+                const copy = {...prev};
+                delete copy[id];
+                return copy;
+              });
+            } catch (e) {
+              Alert.alert('Could not disconnect', e instanceof Error ? e.message : 'Try again.');
+            } finally {
+              setBusyId(null);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   return <View style={styles.screen}>
     <TitleBar title="Connected accounts" onBack={onBack} />
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -287,18 +351,24 @@ export function ConnectedAccountsScreen({onBack}: {onBack: () => void}) {
         <Icon name="attach" size={22} color={colors.blue700} />
         <Text style={[font, styles.noteText]}>Connect accounts to sign in faster. Your password is never shared with us.</Text>
       </Rise>
-      <Section title="Sign-in methods" delay={90}>
-        {providers.map((p, i) => <View key={p.id} style={[styles.row, i > 0 && styles.rowLine]}>
-          <View style={styles.rowIcon}><Icon name={p.icon} size={20} color={colors.ink} /></View>
-          <View style={styles.rowCopy}>
-            <Text style={[font, styles.rowTitle]}>{p.name}</Text>
-            <Text style={[font, styles.rowMeta]}>{linked[p.id] ? p.detail : 'Not connected'}</Text>
-          </View>
-          <Pressable onPress={() => toggle(p.id, p.name)} style={({pressed}) => [styles.linkButton, linked[p.id] && styles.linkButtonOn, pressed && styles.pressed]} accessibilityRole="button">
-            <Text style={[font, styles.linkText, linked[p.id] && styles.linkTextOn]}>{linked[p.id] ? 'Disconnect' : 'Connect'}</Text>
-          </Pressable>
-        </View>)}
-      </Section>
+      {loading ? <ActivityIndicator color={colors.blue700} style={{marginTop: 24}} /> : (
+        <Section title="Sign-in methods" delay={90}>
+          {providers.map((p, i) => {
+            const isLinked = p.id in linkedMap;
+            const busy = busyId === p.id;
+            return <View key={p.id} style={[styles.row, i > 0 && styles.rowLine]}>
+              <View style={styles.rowIcon}><Icon name={p.icon} size={20} color={colors.ink} /></View>
+              <View style={styles.rowCopy}>
+                <Text style={[font, styles.rowTitle]}>{p.name}</Text>
+                <Text style={[font, styles.rowMeta]}>{isLinked ? (linkedMap[p.id] || p.detail) : 'Not connected'}</Text>
+              </View>
+              <Pressable disabled={busy} onPress={() => void toggle(p.id, p.name)} style={({pressed}) => [styles.linkButton, isLinked && styles.linkButtonOn, pressed && styles.pressed]} accessibilityRole="button">
+                <Text style={[font, styles.linkText, isLinked && styles.linkTextOn]}>{busy ? '…' : isLinked ? 'Disconnect' : 'Connect'}</Text>
+              </Pressable>
+            </View>;
+          })}
+        </Section>
+      )}
     </ScrollView>
   </View>;
 }

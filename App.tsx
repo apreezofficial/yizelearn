@@ -322,10 +322,10 @@ function AppContent() {
     : page === 'Cart' && (role === 'Instructor' || role === 'Administrator') ? <Pending title="Learner section" message={`You are signed in as ${role === 'Instructor' ? 'an instructor' : 'an administrator'}, so you cannot access the learner cart here.`} actionLabel="Return to workspace" onAction={() => reset('Dashboard')} onBack={() => reset('Dashboard')} />
     : page === 'Cart' ? <CartScreen items={cartItems} savedForLater={savedForLater} promo={promo} totals={serverCart ? totals : undefined} hasTabBar={role === 'Guest'} onApplyPromo={applyPromo} onPromo={changePromo} onRemove={removeFromCart} onCourse={openCourse} onCheckout={startCheckout} onBrowse={() => nav('Explore')} onBack={role === 'Guest' ? undefined : () => nav(cartFrom)} />
       : page === 'Login' ? <LoginScreen onBack={() => nav(afterAuth === 'Dashboard' ? 'Landing' : 'Cart')} onSignUp={() => nav('SignUp')} onSso={() => nav('Sso')} onForgot={() => nav('Forgot')} onSignedIn={signedIn} onNeedsEmailCode={email => { setPending({email}); nav('Verify'); }} onTwoStep={challenge => { setPending({email: '', challenge}); nav('Verify'); }} />
-    : page === 'SignUp' ? <SignUpScreen onBack={() => nav('Login')} onLogin={() => nav('Login')} onSent={(email, name) => { setPending({email, name}); nav('Verify'); }} />
+    : page === 'SignUp' ? <SignUpScreen onBack={() => nav('Login')} onLogin={() => nav('Login')} onSent={(email, name) => { setPending({email, name}); nav('Verify'); }} onSignedIn={signedIn} onTwoStep={challenge => { setPending({email: '', challenge}); nav('Verify'); }} />
     : page === 'Verify' ? <VerifyCodeScreen key={pending.email + (pending.challenge ?? '')} email={pending.email} challengeToken={pending.challenge} onBack={() => nav(pending.name ? 'SignUp' : 'Login')} onVerified={signedIn} />
     : page === 'Forgot' ? <ForgotPasswordScreen onBack={() => nav('Login')} onDone={() => nav('Login')} />
-    : page === 'Sso' ? <SsoScreen onBack={() => nav('Login')} onEmailLogin={() => nav('Login')} />
+    : page === 'Sso' ? <SsoScreen onBack={() => nav('Login')} onEmailLogin={() => nav('Login')} onSignedIn={signedIn} onTwoStep={challenge => { setPending({email: '', challenge}); nav('Verify'); }} />
     : page === 'LessonPreview' ? <Pending title="Free preview" message="The preview lesson player is waiting on its design." actionLabel="Back to course" onAction={() => nav('Course')} onBack={() => nav('Course')} />
     : undefined;
   const screen = publicScreen ? publicScreen

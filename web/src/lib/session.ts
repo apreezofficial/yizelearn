@@ -120,12 +120,14 @@ export const resetPassword = (email: string, code: string, newPassword: string) 
 const FLOW = 'yz-google-flow';
 const b64url = (bytes: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-/** Sends the browser to Google. Google comes back to /auth/callback on this same origin. */
-export async function startFederated(provider: 'google' | 'microsoft' = 'google') {
+/** Sends the browser to the federated provider (Google, Apple, Microsoft, or SSO). Comes back to /auth/callback. */
+export async function startFederated(provider: 'google' | 'apple' | 'microsoft' | 'sso' = 'google', email?: string) {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const codeChallenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const redirectUri = `${location.origin}/auth/callback`;
-  const r = await call<{authorizeUrl: string; state: string}>('/auth/federated/start', {body: {provider, redirectUri, codeChallenge, state: b64url(crypto.getRandomValues(new Uint8Array(16)))}});
+  const r = await call<{authorizeUrl: string; state: string}>('/auth/federated/start', {
+    body: {provider, redirectUri, codeChallenge, state: b64url(crypto.getRandomValues(new Uint8Array(16))), ...(email ? {email} : {})},
+  });
   sessionStorage.setItem(FLOW, JSON.stringify({verifier, state: r.state, redirectUri, provider}));
   location.assign(r.authorizeUrl);
 }
