@@ -7,6 +7,12 @@ import { AccountFrame, ApiState } from './AccountFrame';
 import s from './DashboardPage.module.css';
 import ws from './Workspace.module.css';
 
+const STEP_LABEL: Record<string, string> = {
+  learn: 'Finish every lesson',
+  revision_class: 'Attend a live revision class',
+  assessments: 'Pass the skill checks',
+};
+
 export function EnrollmentCourse({ id }: { id: string }) {
   const q = useApi<Enrollment>(`/me/enrollments/${encodeURIComponent(id)}`);
   const certification = useApi<CertificationProgress>(
@@ -15,6 +21,7 @@ export function EnrollmentCourse({ id }: { id: string }) {
   const curriculum = useApi<ApiCurriculum>(
     q.data ? `/courses/${q.data.course.id}/curriculum` : null,
   );
+  const lessonsDone = `${q.data?.completedLessons} of ${q.data?.totalLessons} done`;
   return (
     <AccountFrame title={q.data?.course.title ?? 'Your course'}>
       {!q.data ? (
@@ -32,7 +39,7 @@ export function EnrollmentCourse({ id }: { id: string }) {
             curriculum.data.modules.map(module => (
               <section className={s.progressCard} key={module.id}>
                 <h2>{module.title}</h2>
-                <ul>
+                <ul className={ws.lessonList}>
                   {module.lessons.map(lesson => (
                     <li key={lesson.id}>
                       {lesson.locked ? (
@@ -54,11 +61,40 @@ export function EnrollmentCourse({ id }: { id: string }) {
           {certification.data && (
             <section className={s.progressCard}>
               <h2>Certificate requirements</h2>
-              {certification.data.steps.map(step => (
-                <p key={step.key}>
-                  {step.key.replaceAll('_', ' ')}: {step.status} {step.detail}
+              <ul>
+                {certification.data.steps
+                  .filter(step => step.key !== 'certificate')
+                  .map(step => (
+                    <li key={step.key}>
+                      {STEP_LABEL[step.key]}:{' '}
+                      {step.status === 'done'
+                        ? 'done'
+                        : step.key === 'learn'
+                          ? lessonsDone
+                          : step.key === 'assessments'
+                            ? step.detail
+                            : 'not yet'}
+                    </li>
+                  ))}
+              </ul>
+              {q.data.certificate ? (
+                <>
+                  <p>Your certificate is ready.</p>
+                  <p>
+                    <Link className={ws.btnLink} href="/dashboard/certificates">
+                      View certificate →
+                    </Link>
+                  </p>
+                </>
+              ) : (
+                <p>
+                  {certification.data.steps.find(step => step.key === 'certificate')
+                    ?.detail ??
+                    (certification.data.steps.length > 2
+                      ? 'Your instructor signs off your certificate once these are done.'
+                      : 'Your certificate is issued automatically once this is done.')}
                 </p>
-              ))}
+              )}
             </section>
           )}
         </>
