@@ -229,6 +229,7 @@ function Basics({
   const cats = usePagedApi<Category>('/categories?limit=100', false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [level, setLevel] = useState<string>(course.level ?? 'beginner');
   return (
     <form
       className="support-form"
@@ -277,53 +278,65 @@ function Basics({
         }
       }}
     >
-      <label>
-        Course title
-        <input
-          name="title"
-          required
-          minLength={3}
-          maxLength={120}
-          defaultValue={course.title}
-        />
-      </label>
-      <label>
-        Subtitle
-        <input
-          name="subtitle"
-          maxLength={160}
-          defaultValue={course.subtitle ?? ''}
-        />
-      </label>
-      <label>
-        Short summary
-        <textarea
-          name="summary"
-          maxLength={300}
-          defaultValue={course.summary ?? ''}
-        />
-      </label>
-      <label>
-        About this course
-        <textarea
-          name="about"
-          rows={6}
-          maxLength={5000}
-          defaultValue={course.about ?? ''}
-        />
-      </label>
       <div className={s.two}>
         <label>
-          Level
-          <CustomSelect name="level" defaultValue={course.level ?? ''}>
-            <option value="">Choose a level</option>
-            {['beginner', 'intermediate', 'advanced'].map(x => (
-              <option key={x} value={x}>
-                {x.replaceAll('_', ' ')}
-              </option>
-            ))}
-          </CustomSelect>
+          Course title
+          <input
+            name="title"
+            required
+            minLength={3}
+            maxLength={120}
+            defaultValue={course.title}
+          />
         </label>
+        <label>
+          Subtitle
+          <input
+            name="subtitle"
+            maxLength={160}
+            defaultValue={course.subtitle ?? ''}
+          />
+        </label>
+      </div>
+      <div className={s.two}>
+        <label>
+          Short summary
+          <textarea
+            name="summary"
+            rows={4}
+            maxLength={300}
+            defaultValue={course.summary ?? ''}
+          />
+        </label>
+        <label>
+          About this course
+          <textarea
+            name="about"
+            rows={4}
+            maxLength={5000}
+            defaultValue={course.about ?? ''}
+          />
+        </label>
+      </div>
+      <div className={s.two}>
+        <div>
+          <span className={s.fieldLabel}>Difficulty</span>
+          <input type="hidden" name="level" value={level} />
+          <div className={s.levelPills} role="radiogroup" aria-label="Difficulty">
+            {(['beginner', 'intermediate', 'advanced'] as const).map(lv => (
+              <button
+                key={lv}
+                type="button"
+                role="radio"
+                aria-checked={level === lv}
+                className={`${s.levelPill} ${level === lv ? s.levelPillOn : ''}`}
+                onClick={() => setLevel(lv)}
+              >
+                {lv.charAt(0).toUpperCase() + lv.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
         <label>
           Language
           <CustomSelect name="language" defaultValue={course.language || 'en'}>
@@ -912,8 +925,12 @@ export function UploadControl({
             accept={accept}
             onChange={e => { choose(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }}
           />
-          <strong>{phase === 'attached' ? `Replace this ${noun}` : file ? `Choose a different ${noun}` : `Choose a ${noun} or drop it here`}</strong>
+          <span className={s.dropBadge} aria-hidden="true">
+            <WorkspaceIcon kind={isImage ? 'award' : isVideo ? 'book' : 'edit'} />
+          </span>
+          <strong>{phase === 'attached' ? `Replace this ${noun}` : file ? `Choose a different ${noun}` : `Drag and drop your ${noun} to upload`}</strong>
           {limit ? <small>Up to {sizeLabel(limit)}</small> : null}
+          <span className={s.dropBtn}>Upload {noun}</span>
         </label>
       )}
 
@@ -1109,6 +1126,7 @@ function Publishing({
   const lessons = curriculum.data?.modules.flatMap(section => section.lessons);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [level, setLevel] = useState<string>(course.level ?? 'beginner');
   const isPublished = course.status === 'published';
   return (
     <section>

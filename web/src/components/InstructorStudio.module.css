@@ -57,7 +57,15 @@
 }
 
 /* Upload control */
-.drop { display: grid; gap: 4px; place-items: center; text-align: center; margin-top: 14px; padding: 22px 16px; border: 2px dashed var(--sand-line); border-radius: 14px; background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
+.drop { display: grid; gap: 8px; place-items: center; text-align: center; margin-top: 14px; padding: 30px 20px; border: 2px dashed var(--sand-line); border-radius: 16px; background: var(--surface); cursor: pointer; transition: border-color .15s, background .15s; }
+.dropBadge { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--blue50); border: 1px solid var(--blue100); color: var(--blue700); margin-bottom: 4px; }
+.dropBadge svg { width: 22px; height: 22px; }
+.dropBtn { margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 10px; background: var(--blue900); color: #fff; font-size: 13px; font-weight: 600; }
+.fieldLabel { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.levelPills { display: flex; flex-wrap: wrap; gap: 8px; }
+.levelPill { padding: 9px 15px; border-radius: 10px; border: 1px solid var(--sand-line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.levelPill:hover { border-color: var(--blue700); background: var(--blue50); }
+.levelPillOn { background: var(--blue900); border-color: var(--blue900); color: #fff; }
 .drop:hover, .dropOver { border-color: var(--blue700); background: var(--blue50); }
 .drop:focus-within { outline: 2px solid var(--blue700); outline-offset: 2px; }
 .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
