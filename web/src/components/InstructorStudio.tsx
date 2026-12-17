@@ -1019,23 +1019,14 @@ function PricingForm({
             name="currency"
             defaultValue={pricing.price?.currency ?? config.data?.currency ?? 'NGN'}
           >
-            {[
-              ['NGN', 'NGN (₦) — Nigerian Naira'],
-              ['USD', 'USD ($) — US Dollar'],
-              ['GBP', 'GBP (£) — British Pound'],
-              ['EUR', 'EUR (€) — Euro'],
-              ['GHS', 'GHS (₵) — Ghanaian Cedi'],
-              ['KES', 'KES (KSh) — Kenyan Shilling'],
-              ['ZAR', 'ZAR (R) — South African Rand'],
-              ...((pricing.price?.currency ?? config.data?.currency) &&
-              !['NGN', 'USD', 'GBP', 'EUR', 'GHS', 'KES', 'ZAR'].includes(
-                pricing.price?.currency ?? config.data?.currency ?? '',
-              )
-                ? [[pricing.price?.currency ?? config.data?.currency ?? '', pricing.price?.currency ?? config.data?.currency ?? '']]
-                : []),
-            ].map(([code, label]) => (
+            {Array.from(
+              new Set([
+                config.data?.currency ?? 'NGN',
+                ...(pricing.price?.currency ? [pricing.price.currency] : []),
+              ]),
+            ).map(code => (
               <option key={code} value={code}>
-                {label}
+                {code === 'NGN' ? 'NGN (₦) — Nigerian Naira' : code}
               </option>
             ))}
           </CustomSelect>
