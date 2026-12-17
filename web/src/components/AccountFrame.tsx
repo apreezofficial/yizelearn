@@ -138,39 +138,36 @@ export function AccountFrame({
         <Link href="/" className={s.brand}>
           <Logo alt="yizelearn home" width={126} height={48} />
         </Link>
-        <div className={s.workspaceLabel}>
-          <i />
-          {effectiveArea} workspace
-        </div>
-        <p className={s.navHeading}>Workspace</p>
         <nav className={s.nav} aria-label={`${effectiveArea} navigation`}>
-          {workspaceLinks[effectiveArea].map(link => {
+          {(() => {
+            const links = workspaceLinks[effectiveArea];
             const root = effectiveArea === 'learner' ? '/dashboard' : `/${effectiveArea}`;
-            const active =
-              path === link.href ||
-              (link.href !== root && path.startsWith(link.href + '/'));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenu(false)}
-                aria-current={active ? 'page' : undefined}
-              >
-                <WorkspaceIcon kind={link.icon} />
-                {link.label}
-              </Link>
-            );
-          })}
+            return links.map((link, idx) => {
+              const active =
+                path === link.href ||
+                (link.href !== root && path.startsWith(link.href + '/'));
+              const showGroup = link.group && link.group !== links[idx - 1]?.group;
+              return (
+                <div key={link.href}>
+                  {showGroup && <p className={s.navHeading}>{link.group}</p>}
+                  <Link
+                    href={link.href}
+                    onClick={() => setMenu(false)}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <WorkspaceIcon kind={link.icon} />
+                    {link.label}
+                  </Link>
+                </div>
+              );
+            });
+          })()}
         </nav>
         <div className={s.sidebarBottom}>
-          <div className={s.helpBox}>
-            <strong>A hand when you need it.</strong>
-            <p>
-              Find practical answers in the help centre, or reach our support
-              team.
-            </p>
-            <Link href="/contact">Get support ↗</Link>
-          </div>
+          <Link href="/contact" className={s.supportLink}>
+            <WorkspaceIcon kind="message" />
+            Get support ↗
+          </Link>
           {session ? (
             <div className={s.identity}>
               <div className={s.avatar}>{initials}</div>

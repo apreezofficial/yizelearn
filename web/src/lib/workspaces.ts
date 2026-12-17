@@ -1,54 +1,57 @@
 export type WorkspaceArea = 'learner' | 'instructor' | 'admin' | 'manager';
-export const workspaceLinks: Record<
-  WorkspaceArea,
-  { href: string; label: string; icon: string }[]
-> = {
+export type WorkspaceLink = { href: string; label: string; icon: string; group?: string };
+
+const link = (href: string, label: string, icon: string, group?: string): WorkspaceLink => ({
+  href,
+  label,
+  icon,
+  group,
+});
+
+export const workspaceLinks: Record<WorkspaceArea, WorkspaceLink[]> = {
   learner: [
-    ['/dashboard', 'Overview', 'grid'],
-    ['/dashboard/courses', 'My courses', 'book'],
-    ['/dashboard/live', 'Live classes', 'chart'],
-    ['/dashboard/wishlist', 'Wishlist', 'heart'],
-    ['/checkout', 'Cart & checkout', 'cart'],
-    ['/dashboard/orders', 'Orders', 'chart'],
-    ['/dashboard/certificates', 'Certificates', 'award'],
-    ['/dashboard/notifications', 'Notifications', 'bell'],
-    ['/dashboard/account', 'My profile', 'profile'],
-    ['/teach/start', 'Apply to teach', 'book'],
-    ['/dashboard/feedback', 'Share feedback', 'message'],
-    ['/dashboard/support', 'Help & support', 'message'],
-  ].map(([href, label, icon]) => ({ href, label, icon })),
+    link('/dashboard', 'Overview', 'grid'),
+    link('/dashboard/courses', 'My courses', 'book', 'Learning'),
+    link('/dashboard/live', 'Live classes', 'chart', 'Learning'),
+    link('/dashboard/wishlist', 'Wishlist', 'heart', 'Learning'),
+    link('/checkout', 'Cart & checkout', 'cart', 'Orders & Awards'),
+    link('/dashboard/orders', 'Orders', 'chart', 'Orders & Awards'),
+    link('/dashboard/certificates', 'Certificates', 'award', 'Orders & Awards'),
+    link('/dashboard/notifications', 'Notifications', 'bell', 'Orders & Awards'),
+    link('/dashboard/account', 'My profile', 'profile', 'Account'),
+    link('/teach/start', 'Apply to teach', 'book', 'Account'),
+    link('/dashboard/feedback', 'Share feedback', 'message', 'Account'),
+    link('/dashboard/support', 'Help & support', 'shield', 'Account'),
+  ],
   instructor: [
-    ['/instructor/profile', 'Teaching profile', 'profile'],
-    ['/instructor', 'Overview', 'grid'],
-    ['/instructor/courses', 'My courses', 'book'],
-    ['/instructor/students', 'Learners', 'users'],
-    ['/instructor/submissions', 'Grading queue', 'check'],
-    ['/instructor/live-sessions', 'Live classes', 'chart'],
-    ['/instructor/discussions', 'Discussions', 'message'],
-    ['/instructor/announcements', 'Announcements', 'bell'],
-  ].map(([href, label, icon]) => ({ href, label, icon })),
-  manager: [['/manager', 'My cohorts', 'users']].map(([href, label, icon]) => ({
-    href,
-    label,
-    icon,
-  })),
+    link('/instructor', 'Overview', 'grid'),
+    link('/instructor/courses', 'My courses', 'book', 'Management'),
+    link('/instructor/students', 'Learners', 'users', 'Management'),
+    link('/instructor/submissions', 'Grading queue', 'check', 'Management'),
+    link('/instructor/live-sessions', 'Live classes', 'chart', 'Engagement'),
+    link('/instructor/discussions', 'Discussions', 'message', 'Engagement'),
+    link('/instructor/announcements', 'Announcements', 'bell', 'Engagement'),
+    link('/instructor/profile', 'Teaching profile', 'profile', 'Account'),
+  ],
+  manager: [link('/manager', 'My cohorts', 'users', 'Management')],
   admin: [
-    ['/admin', 'Overview', 'grid'],
-    ['/admin/cohorts', 'Institutional cohorts', 'users'],
-    ['/admin/users', 'People', 'users'],
-    ['/admin/courses', 'Course reviews', 'book'],
-    ['/admin/categories', 'Categories', 'grid'],
-    ['/admin/invitations', 'Invitations', 'message'],
-    ['/admin/instructor-applications', 'Instructor applications', 'users'],
-    ['/admin/payments', 'Payments', 'cart'],
-    ['/admin/refunds', 'Refunds', 'chart'],
-    ['/admin/privacy-requests', 'Privacy requests', 'shield'],
-    ['/admin/certificates', 'Certificates', 'award'],
-    ['/admin/support/tickets', 'Support inbox', 'message'],
-    ['/admin/integrations', 'Integrations', 'settings'],
-    ['/admin/audit-logs', 'Audit trail', 'shield'],
-  ].map(([href, label, icon]) => ({ href, label, icon })),
+    link('/admin', 'Overview', 'grid'),
+    link('/admin/users', 'People', 'users', 'Management'),
+    link('/admin/courses', 'Course reviews', 'book', 'Management'),
+    link('/admin/categories', 'Categories', 'grid', 'Management'),
+    link('/admin/invitations', 'Invitations', 'mail', 'Management'),
+    link('/admin/instructor-applications', 'Applications', 'users', 'Management'),
+    link('/admin/cohorts', 'Cohorts', 'users', 'Operations'),
+    link('/admin/payments', 'Payments', 'cart', 'Operations'),
+    link('/admin/refunds', 'Refunds', 'chart', 'Operations'),
+    link('/admin/certificates', 'Certificates', 'award', 'Operations'),
+    link('/admin/support/tickets', 'Support inbox', 'message', 'Support & System'),
+    link('/admin/privacy-requests', 'Privacy requests', 'shield', 'Support & System'),
+    link('/admin/integrations', 'Integrations', 'settings', 'Support & System'),
+    link('/admin/audit-logs', 'Audit trail', 'lock', 'Support & System'),
+  ],
 };
+
 export function landingForRole(role: string) {
   return role === 'admin'
     ? '/admin'
