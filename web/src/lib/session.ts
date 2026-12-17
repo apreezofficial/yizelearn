@@ -72,9 +72,15 @@ async function call<T>(path: string, init: {method?: string; body?: unknown; tok
   catch (error) { if (init.signal?.aborted) throw error; throw new ApiProblem(0, 'network', 'We could not reach yizelearn. Check your connection and try again.'); }
   const json = res.headers.get('content-type')?.includes('json') ? await res.json().catch(() => ({})) : {};
   if (!res.ok) {
-    const p = json as {code?: string; title?: string; errors?: {field: string; message: string}[]};
+    const p = json as {code?: string; title?: string; detail?: string; errors?: {field: string; message: string}[]};
     const fields = Object.fromEntries((p.errors ?? []).map(e => [e.field, e.message]));
-    const message = FRIENDLY[p.code ?? ''] ?? (res.status === 429 ? 'Too many tries. Wait a minute and try again.' : res.status === 404 ? 'This information is not available from the service.' : res.status === 501 ? 'This feature is not available from the service yet.' : 'Something went wrong. Please try again.');
+    const fieldSummary = (p.errors ?? []).map(e => `${e.field.replaceAll('.', ' › ')}: ${e.message}`).join(' · ');
+    const message =
+      fieldSummary ||
+      (p.code === 'validation_failed' && p.detail ? p.detail : undefined) ||
+      FRIENDLY[p.code ?? ''] ||
+      p.detail ||
+      (res.status === 429 ? 'Too many tries. Wait a minute and try again.' : res.status === 404 ? 'This information is not available from the service.' : res.status === 501 ? 'This feature is not available from the service yet.' : 'Something went wrong. Please try again.');
     throw new ApiProblem(res.status, p.code ?? 'error', message, fields);
   }
   return json as T;
