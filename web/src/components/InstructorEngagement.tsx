@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { apiRequest, useSession } from '@/lib/session';
 import { useApi, usePagedApi } from '@/lib/use-api';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
+import { SlideDrawer } from './SlideDrawer';
 import { CustomSelect } from './CustomSelect';
 import { CustomDateTimeSelect } from './DateTimeSelect';
 import s from './Workspace.module.css';
@@ -465,9 +466,13 @@ function AnnouncementList() {
         </button>
       </div>
 
-      {compose && (
-        <form className="support-form" onSubmit={handleCreate} style={{ marginBottom: 24 }}>
-          <h2>Send an announcement</h2>
+      <SlideDrawer
+        open={compose}
+        title="New announcement"
+        subtitle="Send an update now or schedule it for later."
+        onClose={() => setCompose(false)}
+      >
+        <form className="support-form" onSubmit={handleCreate}>
           <label>
             Course
             <CustomSelect name="courseId" required defaultValue="">
@@ -533,7 +538,7 @@ function AnnouncementList() {
           )}
           {error && <p role="alert">{error}</p>}
         </form>
-      )}
+      </SlideDrawer>
 
       {!q.data ? (
         <ApiState {...q} />

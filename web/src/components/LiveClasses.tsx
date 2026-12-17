@@ -8,6 +8,7 @@ import {ApiProblem, apiRequest, useSession} from '@/lib/session';
 import {useApi, usePagedApi} from '@/lib/use-api';
 import type {Enrollment, EmbedInfo, JoinInfo} from '@/lib/api-contract';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
+import {SlideDrawer} from './SlideDrawer';
 import ZegoRoom from './ZegoRoom';
 import s from './DashboardPage.module.css';
 import ws from './Workspace.module.css';
@@ -173,11 +174,30 @@ export function InstructorLive() {
   const allowed = useSession()?.user.role === 'instructor';
   const q = usePagedApi<LiveSession>(allowed ? '/instructor/live-sessions?limit=20' : null);
   const courses = usePagedApi<{id: string; title: string}>(allowed ? '/instructor/courses?limit=50' : null);
+  const [scheduling, setScheduling] = useState(false);
   const a = useAction();
   const change = (id: string, what: 'end' | 'cancel') => a.run(async () => { await apiRequest(`/instructor/live-sessions/${id}/${what}`, {auth: true, method: 'POST', body: what === 'cancel' ? {} : undefined}); q.reload(); });
   return <AccountFrame area="instructor" title="Live classes">
-    <Schedule courses={courses.items} onDone={q.reload} />
-    <h2>Your classes</h2>
+    <div className={ws.sectionHead}>
+      <h2>Your classes</h2>
+      <button type="button" className="primary" onClick={() => setScheduling(true)}>
+        + Schedule class
+      </button>
+    </div>
+    <SlideDrawer
+      open={scheduling}
+      title="Schedule a class"
+      subtitle="Pick a course, date, time, and seat limit."
+      onClose={() => setScheduling(false)}
+    >
+      <Schedule
+        courses={courses.items}
+        onDone={() => {
+          setScheduling(false);
+          q.reload();
+        }}
+      />
+    </SlideDrawer>
     {a.error && <p role="alert">{a.error}</p>}
     {!q.data ? <ApiState {...q} /> : <>
       {q.items.map(x => <section key={x.id} className={s.progressCard}>
