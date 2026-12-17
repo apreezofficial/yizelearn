@@ -139,6 +139,7 @@ export type LessonDetailApi = {
   module: {id: string; title: string};
   boardNotes: string[];
   hasResources?: boolean;
+  documentUrl?: string | null;
   quizId?: string | null;
   assignmentId?: string | null;
   state?: 'not_started' | 'in_progress' | 'completed';

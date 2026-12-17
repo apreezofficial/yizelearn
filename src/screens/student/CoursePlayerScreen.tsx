@@ -40,6 +40,13 @@ type Props = {
   onReport: () => void;
 };
 
+const CERT_STEP_LABELS: Record<string, string> = {
+  learn: 'Complete all lessons',
+  revision_class: 'Attend live revision class',
+  assessments: 'Pass required assessments',
+  certificate: 'Certificate issued',
+};
+
 export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefresh, onProgressChange, onCertificates, onBack, onQuiz, onAssignment, onReport}: Props) {
   const [tab, setTab] = useState<Tab>('Lessons');
   const [modules, setModules] = useState<Module[]>(initialModules ?? []);
@@ -255,6 +262,11 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
                   <Text style={[font, styles.retryText]}>Open assignment</Text>
                 </Pressable>
               )}
+              {!videoError && lessonDetail?.type === 'document' && !!lessonDetail.documentUrl && (
+                <Pressable onPress={() => Linking.openURL(lessonDetail.documentUrl!)} style={styles.retryBtn}>
+                  <Text style={[font, styles.retryText]}>Open document</Text>
+                </Pressable>
+              )}
             </View>
           )}
           <RoundButton icon="back" onPress={onBack} label="Back" style={styles.back} />
@@ -291,9 +303,10 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
               {certification?.steps?.length ? (
                 certification.steps.map(st => {
                   const done = st.status === 'done';
+                  const label = CERT_STEP_LABELS[st.key] ?? st.key.replaceAll('_', ' ');
                   return (
                     <Text key={st.key} style={[font, styles.certStep]}>
-                      {done ? '✓' : '○'} {st.key.replaceAll('_', ' ')}: {st.detail || (done ? 'Completed' : 'Required before certificate')}
+                      {done ? '✓' : '○'} {label}{st.detail ? ` — ${st.detail}` : done ? ' (Done)' : ''}
                     </Text>
                   );
                 })
