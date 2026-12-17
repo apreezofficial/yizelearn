@@ -72,3 +72,17 @@
 .courseAddCard strong{font-size:15px;color:var(--ink)}
 .courseAddCard span{font-size:12.5px;color:var(--muted);max-width:210px;line-height:1.5}
 .courseAddCard b{margin-top:6px;padding:8px 16px;border-radius:10px;background:var(--blue50);color:var(--blue700);font-size:13px}
+
+/* Slide-over right drawer */
+.drawerRoot{position:fixed;inset:0;z-index:200;display:flex;justify-content:flex-end}
+.drawerBackdrop{position:fixed;inset:0;background:rgb(15 23 42 / 42%);backdrop-filter:blur(2px);border:0;cursor:pointer;animation:fadeIn .18s ease}
+.drawerPanel{position:relative;z-index:201;width:min(100vw,500px);height:100dvh;background:var(--surface);border-left:1px solid var(--sand-line);box-shadow:-12px 0 40px rgb(15 23 42 / 14%);display:flex;flex-direction:column;animation:slideInRight .22s cubic-bezier(.16,1,.3,1)}
+.drawerHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px;border-bottom:1px solid var(--sand-line);background:var(--blue50)}
+.drawerHeader h2{margin:0;font-size:20px;letter-spacing:-.4px;color:var(--ink)}
+.drawerHeader p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.drawerClose{width:34px;height:34px;border-radius:10px;border:1px solid var(--sand-line);background:var(--surface);color:var(--muted);font-size:20px;display:grid;place-items:center;cursor:pointer;flex:none}
+.drawerClose:hover{border-color:var(--blue700);color:var(--ink)}
+.drawerBody{flex:1;overflow-y:auto;padding:24px}
+.drawerBody :global(.support-form){border:0;padding:0;background:transparent;box-shadow:none}
+@keyframes slideInRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}

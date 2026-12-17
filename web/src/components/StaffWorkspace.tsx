@@ -27,6 +27,7 @@ import {
 } from './InstructorEngagement';
 import { InstructorApplications } from './InstructorApplications';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
+import { SlideDrawer } from './SlideDrawer';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import { RecordActions, TicketThread } from './StaffActions';
 import { CourseReview } from './CourseReview';
@@ -366,7 +367,17 @@ function StaffList({
           </button>
         )}
       </div>
-      {create && (
+      <SlideDrawer
+        open={create}
+        title={
+          canInvite ? 'Add user' : config.create === 'course'
+            ? 'New course'
+            : config.create === 'invitation'
+            ? 'Invite someone'
+            : 'Add category'
+        }
+        onClose={() => setCreate(false)}
+      >
         <CreateRecord
           config={createConfig}
           onDone={() => {
@@ -375,7 +386,7 @@ function StaffList({
             q.reload();
           }}
         />
-      )}
+      </SlideDrawer>
       {!q.data ? (
         <ApiState {...q} />
       ) : (
