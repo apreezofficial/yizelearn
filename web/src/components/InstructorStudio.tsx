@@ -25,12 +25,12 @@ import s from './InstructorStudio.module.css';
 import ws from './Workspace.module.css';
 
 type Tab = 'basics' | 'curriculum' | 'thumbnail' | 'pricing' | 'publish';
-const setupSteps: {key:Tab;title:string;help:string}[] = [
- {key:'basics',title:'Course details',help:'Tell learners who this course is for, what they will learn and which category it belongs to. Save your details before continuing.'},
- {key:'curriculum',title:'Lessons & activities',help:'Create a section (module), add lessons inside it, then open each lesson to upload content or build its quiz/assignment. Save each lesson.'},
- {key:'thumbnail',title:'Cover image',help:'Choose a clear image for the catalogue. Wait for upload processing and attach it to your course before moving on.'},
- {key:'pricing',title:'Price',help:'Choose your currency and price. Enter zero for a free course. Discounts are optional; save pricing before continuing.'},
- {key:'publish',title:'Review & submit',help:'Check the server’s readiness list. Fix each missing item, then submit your course to the team for review.'},
+const setupSteps: {key: Tab; title: string; icon: string; help: string}[] = [
+  {key: 'basics', title: 'Course details', icon: 'edit', help: 'Tell learners who this course is for, what they will learn and which category it belongs to. Save your details before continuing.'},
+  {key: 'curriculum', title: 'Lessons & activities', icon: 'book', help: 'Create a section (module), add lessons inside it, then open each lesson to upload content or build its quiz/assignment. Save each lesson.'},
+  {key: 'thumbnail', title: 'Cover image', icon: 'award', help: 'Choose a clear image for the catalogue. Wait for upload processing and attach it to your course before moving on.'},
+  {key: 'pricing', title: 'Price', icon: 'credit-card', help: 'Choose your currency and price. Enter zero for a free course. Discounts are optional; save pricing before continuing.'},
+  {key: 'publish', title: 'Review & submit', icon: 'check', help: 'Check the server’s readiness list. Fix each missing item, then submit your course to the team for review.'},
 ];
 export function InstructorStudio({
   course,
@@ -81,19 +81,30 @@ export function InstructorStudio({
           <p>{course.reviewNote}</p>
         </div>
       )}
-      <nav className={s.steps} aria-label="Course setup steps">
-        {setupSteps.map((step, i) => (
+      <div className={s.stepsBar}>
+        <nav className={s.steps} aria-label="Course setup steps">
+          {setupSteps.map(step => (
+            <button
+              type="button"
+              key={step.key}
+              aria-current={tab === step.key ? 'step' : undefined}
+              onClick={() => move(step.key)}
+            >
+              <WorkspaceIcon kind={step.icon} />
+              <strong>{step.title}</strong>
+            </button>
+          ))}
+        </nav>
+        {index < setupSteps.length - 1 && (
           <button
             type="button"
-            key={step.key}
-            aria-current={tab === step.key ? 'step' : undefined}
-            onClick={() => move(step.key)}
+            className="primary"
+            onClick={() => move(setupSteps[index + 1].key)}
           >
-            <span>{i + 1}</span>
-            <strong>{step.title}</strong>
+            Next step →
           </button>
-        ))}
-      </nav>
+        )}
+      </div>
       <section className={s.stepCard}>
         <header className={s.stepHeader}>
           <div>
