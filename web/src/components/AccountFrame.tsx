@@ -205,15 +205,35 @@ export function AccountFrame({
           </button>
           <div className={s.crumb}>
             <span className={s.crumbRoot}>Workspace <span>/</span></span>
-            <b>
-              {effectiveArea === 'learner'
-                ? 'My learning'
-                : effectiveArea === 'admin'
-                ? 'Administration'
-                : effectiveArea === 'manager'
-                ? 'Institution'
-                : 'Teaching'}
-            </b>
+            {(() => {
+              const areaRoot = effectiveArea === 'learner' ? '/dashboard' : `/${effectiveArea}`;
+              const areaLabel =
+                effectiveArea === 'learner'
+                  ? 'My learning'
+                  : effectiveArea === 'admin'
+                  ? 'Administration'
+                  : effectiveArea === 'manager'
+                  ? 'Institution'
+                  : 'Teaching';
+              const activeLink = workspaceLinks[effectiveArea].find(
+                l => l.href !== areaRoot && (path === l.href || path.startsWith(l.href + '/')),
+              );
+              const subLabel = activeLink?.label ?? (path !== areaRoot ? title : undefined);
+              return (
+                <>
+                  {subLabel ? (
+                    <>
+                      <Link href={areaRoot} className={s.crumbRoot}>
+                        {areaLabel} <span>/</span>
+                      </Link>
+                      <b>{subLabel}</b>
+                    </>
+                  ) : (
+                    <b>{areaLabel}</b>
+                  )}
+                </>
+              );
+            })()}
           </div>
           <div className={s.topActions}>
             <Link className={s.browse} href="/courses">
