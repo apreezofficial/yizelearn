@@ -41,5 +41,12 @@ export const ratingBreakdown = [0.74, 0.18, 0.05, 0.02, 0.01];
 export function artIndex(id: string) { return [...id].reduce((n, ch) => n + ch.charCodeAt(0), 0); }
 
 export function formatNumber(value = 0) { return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-export function formatNaira(amount = 0) { return `₦${formatNumber(amount)}`; }
+export function formatNaira(amount = 0, currency = 'NGN') {
+  if (currency === 'NGN') return `₦${formatNumber(amount)}`;
+  try {
+    return new Intl.NumberFormat('en', {style: 'currency', currency, maximumFractionDigits: 0}).format(amount);
+  } catch {
+    return `${currency} ${formatNumber(amount)}`;
+  }
+}
 export function formatDuration(minutes = 0) { const h = Math.floor(minutes / 60); const m = minutes % 60; return h ? `${h}h ${m}m` : `${m} min`; }
