@@ -299,14 +299,26 @@ function Basics({
           </CustomSelect>
         </label>
         <label>
-          Language code
-          <input
-            name="language"
-            required
-            pattern="[a-z]{2}(-[A-Z]{2})?"
-            placeholder="en"
-            defaultValue={course.language}
-          />
+          Language
+          <CustomSelect name="language" defaultValue={course.language || 'en'}>
+            {[
+              ['en', 'English (en)'],
+              ['fr', 'French (fr)'],
+              ['es', 'Spanish (es)'],
+              ['pt', 'Portuguese (pt)'],
+              ['ar', 'Arabic (ar)'],
+              ['yo', 'Yoruba (yo)'],
+              ['ig', 'Igbo (ig)'],
+              ['ha', 'Hausa (ha)'],
+              ...(course.language && !['en', 'fr', 'es', 'pt', 'ar', 'yo', 'ig', 'ha'].includes(course.language)
+                ? [[course.language, course.language]]
+                : []),
+            ].map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </CustomSelect>
         </label>
       </div>
       <label>
@@ -976,17 +988,30 @@ function PricingForm({
         </label>
         <label>
           Currency
-          <input
+          <CustomSelect
             name="currency"
-            required
-            minLength={3}
-            maxLength={3}
-            pattern="[A-Za-z]{3}"
-            placeholder={config.data?.currency ?? 'ISO currency'}
-            defaultValue={
-              pricing.price?.currency ?? config.data?.currency ?? ''
-            }
-          />
+            defaultValue={pricing.price?.currency ?? config.data?.currency ?? 'NGN'}
+          >
+            {[
+              ['NGN', 'NGN (₦) — Nigerian Naira'],
+              ['USD', 'USD ($) — US Dollar'],
+              ['GBP', 'GBP (£) — British Pound'],
+              ['EUR', 'EUR (€) — Euro'],
+              ['GHS', 'GHS (₵) — Ghanaian Cedi'],
+              ['KES', 'KES (KSh) — Kenyan Shilling'],
+              ['ZAR', 'ZAR (R) — South African Rand'],
+              ...((pricing.price?.currency ?? config.data?.currency) &&
+              !['NGN', 'USD', 'GBP', 'EUR', 'GHS', 'KES', 'ZAR'].includes(
+                pricing.price?.currency ?? config.data?.currency ?? '',
+              )
+                ? [[pricing.price?.currency ?? config.data?.currency ?? '', pricing.price?.currency ?? config.data?.currency ?? '']]
+                : []),
+            ].map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </CustomSelect>
         </label>
       </div>
       <label>
