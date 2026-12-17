@@ -470,6 +470,14 @@ function CreateRecord({
   return (
     <form
       className="support-form"
+      style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--sand-line)',
+        borderRadius: 16,
+        padding: 24,
+        marginBottom: 20,
+        boxShadow: '0 4px 20px rgb(20 45 75 / 4%)',
+      }}
       onSubmit={async e => {
         e.preventDefault();
         setBusy(true);
