@@ -213,6 +213,7 @@
       "privacyVersion",
       "defaultTimezone",
       "currency",
+      "currencies",
       "liveProviders",
       "defaultLiveProvider",
       "support",
@@ -241,7 +242,16 @@
       },
       "currency": {
         "type": "string",
-        "pattern": "^[A-Z]{3}$"
+        "pattern": "^[A-Z]{3}$",
+        "description": "The currency a new course is priced in by default"
+      },
+      "currencies": {
+        "type": "array",
+        "description": "Currencies a course may be priced in. The payment provider rejects any other.",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
       },
       "liveProviders": {
         "type": "array",
@@ -961,7 +971,7 @@
   },
   "CertificationProgress": {
     "type": "object",
-    "description": "Learn + revision class + required skill-check passes + instructor sign-off -> certificate (D-A1).",
+    "description": "Learn -> certificate. A course may also require a revision class and skill checks, then an instructor sign-off (D-A1). Steps that do not apply are left out.",
     "required": [
       "enrollmentId",
       "courseId",
@@ -1503,8 +1513,8 @@
           "number",
           "null"
         ],
-        "minimum": 0,
-        "maximum": 5
+        "minimum": 0.0,
+        "maximum": 5.0
       },
       "ratingCount": {
         "type": "integer"
@@ -1863,7 +1873,7 @@
   },
   "EmbedInfo": {
     "type": "object",
-    "description": "What the Zoom Meeting SDK needs to join (ZoomMtg.join): signature, meetingNumber, passWord, userName, userEmail, tk (learner) or zak (host). All of it is a credential: use it once, never store or log it.",
+    "description": "What the website needs to join. Zoom Meeting SDK (ZoomMtg.join): signature, meetingNumber, passWord, userName, userEmail, tk (learner) or zak (host). Zego prebuilt UI: sdkKey is the AppID, signature the room-bound Token04, meetingNumber the room id, userId the id to log in with. All of it is a credential: use it once, never store or log it.",
     "required": [
       "sdkKey",
       "signature",
@@ -1913,6 +1923,10 @@
           "null"
         ],
         "description": "Pass as `zak` (host); null for a learner"
+      },
+      "userId": {
+        "type": "string",
+        "description": "Zego only: the user id to log in to the room with; the token is made for it"
       }
     }
   },
@@ -2947,8 +2961,8 @@
           "number",
           "null"
         ],
-        "minimum": 0,
-        "maximum": 5
+        "minimum": 0.0,
+        "maximum": 5.0
       },
       "ratingCount": {
         "type": "integer"
@@ -3105,7 +3119,7 @@
         "type": "string",
         "format": "uri",
         "maxLength": 2048,
-        "description": "Present when the website can run the class inside the page (a Zoom Meeting SDK app is set up). A one-time link like joinUrl: GET it right away for the EmbedInfo. Without it, open joinUrl."
+        "description": "Present when the website can run the class inside the page (Zego, or a Zoom Meeting SDK app is set up). A one-time link like joinUrl: GET it right away for the EmbedInfo. Without it, open joinUrl."
       }
     }
   },
@@ -3242,6 +3256,37 @@
         ],
         "format": "uuid"
       },
+      "document": {
+        "description": "The file of a document lesson, with a signed download link; null for other lessons.",
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "fileName",
+              "sizeBytes",
+              "contentType",
+              "downloadUrl"
+            ],
+            "properties": {
+              "fileName": {
+                "type": "string"
+              },
+              "sizeBytes": {
+                "type": "integer"
+              },
+              "contentType": {
+                "type": "string"
+              },
+              "downloadUrl": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "hasResources": {
         "type": "boolean"
       },
@@ -3266,6 +3311,7 @@
       "durationSec",
       "boardNotes",
       "video",
+      "pendingVideo",
       "document",
       "quizId",
       "assessmentId",
@@ -3308,6 +3354,17 @@
         }
       },
       "video": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LessonVideo"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "pendingVideo": {
+        "description": "A replacement that is not ready yet. Learners keep watching `video` until it is.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/LessonVideo"
@@ -3519,7 +3576,8 @@
     "type": "string",
     "enum": [
       "zoom",
-      "bbb"
+      "bbb",
+      "zego"
     ]
   },
   "LiveProviderState": {

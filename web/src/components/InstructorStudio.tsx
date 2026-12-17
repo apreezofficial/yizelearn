@@ -1034,10 +1034,12 @@ function PricingForm({
           Currency
           <CustomSelect
             name="currency"
+            required
             defaultValue={pricing.price?.currency ?? config.data?.currency ?? 'NGN'}
           >
             {Array.from(
               new Set([
+                ...(config.data?.currencies ?? []),
                 config.data?.currency ?? 'NGN',
                 ...(pricing.price?.currency ? [pricing.price.currency] : []),
               ]),
