@@ -18,8 +18,12 @@ export function FilterSheet({visible, courses, browse, onApply, onClose}: Props)
   // The backdrop fades while the panel rises on its own, with the launch intro's ease.
   useEffect(() => { if (!visible) return; rise.setValue(0); Animated.timing(rise, {toValue: 1, duration: motion.base + 80, easing: Easing.bezier(...motion.outExpo), useNativeDriver: true}).start(); }, [visible, rise]);
   const searched = useMemo(() => searchCourses(courses, browse), [courses, browse]);
-  const matches = filterCourses(searched, draft).length;
-  const levelCount = (level: CourseLevel) => filterCourses(searched, {...draft, levels: [level]}).length;
+  const maxPrice = useMemo(() => {
+    const highest = Math.max(PRICE_BOUNDS[1], ...courses.map(c => c.price || 0));
+    return Math.ceil(highest / 5000) * 5000;
+  }, [courses]);
+  const matches = filterCourses(searched, draft, maxPrice).length;
+  const levelCount = (level: CourseLevel) => filterCourses(searched, {...draft, levels: [level]}, maxPrice).length;
   const toggleLevel = (level: CourseLevel) => setDraft(d => ({...d, levels: d.levels.includes(level) ? d.levels.filter(l => l !== level) : [...d.levels, level]}));
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
     <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close filters" />
@@ -30,8 +34,8 @@ export function FilterSheet({visible, courses, browse, onApply, onClose}: Props)
       <View style={styles.pills}>{ratings.map(r => <Pressable key={r.label} onPress={() => setDraft(d => ({...d, rating: r.value}))} style={[styles.pill, draft.rating === r.value && styles.pillActive]}><Text style={[font, styles.pillText, draft.rating === r.value && styles.pillTextActive]}>{r.label}</Text></Pressable>)}</View>
       <Text style={[font, styles.label]}>Level</Text>
       {levels.map(level => { const on = draft.levels.includes(level); return <Pressable key={level} onPress={() => toggleLevel(level)} style={styles.checkRow} accessibilityRole="checkbox" accessibilityState={{checked: on}}><View style={[styles.box, on && styles.boxOn]}>{on && <Icon name="check" size={18} color={colors.onSky} />}</View><Text style={[font, styles.checkText]}>{level} ({formatNumber(levelCount(level))})</Text></Pressable>; })}
-      <View style={styles.priceRow}><Text style={[font, styles.label]}>Price</Text><Text style={[font, styles.priceValue]}>{formatNaira(draft.price[0])} to {formatNaira(draft.price[1])}</Text></View>
-      <RangeSlider min={PRICE_BOUNDS[0]} max={PRICE_BOUNDS[1]} step={1000} value={draft.price} onChange={price => setDraft(d => ({...d, price}))} />
+      <View style={styles.priceRow}><Text style={[font, styles.label]}>Price</Text><Text style={[font, styles.priceValue]}>{formatNaira(draft.price[0])} to {draft.price[1] >= maxPrice ? `${formatNaira(maxPrice)}+` : formatNaira(draft.price[1])}</Text></View>
+      <RangeSlider min={PRICE_BOUNDS[0]} max={maxPrice} step={1000} value={[draft.price[0], Math.min(maxPrice, Math.max(draft.price[0] + 1000, draft.price[1]))]} onChange={price => setDraft(d => ({...d, price}))} />
       <View style={styles.footer}><Pressable onPress={() => setDraft(defaultFilters)} style={({pressed}) => [styles.reset, pressed && styles.pressed]}><Text style={[font, styles.resetText]}>Reset</Text></Pressable><Pressable onPress={() => onApply(draft)} style={({pressed}) => [styles.show, pressed && styles.pressed]}><Text style={[font, styles.showText]}>Show {formatNumber(matches)} {matches === 1 ? 'course' : 'courses'}</Text></Pressable></View>
     </Animated.View>
   </Modal>;

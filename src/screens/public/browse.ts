@@ -18,12 +18,12 @@ export function searchCourses(courses: Course[], {query, category}: Pick<Browse,
   return courses.filter(c => (category === 'All' || c.category === category) && (!q || c.title.toLowerCase().includes(q) || (c.instructorName || '').toLowerCase().includes(q)));
 }
 
-export function filterCourses(courses: Course[], f: CourseFilters) {
-  const defaultPrice = f.price[0] === PRICE_BOUNDS[0] && f.price[1] === PRICE_BOUNDS[1];
+export function filterCourses(courses: Course[], f: CourseFilters, maxBound = PRICE_BOUNDS[1]) {
+  const defaultPrice = f.price[0] <= PRICE_BOUNDS[0] && f.price[1] >= maxBound;
   return courses.filter(c =>
     (c.rating || 0) >= f.rating &&
     (!f.levels.length || (c.level && f.levels.includes(c.level))) &&
-    (defaultPrice || ((c.price || 0) >= f.price[0] && (c.price || 0) <= f.price[1])),
+    (defaultPrice || ((c.price || 0) >= f.price[0] && (f.price[1] >= maxBound || (c.price || 0) <= f.price[1]))),
   );
 }
 
