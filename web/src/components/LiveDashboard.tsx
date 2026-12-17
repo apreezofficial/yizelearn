@@ -114,8 +114,8 @@ export function LiveProfile() {
                   />
                 </label>
                 <label>
-                  <span>Email</span>
-                  <input readOnly value={q.data.email} />
+                  <span>Email (read-only)</span>
+                  <input readOnly value={q.data.email} style={{ opacity: 0.72, cursor: 'not-allowed' }} />
                 </label>
                 <label>
                   <span>Phone</span>
