@@ -24,6 +24,17 @@ import { QuizEditor, AssignmentEditor } from './InstructorAssessments';
 import s from './InstructorStudio.module.css';
 import ws from './Workspace.module.css';
 
+function formatStudioError(e: unknown, fallback: string) {
+  if (e instanceof ApiProblem) {
+    const entries = Object.entries(e.fields ?? {});
+    if (entries.length) {
+      return entries.map(([k, v]) => `${k.replaceAll('.', ' › ')}: ${v}`).join(' · ');
+    }
+    return e.message;
+  }
+  return e instanceof Error ? e.message : fallback;
+}
+
 type Tab = 'basics' | 'curriculum' | 'thumbnail' | 'pricing' | 'publish';
 const setupSteps: {key: Tab; title: string; icon: string; help: string}[] = [
   {key: 'basics', title: 'Course details', icon: 'edit', help: 'Tell learners who this course is for, what they will learn and which category it belongs to. Save your details before continuing.'},
@@ -939,6 +950,7 @@ function PricingForm({
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [isError, setIsError] = useState(false);
   const config = useApi<AppConfig>('/config', false);
   return (
     <form
@@ -946,12 +958,13 @@ function PricingForm({
       onSubmit={async e => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const currency = String(f.get('currency')).toUpperCase();
+        const currency = String(f.get('currency')).trim().toUpperCase();
         const amountMinor = Math.round(Number(f.get('price')) * 100);
         const listed = String(f.get('listPrice'));
         const enabled = f.get('discount') === 'on';
         setBusy(true);
         setMessage('');
+        setIsError(false);
         try {
           if (!Number.isSafeInteger(amountMinor) || amountMinor < 0)
             throw new Error('Enter a valid price.');
@@ -981,9 +994,8 @@ function PricingForm({
           reload();
           setMessage('Pricing saved.');
         } catch (e) {
-          setMessage(
-            e instanceof Error ? e.message : 'Could not save pricing.',
-          );
+          setIsError(true);
+          setMessage(formatStudioError(e, 'Could not save pricing.'));
         } finally {
           setBusy(false);
         }
@@ -1074,8 +1086,12 @@ function PricingForm({
           />
         </label>
       </div>
-      <button disabled={busy}>Save pricing</button>
-      {message && <p role="status">{message}</p>}
+      <button disabled={busy}>{busy ? 'Saving…' : 'Save pricing'}</button>
+      {message && (
+        <div className={isError ? s.err : s.ok} role={isError ? 'alert' : 'status'}>
+          {message}
+        </div>
+      )}
     </form>
   );
 }
