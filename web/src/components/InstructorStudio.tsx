@@ -41,7 +41,8 @@ export function InstructorStudio({
 }) {
   const [tab, setTab] = useState<Tab>('basics');
   const [visited,setVisited]=useState<Tab[]>(['basics']);
-  const go=(next:Tab)=>{setTab(next);setVisited(items=>items.includes(next)?items:[...items,next]);};
+  const [helpOpen, setHelpOpen] = useState(false);
+  const go=(next:Tab)=>{setTab(next);setHelpOpen(false);setVisited(items=>items.includes(next)?items:[...items,next]);};
   const index=setupSteps.findIndex(step=>step.key===tab);
   const heading=useRef<HTMLHeadingElement>(null);
   const move=(next:Tab)=>{go(next);requestAnimationFrame(()=>{heading.current?.focus();heading.current?.scrollIntoView({block:'start',behavior:'auto'});});};
@@ -107,18 +108,32 @@ export function InstructorStudio({
       </div>
       <section className={s.stepCard}>
         <header className={s.stepHeader}>
-          <div>
+          <div className={s.stepTitleRow}>
             <p className={s.stepLabel}>
               STEP {index + 1} OF {setupSteps.length}
             </p>
-            <h2 ref={heading} tabIndex={-1}>
-              {setupSteps[index].title}
-            </h2>
-            <p className={s.stepDesc}>{setupSteps[index].help}</p>
+            <div className={s.titleWithHelp}>
+              <h2 ref={heading} tabIndex={-1}>
+                {setupSteps[index].title}
+              </h2>
+              <button
+                type="button"
+                className={s.helpBtn}
+                aria-label="Step help"
+                aria-expanded={helpOpen}
+                onClick={() => setHelpOpen(o => !o)}
+              >
+                ?
+              </button>
+              {helpOpen && (
+                <div className={s.helpPopover} role="status">
+                  {setupSteps[index].help}
+                </div>
+              )}
+            </div>
           </div>
           <small className={s.draftNote}>
-            Switching steps keeps unsaved entries on this page. Save each form
-            before leaving.
+            Save each section before moving on.
           </small>
         </header>
         <div hidden={tab !== 'basics'}>

@@ -27,6 +27,7 @@ import {
 } from './InstructorEngagement';
 import { InstructorApplications } from './InstructorApplications';
 import { AccountFrame, ApiState, MoreResults } from './AccountFrame';
+import { WorkspaceIcon } from './WorkspaceIcon';
 import { RecordActions, TicketThread } from './StaffActions';
 import { CourseReview } from './CourseReview';
 import type { Ticket } from '@/lib/api-contract';
@@ -380,7 +381,56 @@ function StaffList({
       ) : (
         <>
           {rows.length ? (
-            <div className={s.tableWrap}>
+            config.create === 'course' ? (
+              <div className={s.courseGrid}>
+                {rows.map((row, i) => {
+                  const id = String(at(row, config.idPath ?? 'id') ?? i);
+                  const thumb = at(row, 'thumbnailUrl');
+                  const status = String(at(row, 'status') ?? 'draft');
+                  const lessons = Number(at(row, 'lessonCount') ?? 0);
+                  const learners = Number(at(row, 'learnersCount') ?? 0);
+                  return (
+                    <article key={id} className={s.courseCard}>
+                      <div className={s.courseThumb}>
+                        {typeof thumb === 'string' && thumb ? (
+                          <img src={thumb} alt="" />
+                        ) : (
+                          <div className={s.courseThumbArt}>
+                            <WorkspaceIcon kind="book" />
+                          </div>
+                        )}
+                      </div>
+                      <div className={s.courseBody}>
+                        <span className={s.status}>{status.replaceAll('_', ' ')}</span>
+                        <h3>{labelFor(at(row, 'title'))}</h3>
+                        <p className={s.courseMeta}>
+                          {lessons} {lessons === 1 ? 'lesson' : 'lessons'} · {learners}{' '}
+                          {learners === 1 ? 'learner' : 'learners'}
+                        </p>
+                        {config.detail && (
+                          <Link
+                            className={s.courseOpenBtn}
+                            href={`${config.detail}/${encodeURIComponent(id)}`}
+                          >
+                            View details →
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+                <button
+                  type="button"
+                  className={s.courseAddCard}
+                  onClick={() => setCreate(true)}
+                >
+                  <strong>Expand your catalog</strong>
+                  <span>Create a new course and upload your lessons.</span>
+                  <b>+ Create course</b>
+                </button>
+              </div>
+            ) : (
+              <div className={s.tableWrap}>
               <table className={s.table}>
                 <thead>
                   <tr>
@@ -428,6 +478,7 @@ function StaffList({
                 </tbody>
               </table>
             </div>
+            )
           ) : (
             <div className={s.empty}>
               <strong>
