@@ -262,9 +262,9 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
                   <Text style={[font, styles.retryText]}>Open assignment</Text>
                 </Pressable>
               )}
-              {!videoError && lessonDetail?.type === 'document' && !!lessonDetail.documentUrl && (
-                <Pressable onPress={() => Linking.openURL(lessonDetail.documentUrl!)} style={styles.retryBtn}>
-                  <Text style={[font, styles.retryText]}>Open document</Text>
+              {!videoError && lessonDetail?.type === 'document' && !!lessonDetail.document?.downloadUrl && (
+                <Pressable onPress={() => Linking.openURL(lessonDetail.document!.downloadUrl)} style={styles.retryBtn}>
+                  <Text style={[font, styles.retryText]}>Open {lessonDetail.document.fileName || 'document'}</Text>
                 </Pressable>
               )}
             </View>

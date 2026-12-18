@@ -45,7 +45,7 @@ export function CourseCard({course, index, onPress}: {course: Course; index: num
     <View style={styles.cardCopy}>
       <Text style={[font, styles.cardTitle]} numberOfLines={2}>{course.title}</Text>
       <Text style={[font, styles.cardInstructor]} numberOfLines={1}>{course.instructorName}</Text>
-      <View style={styles.cardFoot}><Rating value={course.rating} size={13} /><Text style={[font, styles.price]}>{formatNaira(course.price)}</Text></View>
+      <View style={styles.cardFoot}><Rating value={course.rating} size={13} /><Text style={[font, styles.price]}>{formatNaira(course.price, course.currency)}</Text></View>
     </View>
   </Pressable>;
 }
