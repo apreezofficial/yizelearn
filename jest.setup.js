@@ -6,6 +6,16 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 jest.mock('react-native-shake', () => ({__esModule: true, default: {addListener: () => ({remove: jest.fn()})}}));
 jest.mock('react-native-view-shot', () => ({captureScreen: jest.fn(() => Promise.resolve('file://screenshot.png'))}));
 // Liquid Glass and haptics are native-only; render plain views and skip the taps in Jest.
+jest.mock('react-native-biometrics', () => {
+  return {
+    __esModule: true,
+    default: jest.fn().mockImplementation(() => ({
+      isSensorAvailable: jest.fn(() => Promise.resolve({available: true, biometryType: 'FaceID'})),
+      simplePrompt: jest.fn(() => Promise.resolve({success: true})),
+    })),
+    BiometryTypes: {FaceID: 'FaceID', TouchID: 'TouchID', Biometrics: 'Biometrics'},
+  };
+});
 jest.mock('@callstack/liquid-glass', () => {
   const {View} = require('react-native');
   return {LiquidGlassView: View, LiquidGlassContainerView: View, isLiquidGlassSupported: false};

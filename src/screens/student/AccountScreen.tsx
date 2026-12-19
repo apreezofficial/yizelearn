@@ -28,6 +28,7 @@ export function AccountScreen({onGrades, onCertificates, onNotifications, onHelp
     {label: 'Certificates', onPress: onCertificates},
     {label: 'Privacy and data', onPress: () => onSoon('Privacy and data')},
     {label: 'Connected accounts', onPress: () => onSoon('Connected accounts')},
+    {label: 'Settings & security', onPress: () => onSoon('Settings & security')},
     {label: 'Help centre', onPress: onHelp},
     {label: 'Report a problem', onPress: onReport},
   ];

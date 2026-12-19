@@ -95,5 +95,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock Yizelearn quickly and securely with Face ID.</string>
 </dict>
 </plist>

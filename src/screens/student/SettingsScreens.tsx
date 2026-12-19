@@ -2,7 +2,9 @@ import {PaymentReceipt} from '../../components/PaymentReceipt';
 import {Sheet} from '../../components/Sheet';
 import type {PaymentReceipt as ReceiptData} from '../../api/endpoints';
 import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions} from 'react-native';
+import {ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions} from 'react-native';
+import {getBiometricInfo, promptBiometric, setBiometricLock, useBiometricLockEnabled} from '../../security/biometrics';
+import {useThemeMode, type ThemeMode} from '../../theme/preferences';
 import {Icon, type IconName} from '../../components/Icon';
 import {BottomButton, PrimaryAction, TitleBar} from '../../components/Layout';
 import {Rise} from '../../components/Motion';
@@ -425,6 +427,132 @@ export function ConnectedAccountsScreen({onBack}: {onBack: () => void}) {
   </View>;
 }
 
+export function SecuritySettingsScreen({onBack}: {onBack: () => void}) {
+  const [themeMode, setThemeMode] = useThemeMode();
+  const faceIdOn = useBiometricLockEnabled();
+  const [bioLabel, setBioLabel] = useState('Face ID');
+  const [bioAvailable, setBioAvailable] = useState(true);
+  const [sec, setSec] = useState<{twoStepEnabled: boolean; passwordChangedAt: string | null; sessions: {id: string; deviceName: string; city: string | null; country: string | null; lastActiveAt: string; isCurrent: boolean}[]} | null>(null);
+  const [loading, setLoading] = useState(session.isSignedIn());
+
+  const loadSec = useCallback(async () => {
+    if (!session.isSignedIn()) { setLoading(false); return; }
+    setLoading(true);
+    try { setSec(await accountApi.security()); } catch { /* keep offline fallback */ }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    getBiometricInfo().then(info => {
+      setBioLabel(info.label);
+      setBioAvailable(info.available);
+    }).catch(() => {});
+    void loadSec();
+  }, [loadSec]);
+
+  const toggleFaceId = async (next: boolean) => {
+    if (next) {
+      if (!bioAvailable) {
+        Alert.alert('Biometrics unavailable', 'Enable Face ID, Touch ID, or a passcode in iPhone Settings first.');
+        return;
+      }
+      const ok = await promptBiometric(`Confirm ${bioLabel} to lock Yizelearn`);
+      if (!ok) return;
+    }
+    await setBiometricLock(next);
+  };
+
+  const revokeOthers = async () => {
+    try {
+      await accountApi.revokeOtherSessions();
+      await loadSec();
+      Alert.alert('Done', 'Other signed-in devices have been signed out.');
+    } catch (e) {
+      Alert.alert('Could not sign out devices', e instanceof Error ? e.message : 'Try again.');
+    }
+  };
+
+  const themes: {key: ThemeMode; label: string}[] = [
+    {key: 'system', label: 'System'},
+    {key: 'light', label: 'Light'},
+    {key: 'dark', label: 'Dark'},
+  ];
+
+  return <View style={styles.screen}>
+    <TitleBar title="Settings & security" onBack={onBack} />
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <Section title="Appearance" delay={60}>
+        <View style={styles.themeWrap}>
+          <Text style={[font, styles.rowMeta, {marginBottom: 10}]}>Choose how Yizelearn looks on this device.</Text>
+          <View style={styles.themeRow}>
+            {themes.map(t => (
+              <Pressable key={t.key} onPress={() => { haptic.select(); setThemeMode(t.key); }} style={[styles.themeChip, themeMode === t.key && styles.themeChipOn]} accessibilityRole="button">
+                <Text style={[font, styles.themeText, themeMode === t.key && styles.themeTextOn]}>{t.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </Section>
+
+      <Section title="App lock" delay={120}>
+        <ToggleRow
+          first
+          icon="shield"
+          title={`${bioLabel} app lock`}
+          detail={`Require ${bioLabel} when opening or returning to Yizelearn`}
+          value={faceIdOn}
+          onChange={v => void toggleFaceId(v)}
+        />
+      </Section>
+
+      <Section title="Two-step sign-in (MFA)" delay={180}>
+        {loading ? <ActivityIndicator color={colors.blue700} style={{marginVertical: 20}} /> : (
+          <View style={styles.mfaBody}>
+            <View style={styles.mfaTop}>
+              <Text style={[font, styles.rowTitle]}>Authenticator protection</Text>
+              <View style={[styles.pill, sec?.twoStepEnabled && {backgroundColor: colors.successSoft}]}>
+                <Text style={[font, styles.pillText, sec?.twoStepEnabled && {color: colors.success}]}>
+                  {sec?.twoStepEnabled ? 'Enabled' : 'Off'}
+                </Text>
+              </View>
+            </View>
+            <Text style={[font, styles.rowMeta, {lineHeight: 18, marginTop: 6}]}>
+              {sec?.twoStepEnabled
+                ? 'Your account asks for a 6-digit authenticator code when signing in from a new device.'
+                : 'Turn on authenticator-based two-step sign-in from your web security settings for extra protection.'}
+            </Text>
+            <Pressable
+              onPress={() => void Linking.openURL('https://yizelearn.com/dashboard/account').catch(() => {})}
+              style={[styles.linkButton, {alignSelf: 'flex-start', marginTop: 12}]}
+              accessibilityRole="button">
+              <Text style={[font, styles.linkText]}>{sec?.twoStepEnabled ? 'Manage MFA on web' : 'Set up MFA on web'}</Text>
+            </Pressable>
+          </View>
+        )}
+      </Section>
+
+      {sec && sec.sessions.length > 0 && (
+        <Section title="Signed-in devices" delay={240}>
+          {sec.sessions.map((s, i) => (
+            <View key={s.id} style={[styles.row, i > 0 && styles.rowLine]}>
+              <View style={styles.rowIcon}><Icon name="shield" size={20} color={colors.blue700} /></View>
+              <View style={styles.rowCopy}>
+                <Text style={[font, styles.rowTitle]}>{s.deviceName}{s.isCurrent ? ' (this device)' : ''}</Text>
+                <Text style={[font, styles.rowMeta]}>{[s.city, s.country].filter(Boolean).join(', ') || 'Unknown location'} · {fmtDate(s.lastActiveAt)}</Text>
+              </View>
+            </View>
+          ))}
+        </Section>
+      )}
+      {sec && sec.sessions.length > 1 && (
+        <View style={{marginTop: 14}}>
+          <PrimaryAction label="Sign out other devices" outline onPress={() => void revokeOthers()} />
+        </View>
+      )}
+    </ScrollView>
+  </View>;
+}
+
 const styles = StyleSheet.create({
   emptyNote: {fontSize: type.label, color: colors.muted, paddingVertical: 16, lineHeight: 22},
   screen: {flex: 1, backgroundColor: colors.cream},
@@ -468,4 +596,12 @@ const styles = StyleSheet.create({
   linkButtonOn: {backgroundColor: colors.white, borderWidth: 1, borderColor: colors.sandLine},
   linkText: {fontSize: type.caption, color: colors.onAccent, fontFamily: fonts.bold},
   linkTextOn: {color: colors.ink},
+  themeWrap: {padding: 14},
+  themeRow: {flexDirection: 'row', gap: 8},
+  themeChip: {flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.sandLine, backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center'},
+  themeChipOn: {backgroundColor: colors.blue700, borderColor: colors.blue700},
+  themeText: {fontSize: type.small, color: colors.ink, fontFamily: fonts.semibold},
+  themeTextOn: {color: colors.onAccent, fontFamily: fonts.bold},
+  mfaBody: {padding: 14},
+  mfaTop: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10},
 });

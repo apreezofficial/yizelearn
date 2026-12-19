@@ -23,6 +23,7 @@
     "@react-native/new-app-screen": "0.88.0",
     "react": "19.3.0",
     "react-native": "0.88.0",
+    "react-native-biometrics": "^3.0.1",
     "react-native-haptic-feedback": "^3.0.0",
     "react-native-inappbrowser-reborn": "^3.7.1",
     "react-native-safe-area-context": "^5.5.2",

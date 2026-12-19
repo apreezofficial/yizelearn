@@ -329,6 +329,8 @@ export const accountApi = {
   orders: () => request<Page<OrderSummary>>(`/me/orders${qs({limit: 50})}`),
   cards: () => request<Page<{id: string; brand: string; last4: string; expMonth: number; expYear: number; isDefault?: boolean}>>('/me/payment-methods'),
   receipt: (orderId: string) => request<PaymentReceipt>(`/me/orders/${orderId}/receipt`),
+  security: () => request<{twoStepEnabled: boolean; passwordChangedAt: string | null; sessions: {id: string; deviceName: string; city: string | null; country: string | null; lastActiveAt: string; isCurrent: boolean}[]}>('/me/security'),
+  revokeOtherSessions: () => request<void>('/me/sessions/revoke-others', {method: 'POST'}),
   privacyRequest: (type: PrivacyRequest['type'], reason?: string) => request<PrivacyRequest>('/me/privacy-requests', {method: 'POST', idempotent: true, body: {type, reason}}),
 };
 
