@@ -1,5 +1,5 @@
 /* Matches the app's auth screens: cream page, big rounded fields, sky-blue primary button */
-.page { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 72px 16px 40px; background: var(--cream); font-family: var(--font-sans), system-ui, sans-serif; }
+.page { position: relative; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--cream); font-family: var(--font-sans), system-ui, sans-serif; }
 .back { position: absolute; left: 20px; top: 20px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--sand-line); color: var(--ink); transition: transform 0.15s; }
 .back:hover { transform: translateX(-2px); }
 .card { width: 100%; max-width: 420px; animation: pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -72,6 +72,15 @@
 .eye{min-width:var(--control-h);min-height:var(--control-h)}
 .link{display:inline-flex;align-items:center;min-height:var(--control-h)}
 
-/* Illustration beside the form, wide screens only */
-.art { display: none; }
-@media (min-width: 1180px) { .art { display: block; position: absolute; right: max(2vw, 24px); bottom: 88px; width: min(28vw, 420px); height: auto; pointer-events: none; } }
+/* The form sits in its own column; on wide screens an illustrated panel fills the other half */
+.formSide { display: grid; place-items: center; padding: 72px 16px 40px; }
+.aside { display: none; }
+@media (min-width: 960px) {
+  .page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .aside { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 72px 48px 48px; text-align: center; background: linear-gradient(160deg, #DCE9F9 0%, #EEF4FC 60%, #F7E9C8 140%); color: #17335A; }
+  .aside img { width: min(100%, 500px); height: auto; margin-bottom: 18px; }
+  .aside h2 { margin: 0; max-width: 460px; font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+  .aside p { margin: 0; max-width: 400px; font-size: 16px; line-height: 1.55; color: #3F5A80; }
+  .back { background: #fff; border-color: #D9E0E8; color: #17335A; }
+  .formSide { padding: 56px 40px; }
+}

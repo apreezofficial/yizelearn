@@ -113,9 +113,13 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
   const digits = (v: string, after: (d: string) => void) => { const d = v.replace(/\D/g, '').slice(0, 6); setCode(d); if (d.length === 6) after(d); };
   return <main className={s.page}>
     {/* eslint-disable-next-line @next/next/no-img-element -- a small static illustration, shown beside the form on wide screens only */}
-    <img className={s.art} src={scene(signup ? (teach ? 'teacher-board' : 'learner-live-class') : 'learner-python-class')} alt="" width={440} height={400} />
     <Link href="/" className={s.back} aria-label="Back to home"><SolidIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} /></Link>
-    <div className={s.card} key={step}>
+    <aside className={s.aside} aria-hidden="true">
+      <img src={scene(signup ? (teach ? 'teacher-board' : 'learner-live-class') : 'learner-python-class')} alt="" width={520} height={470} />
+      <h2>{signup ? (teach ? 'Share what you know' : 'Learn something new this week') : 'Pick up where you left off'}</h2>
+      <p>{signup ? (teach ? 'Create an account, apply to teach, then build and publish your first course.' : 'Short, practical courses and live classes that fit around your day.') : 'Your courses, progress and live classes are waiting for you.'}</p>
+    </aside>
+    <div className={s.formSide}><div className={s.card} key={step}>
       <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
 
       {step === 'form' && <form onSubmit={submit} noValidate>
@@ -205,7 +209,7 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
       </form>}
 
       {step === 'done' && <SignedIn who={who} />}
-    </div>
+    </div></div>
   </main>;
 }
 
@@ -244,12 +248,12 @@ export function GoogleCallback() {
       .catch((e: ApiProblem) => setError(e.message || 'Something went wrong. Please try again.'));
   }, [router]);
   return <main className={s.page}>
-    <div className={s.card}>
+    <div className={s.formSide}><div className={s.card}>
       <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
       {error ? <><h1>Sign-in did not finish</h1><p className={s.error} role="alert">{error}</p><Link href="/login" className={s.primary}>Back to log in</Link></>
         : who ? <SignedIn who={who} />
         : <><h1>Signing you in…</h1><p className={s.sub} role="status">One moment while we finish your provider sign-in.</p></>}
-    </div>
+    </div></div>
   </main>;
 }
 
