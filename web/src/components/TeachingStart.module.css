@@ -14,9 +14,14 @@
 .art img { display: block; width: min(100%, 420px); height: auto; }
 .path { margin-top: 56px; }
 .path h2 { margin: 0 0 20px; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
-.steps li { position: relative; padding: 22px 20px 20px; border-radius: 20px; border: 1px solid var(--sand-line); background: var(--surface); font-size: 15px; line-height: 1.5; color: var(--ink); counter-increment: step; }
-.steps li::before { content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 50%; background: var(--blue50); color: var(--blue700); font-weight: 800; font-size: 15px; }
+.steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 760px; }
+.steps::before { content: ''; position: absolute; left: 27px; top: 28px; bottom: 28px; width: 2px; background: linear-gradient(var(--sky), color-mix(in srgb, var(--sky) 15%, transparent)); }
+.steps li { position: relative; display: flex; gap: 18px; align-items: flex-start; padding: 18px 22px 18px 18px; border-radius: 20px; border: 1px solid var(--sand-line); background: var(--surface); transition: transform 0.15s, border-color 0.15s; }
+.steps li:hover { transform: translateX(4px); border-color: var(--sky); }
+.badge { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--sky); color: var(--on-sky); }
+.steps small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue700); }
+.steps h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; color: var(--ink); }
+.steps p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 /* Signed-in learner: the application form gets its own roomy card */
 .applying { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; background: linear-gradient(160deg, #DCE9F9 0%, #EEF4FC 70%); border-color: transparent; }
 .applying .copy h1, .applying .copy p { color: #17335A; }
@@ -32,5 +37,5 @@
   .hero { grid-template-columns: minmax(0, 1fr); padding: 24px; gap: 24px; }
   .art { order: -1; padding: 16px; }
   .art img { width: min(100%, 300px); }
-  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps::before { left: 25px; }
 }
