@@ -33,3 +33,9 @@
   .item button, .itemOn button { padding: 20px; font-size: 17px; }
   .panel p { padding: 0 20px 22px; }
 }
+
+/* A small friendly picture under the help button */
+.art { display: block; width: min(230px, 70%); height: auto; margin-top: 28px; animation: faqFloat 5s ease-in-out infinite; pointer-events: none; }
+@keyframes faqFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@media (max-width: 760px) { .art { width: min(170px, 50%); margin-top: 20px; } }
+@media (prefers-reduced-motion: reduce) { .art { animation: none; } }
