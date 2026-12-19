@@ -746,7 +746,7 @@ function PricingPanel({ courseId }: { courseId: string }) {
     <section>
       <h2>Pricing and promotions</h2>
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="form" />
       ) : (
         <PricingForm
           key={JSON.stringify(q.data)}

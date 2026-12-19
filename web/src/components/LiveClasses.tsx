@@ -1,4 +1,5 @@
 'use client';
+import {GoRight} from '@/components/Glyph';
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import {useState} from 'react';
@@ -106,7 +107,7 @@ export function LearnerLive() {
     <h2>Classes you can book</h2>
     {!enrollments.data ? <ApiState {...enrollments} /> : <>
       {enrollments.items.map(e => <CourseClasses key={`${e.id}-${version}`} courseId={e.course.id} title={e.course.title} onBooked={changed} />)}
-      <p>{enrollments.items.length ? 'New classes from your courses appear here.' : <>Enroll in a course to see its live classes. <Link href="/courses">Find a course →</Link></>}</p>
+      <p>{enrollments.items.length ? 'New classes from your courses appear here.' : <>Enroll in a course to see its live classes. <Link href="/courses">Find a course<GoRight /></Link></>}</p>
       <MoreResults {...enrollments} />
     </>}
   </AccountFrame>;

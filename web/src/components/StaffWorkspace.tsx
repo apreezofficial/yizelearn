@@ -1,4 +1,5 @@
 'use client';
+import {AddGlyph, GoBack, GoRight} from '@/components/Glyph';
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -94,7 +95,7 @@ export function StaffWorkspace({
       <AccountFrame area={area} title="Page not found">
         <div className={s.empty}>
           <strong>This workspace page does not exist.</strong>
-          <Link href={`/${area}`}>Back to overview →</Link>
+          <Link href={`/${area}`}>Back to overview<GoRight /></Link>
         </div>
       </AccountFrame>
     );
@@ -191,7 +192,7 @@ function StaffOverview({ area }: { area: StaffArea }) {
         </div>
       )}
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="stats" />
       ) : (
         <>
           <Metrics items={items} />
@@ -249,7 +250,7 @@ function StaffOverview({ area }: { area: StaffArea }) {
                   ]
               ).map(([href, label]) => (
                 <p key={href}>
-                  <Link href={href}>{label} →</Link>
+                  <Link href={href}>{label}<GoRight /></Link>
                 </p>
               ))}
             </section>
@@ -260,7 +261,7 @@ function StaffOverview({ area }: { area: StaffArea }) {
               {admin.attention.map((item, i) => (
                 <p key={i}>
                   <strong>{item.title}</strong><br/>{item.subtitle}
-                  {item.target.kind === 'integrations' && <> <Link href="/admin/integrations">Review integrations →</Link></>}
+                  {item.target.kind === 'integrations' && <> <Link href="/admin/integrations">Review integrations<GoRight /></Link></>}
                 </p>
               ))}
             </section>
@@ -310,11 +311,11 @@ function StaffList({
           <button className="primary" onClick={() => setCreate(!create)}>
             {create
               ? 'Close form'
-              : canInvite ? '+ Add user' : config.create === 'course'
-              ? '+ Create course'
+              : <><AddGlyph />{canInvite ? 'Add user' : config.create === 'course'
+              ? 'Create course'
               : config.create === 'invitation'
-              ? '+ Invite someone'
-              : '+ Add category'}
+              ? 'Invite someone'
+              : 'Add category'}</>}
           </button>
         )}
       </div>
@@ -329,7 +330,7 @@ function StaffList({
         />
       )}
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="table" />
       ) : (
         <>
           {rows.length ? (
@@ -361,7 +362,7 @@ function StaffList({
                         <td>
                           {typeof at(row, config.idPath ?? 'id') === 'string' && (
                             <Link href={`${config.detail}/${encodeURIComponent(String(at(row, config.idPath ?? 'id')))}`}>
-                              Open →
+                              Open<GoRight />
                             </Link>
                           )}
                         </td>
@@ -385,8 +386,8 @@ function StaffList({
                 : config.endpoint === '/admin/audit-logs' ? 'The backend has returned no audit events. Critical admin changes should be recorded here by the server.'
                 : config.endpoint === '/admin/support/tickets' ? 'Support tickets submitted by learners and instructors will appear here.'
                 : canCreate ? 'Use the action above to add your first record.' : 'The API returned no records for this section.'}
-              {!filter && config.endpoint === '/admin/courses' && <p><Link href="/admin/invitations">Invite an instructor →</Link></p>}
-              {!filter && config.endpoint === '/admin/payments' && <p><Link href="/admin/integrations/payments">Review payment setup →</Link></p>}
+              {!filter && config.endpoint === '/admin/courses' && <p><Link href="/admin/invitations">Invite an instructor<GoRight /></Link></p>}
+              {!filter && config.endpoint === '/admin/payments' && <p><Link href="/admin/integrations/payments">Review payment setup<GoRight /></Link></p>}
             </div>
           )}
           <MoreResults {...q} />
@@ -541,11 +542,11 @@ function StaffDetail({
     >
       <div className={s.sectionHead}>
         <Link href={config.endpoint}>
-          ← Back to {config.title.toLowerCase()}
+          <GoBack />Back to {config.title.toLowerCase()}
         </Link>
       </div>
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="form" />
       ) : (
         <>
           {area === 'instructor' && isCourse ? (

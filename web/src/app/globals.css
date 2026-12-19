@@ -196,3 +196,8 @@ body { top: 0 !important; }
     font-size: max(16px, 1rem) !important;
   }
 }
+
+/* Inline icons that replace the text arrows and plus signs in links and buttons */
+.glyph { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex: none; }
+.glyph-after { margin-left: 0.35em; }
+.glyph-before { margin-right: 0.35em; }

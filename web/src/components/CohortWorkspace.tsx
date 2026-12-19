@@ -1,4 +1,5 @@
 'use client';
+import {GoBack} from '@/components/Glyph';
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -174,7 +175,7 @@ function CohortDetail({ id, root }: { id: string; root: string }) {
   }
   return (
     <>
-      <Link href={root}>← All cohorts</Link>
+      <Link href={root}><GoBack />All cohorts</Link>
       {!q.data ? (
         <ApiState {...q} />
       ) : (
