@@ -1,6 +1,8 @@
 'use client';
 
 import {useState} from 'react';
+import Image from 'next/image';
+import {scene} from '@/lib/characters';
 import {SolidIcon} from '@/components/SolidIcon';
 import {Add01Icon, ArrowRight01Icon} from '@/components/SolidIcon';
 import {faqs, SUPPORT_EMAIL} from '@/lib/faq';
@@ -16,6 +18,7 @@ export function Faq({page}: {page?: boolean}) {
       <h2 id="faq-title">{page ? 'Still have a question?' : 'Questions, answered.'}</h2>
       <p className={s.sub}>{page ? <>Browse our guides, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</> : <>The things people ask before they pay. Don&apos;t see yours? Ask us.</>}</p>
       <button className={s.ask} onClick={() => window.dispatchEvent(new Event('yz-help-open'))}>Open help centre <SolidIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.2} /></button>
+      <Image className={s.art} src={scene('learner-live-class')} alt="" width={240} height={196} />
     </Reveal>
     <ul className={s.list}>
       {faqs.map((f, i) => {
