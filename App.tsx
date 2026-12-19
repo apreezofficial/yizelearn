@@ -4,6 +4,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, BackHandler, Pressable, ScrollView, StatusBar, StyleSheet, Text, useColorScheme, View} from 'react-native';
 import {useGlass} from './src/theme/system';
 import {ApiConnectionBanner} from './src/components/ApiConnectionBanner';
+import {SwipeBack} from './src/components/SwipeBack';
 import {InstructorDashboardScreen} from './src/screens/instructor/InstructorDashboardScreen';
 import {CoursesScreen} from './src/screens/instructor/CoursesScreen';
 import {
@@ -369,7 +370,15 @@ function AppContent() {
   const topBg = page === 'Course' ? colors.sky : pageBg;
   const hasBar = barPages.includes(page) && !(page === 'Cart' && cartItems.length === 0);
   const bottomBg = showPublicTabs && glass ? pageBg : showPublicTabs || page === 'Conversation' ? colors.sand : tab && role === 'Instructor' ? colors.white : hasBar ? colors.barBg : pageBg;
-  return <LaunchIntro><View style={[s.safe, {backgroundColor: pageBg, paddingLeft: insets.left, paddingRight: insets.right}]}><View style={{height: insets.top, backgroundColor: topBg}} /><StatusBar barStyle={dark || page === 'Onboarding' || page === 'Course' ? 'light-content' : 'dark-content'} /><View style={isPublic ? [s.app, s.safePublic] : s.app}><ScreenTransition key={`${role}-${page}`}>{screen}</ScreenTransition>{showPublicTabs && publicTabs && <TabBar items={publicTabs} active={page} onSelect={nav} />}{tab && role === 'Instructor' && <View style={s.tabBar}>{tabs.map(t => {const active = page === t.label; return <Pressable key={t.label} style={s.tab} onPress={() => nav(t.label)}><View style={[s.tabIcon, active && s.tabIconActive]}><Text style={[s.tabIconText, active && s.tabIconTextActive]}>{t.icon}</Text></View><Text style={[s.tabLabel, active && s.tabLabelActive]}>{t.label}</Text></Pressable>;})}</View>}</View><View style={{height: showPublicTabs && glass ? 0 : insets.bottom, backgroundColor: bottomBg}} /></View>
+  const canSwipeBack = page !== 'Onboarding' && page !== 'Landing' && !showPublicTabs && !(tab && role === 'Instructor');
+  const swipeBack = () => {
+    if (page === 'Receipt') { reset('Dashboard'); return; }
+    const prev = history.current.pop();
+    if (prev && prev !== page) { setPage(prev); return; }
+    if (role === 'Student' && page !== 'Dashboard') { setPage('Dashboard'); return; }
+    if (role === 'Guest' && page !== 'Landing') { setPage('Landing'); }
+  };
+  return <LaunchIntro><View style={[s.safe, {backgroundColor: pageBg, paddingLeft: insets.left, paddingRight: insets.right}]}><View style={{height: insets.top, backgroundColor: topBg}} /><StatusBar barStyle={dark || page === 'Onboarding' || page === 'Course' ? 'light-content' : 'dark-content'} /><View style={isPublic ? [s.app, s.safePublic] : s.app}><SwipeBack enabled={canSwipeBack} onBack={swipeBack}><ScreenTransition key={`${role}-${page}`}>{screen}</ScreenTransition></SwipeBack>{showPublicTabs && publicTabs && <TabBar items={publicTabs} active={page} onSelect={nav} />}{tab && role === 'Instructor' && <View style={s.tabBar}>{tabs.map(t => {const active = page === t.label; return <Pressable key={t.label} style={s.tab} onPress={() => nav(t.label)}><View style={[s.tabIcon, active && s.tabIconActive]}><Text style={[s.tabIconText, active && s.tabIconTextActive]}>{t.icon}</Text></View><Text style={[s.tabLabel, active && s.tabLabelActive]}>{t.label}</Text></Pressable>;})}</View>}</View><View style={{height: showPublicTabs && glass ? 0 : insets.bottom, backgroundColor: bottomBg}} /></View>
     <LogoutSheet visible={logoutOpen} name={learnerName} onCancel={() => setLogoutOpen(false)} onConfirm={signOut} />
     <ReportIssueSheet visible={reportOpen} screenshot={screenshot} page={page} shakeEnabled={shakeEnabled} onShakeEnabled={setShakeEnabled} onContactSupport={() => { setReportOpen(false); if (role === 'Student') nav('Help'); }} onClose={() => setReportOpen(false)} />
   </LaunchIntro>;
