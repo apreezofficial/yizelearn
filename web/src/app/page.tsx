@@ -2,6 +2,7 @@ import { PathsCard } from '@/components/PathsCard';
 import { StateArt } from '@/components/StateArt';
 import {PageSchema} from '@/components/StructuredData';
 import { Suspense } from 'react';
+import { PageSpinner, Skeleton } from '@/components/Skeleton';
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/metadata';
 import { getCatalog } from '@/lib/catalog';
@@ -162,7 +163,7 @@ export default function Home() {
             text="Pick a goal. Discover practical courses. Make room for the skills that move you forward."
             accent={['goal', 'practical', 'forward']}
           >
-            <Suspense fallback={<p>Loading courses…</p>}>
+            <Suspense fallback={<Skeleton shape="cards" count={3} />}>
               <HomeCourses />
             </Suspense>
           </ScrollWords>
@@ -194,7 +195,7 @@ export default function Home() {
           text="A fresh start. A new interest. Your next career move. Find a subject that speaks to where you want to go."
           accent={['fresh', 'next', 'go']}
         >
-          <Suspense fallback={<p>Loading categories…</p>}>
+          <Suspense fallback={<PageSpinner />}>
             <Categories />
           </Suspense>
         </ScrollWords>

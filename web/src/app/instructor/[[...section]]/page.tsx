@@ -1,4 +1,5 @@
 import {Suspense} from 'react';
+import {PageSpinner} from '@/components/Skeleton';
 import {StaffWorkspace} from '@/components/StaffWorkspace';
 import {pageInfo, pageMetadata} from '@/lib/metadata';
 export async function generateMetadata({params}: {params: Promise<{section?: string[]}>}) {
@@ -19,7 +20,7 @@ export default function Page({
   params: Promise<{section?: string[]}>;
 }) {
   return (
-    <Suspense fallback={<p>Loading workspace…</p>}>
+    <Suspense fallback={<PageSpinner/>}>
       <Content params={params} />
     </Suspense>
   );

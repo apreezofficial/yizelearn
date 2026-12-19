@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { PageSpinner } from '@/components/Skeleton';
 import { pageMetadata } from '@/lib/metadata';
 import { InvitationSignup } from '@/components/InvitationSignup';
 // Never put invitation tokens or recipient information in share metadata.
@@ -17,7 +18,7 @@ export default function Page({
   params: Promise<{ token: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading your invitation…</p>}>
+    <Suspense fallback={<PageSpinner />}>
       <Content params={params} />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 import {GoBack, GoRight} from '@/components/Glyph';
 import {Suspense} from 'react';
+import {PageSpinner} from '@/components/Skeleton';
 import Link from 'next/link';
 import {pageMetadata} from '@/lib/metadata';
 import {getGuide} from '@/lib/seo-content';
@@ -24,4 +25,4 @@ async function Article({params}:{params:Promise<{slug:string}>}){const{slug}=awa
  const g=result.data;
  return <article className={s.article}><PageSchema path={`/guides/${g.id}`} title={g.title} description={g.lead ?? undefined}/><JsonLd data={{'@context':'https://schema.org','@type':'Article',headline:g.title,description:g.lead ?? `Read ${g.title} in the yizelearn help centre.`,url:absoluteUrl(`/guides/${g.id}`),publisher:{'@id':absoluteUrl('/#organization')},mainEntityOfPage:absoluteUrl(`/guides/${g.id}`)}}/><Link href="/guides"><GoBack />All guides</Link><header className={s.hero}><h1>{g.title}</h1><p>{g.lead}</p><p>{g.readMinutes} min read</p></header>{g.blocks.map((block,i)=>block.type==='heading'?<h2 key={i}>{block.text}</h2>:block.items?<ol key={i}>{block.items.map((text,j)=><li key={j}>{text}</li>)}</ol>:<p key={i}>{block.text}</p>)}<Link href="/contact">Contact support<GoRight /></Link></article>;}
 
-export default function Page({params}:{params:Promise<{slug:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<p>Loading guide…</p>}><Article params={params}/></Suspense></main><Footer/></>}
+export default function Page({params}:{params:Promise<{slug:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<PageSpinner/>}><Article params={params}/></Suspense></main><Footer/></>}

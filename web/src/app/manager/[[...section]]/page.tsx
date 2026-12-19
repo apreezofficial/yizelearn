@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { PageSpinner } from '@/components/Skeleton';
 import { CohortWorkspace } from '@/components/CohortWorkspace';
 import { pageMetadata } from '@/lib/metadata';
 export async function generateMetadata({
@@ -34,7 +35,7 @@ export default function Page({
   params: Promise<{ section?: string[] }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading cohorts…</p>}>
+    <Suspense fallback={<PageSpinner />}>
       <Content params={params} />
     </Suspense>
   );

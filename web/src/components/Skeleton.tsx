@@ -34,3 +34,11 @@ export function Skeleton({shape = 'rows', count}: {shape?: SkeletonShape; count?
     {shape === 'form' && <div className={s.form}>{n(4).map(i => <div key={i} className={s.field}><Bar w={`${18 + (i % 2) * 8}%`} h={12} /><Bar h={i === 3 ? 110 : 48} r={14} /></div>)}<Bar w={170} h={48} r={14} /></div>}
   </div>;
 }
+
+export function PageSpinner() {
+  return (
+    <div className={s.spinnerWrap} role="status" aria-busy="true" aria-label="Loading">
+      <span className={s.spinnerRing} aria-hidden="true" />
+    </div>
+  );
+}

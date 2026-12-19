@@ -20,7 +20,10 @@
 .tr { border-top: 1px solid var(--sand-line); }
 .form { max-width: 640px; gap: 20px; }
 .field { display: grid; gap: 10px; padding: 0; border: 0; background: none; }
+.spinnerWrap { display: flex; align-items: center; justify-content: center; min-height: 220px; width: 100%; padding: 32px; }
+.spinnerRing { width: 32px; height: 32px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ink) 12%, transparent); border-top-color: var(--blue700); animation: spin 0.75s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { to { background-position: -220% 0; } }
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .cards { grid-template-columns: minmax(0, 1fr); } .row > i:last-child { display: none; } .chart { gap: 6px; } }
-@media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bar, .spinnerRing { animation: none; } }

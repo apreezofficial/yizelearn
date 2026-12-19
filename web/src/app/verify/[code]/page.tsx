@@ -1,5 +1,6 @@
 import {GoRight} from '@/components/Glyph';
 import {Suspense} from 'react';
+import {PageSpinner} from '@/components/Skeleton';
 import Link from 'next/link';
 import {pageMetadata} from '@/lib/metadata';
 import {apiGet, ApiError} from '@/lib/api';
@@ -21,4 +22,4 @@ export async function generateMetadata({params}: {params: Promise<{code:string}>
  const safe=code.toUpperCase().slice(0,100);
  return pageMetadata(`/verify/${encodeURIComponent(safe)}`,{title:`Certificate verification · ${safe}`,description:'Check the status, recipient and course details of a yizelearn certificate.',noindex:true});
 }
-export default function Page({params}:{params:Promise<{code:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<p>Verifying certificate…</p>}><Detail params={params}/></Suspense></main><Footer/></>}
+export default function Page({params}:{params:Promise<{code:string}>}){return <><SiteNav/><main className={s.wrap}><Suspense fallback={<PageSpinner/>}><Detail params={params}/></Suspense></main><Footer/></>}
