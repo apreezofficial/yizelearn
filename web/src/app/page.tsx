@@ -1,3 +1,5 @@
+import { StateArt } from '@/components/StateArt';
+import { PathsCard } from '@/components/PathsCard';
 import {PageSchema} from '@/components/StructuredData';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -97,18 +99,18 @@ async function Categories() {
   const { categories, error } = await getCatalog();
   if (!categories.length)
     return (
-      <div className={s.categoryEmpty}>
-        <WorkspaceIcon kind="book" />
-        <h3>A new direction starts here.</h3>
-        <p>
-          {error
-            ? 'Course categories are temporarily unavailable. You can still explore learning guides or contact our team.'
-            : 'Published course categories will appear here as the catalogue opens.'}
-        </p>
-        <Link href="/guides">
-          Explore learning guides <WorkspaceIcon kind="arrow" />
-        </Link>
-      </div>
+      <StateArt
+        art={error ? 'teacher-python' : 'learner-python-class'}
+        title={error ? 'Our shelves are being restocked' : 'A new direction starts here'}
+        actions={<>
+          <Link href="/guides">Explore learning guides <WorkspaceIcon kind="arrow" /></Link>
+          <Link href="/contact">Talk to our team</Link>
+        </>}
+      >
+        {error
+          ? 'Course categories did not load just now. Give it a moment and refresh, or start with our learning guides.'
+          : 'Course categories will appear here as soon as the catalogue opens. Until then, our learning guides are a good place to begin.'}
+      </StateArt>
     );
   return (
     <div className={s.paths}>
@@ -196,12 +198,7 @@ export default function Home() {
             <Categories />
           </Suspense>
         </ScrollWords>
-        <section style={{maxWidth: 1160, margin: '0 auto', padding: '64px 24px'}}>
-          <p className={s.topicIntro}>A starting point for your next skill</p>
-          <h2>Find a learning path that fits your goal.</h2>
-          <p>Explore practical roadmaps for coding, creative work and everyday career skills.</p>
-          <Link href="/learn">Explore skill learning paths →</Link>
-        </section>
+        <PathsCard />
         <Faq />
         <SwitchCta />
       </main>

@@ -1,6 +1,8 @@
 import {PageSchema} from '@/components/StructuredData';
 import {pageMetadata} from '@/lib/metadata';
 import Link from 'next/link';
+import Image from 'next/image';
+import {scene} from '@/lib/characters';
 import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowRightIcon as ArrowRight01Icon, BriefcaseIcon as BriefcaseBusinessIcon, ChartBarIcon as ChartBarIncreasingIcon, CheckCircleIcon as CheckmarkCircle02Icon, BookOpenIcon as CourseIcon, PresentationChartBarIcon as Presentation01Icon, ShieldCheckIcon as ShieldUserIcon, UserGroupIcon} from '@heroicons/react/24/solid';
 import {OfferBar, SiteNav} from '@/components/Chrome';
@@ -33,7 +35,7 @@ export default function BusinessPage() { return <div className={s.page}>
 
     <section className={s.bento}><div className={s.bentoCopy}><p className={s.eyebrow}>LEARNING THAT PROVES ITSELF</p><h2>Make the next skill visible.</h2><p>Give leaders a useful view of what their teams are learning, where they are stuck, and who is ready for more.</p><Link href="/contact/form" className={s.primary}>Get started for your team <SolidIcon icon={ArrowRight01Icon} size={18} /></Link></div><div className={s.metric}><SolidIcon icon={CourseIcon} size={26} /><strong>Skills</strong><span>practical learning across business and tech</span></div><div className={s.metric}><SolidIcon icon={ChartBarIncreasingIcon} size={26} /><strong>Progress</strong><span>keep team learning and completion in view</span></div></section>
 
-    <section className={s.cta}><p className={s.eyebrow}>READY WHEN YOUR TEAM IS</p><h2>Give your people a better way to grow.</h2><p>Talk with us about a learning plan for your organisation.</p><Link href="/contact/form" className={s.primary}>Talk to our team <SolidIcon icon={ArrowRight01Icon} size={18} /></Link></section>
+    <section className={s.cta}><Image className={s.ctaArt} src={scene('teacher-board')} alt="" width={260} height={235} /><p className={s.eyebrow}>READY WHEN YOUR TEAM IS</p><h2>Give your people a better way to grow.</h2><p>Talk with us about a learning plan for your organisation.</p><Link href="/contact/form" className={s.primary}>Talk to our team <SolidIcon icon={ArrowRight01Icon} size={18} /></Link></section>
   </main><Footer />
 </div>; }
 

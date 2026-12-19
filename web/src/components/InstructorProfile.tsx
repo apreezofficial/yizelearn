@@ -14,7 +14,7 @@ export function InstructorProfile() {
   return (
     <AccountFrame area="instructor" title="Your teaching profile">
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="form" />
       ) : (
         <form
           key={q.data.updatedAt}

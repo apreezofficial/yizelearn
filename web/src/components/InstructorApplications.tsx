@@ -1,4 +1,5 @@
 'use client';
+import {GoRight} from '@/components/Glyph';
 import {CustomSelect} from './CustomSelect';
 import Link from 'next/link';
 import {useState} from 'react';
@@ -24,7 +25,7 @@ export function ApplyToTeach() {
   if (app?.status === 'pending') return <>
     <p>Your application is with our team. We email you when it is decided. You can keep learning in the meantime.</p>
     <p><b>{app.headline}</b><br />Sent {day(app.createdAt)}</p>
-    <Link href="/dashboard">Go to my learning account →</Link>
+    <Link href="/dashboard">Go to my learning account<GoRight /></Link>
   </>;
   if (app?.status === 'approved') return <>
     <p>Your application was approved. Log in again to open your teaching workspace.</p>

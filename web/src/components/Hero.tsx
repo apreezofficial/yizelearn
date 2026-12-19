@@ -5,6 +5,7 @@ import {useEffect, useRef} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowRight01Icon, Award01Icon, BookOpen01Icon, UserGroupIcon, Video01Icon} from '@/components/SolidIcon';
 
+import {HeroLearners} from './HeroLearners';
 import s from './Hero.module.css';
 
 /** Layered mountain ridges in brand blues with snow caps; drawn here so the hero needs no stock photo. */
@@ -71,6 +72,7 @@ export function Hero() {
         <p className={s.live}>Practical learning for your next chapter</p>
         <h1>Practical skills that move{' '}<br />your career <mark>forward, faster</mark></h1>
         <p className={s.lede}>Explore practical courses, build useful skills and keep your learning in one place. Find your next direction, one lesson at a time.</p>
+        <HeroLearners count={Number(process.env.NEXT_PUBLIC_LEARNERS_COUNT) || undefined} />
         <div className={s.ctas}>
           <Link href="/signup" className={s.primary}>Start learning <SolidIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.2} /></Link>
           <Link href="/courses" className={s.secondary}>Browse courses <SolidIcon icon={ArrowRight01Icon} size={16} /></Link>
