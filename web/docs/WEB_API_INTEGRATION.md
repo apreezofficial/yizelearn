@@ -6,7 +6,7 @@ For the current learner, instructor and admin web handoff, see [`remaining-apis.
 
 Scope: the Next.js website in `web/`. The separate React Native learner/instructor/admin apps are not changed by this audit.
 
-Contract: `https://16-170-53-222.sslip.io/docs/openapi.json`, API version 1.0.0. Runtime base URL is configured by `API_URL`. Browser requests use the same-origin `/yz` proxy; bearer tokens are never sent with public requests. `api-contract.ts` and `api-contract-schemas.json` are generated from the live contract with `npm run generate:api`.
+Contract: `https://api.yizelearn.com/docs/openapi.json`, API version 1.0.0. Runtime base URL is configured by `API_URL`. Browser requests use the same-origin `/yz` proxy; bearer tokens are never sent with public requests. `api-contract.ts` and `api-contract-schemas.json` are generated from the live contract with `npm run generate:api`.
 
 ## Implemented connections
 

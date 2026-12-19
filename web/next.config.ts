@@ -3,7 +3,7 @@ import type {NextConfig} from 'next';
 
 // The yizelearn API has no CORS headers, so the browser talks to it through this same-origin proxy (/yz/...).
 // Server code calls it directly. Set API_URL to point at another environment.
-const API_URL = process.env.API_URL ?? 'https://16-170-53-222.sslip.io';
+const API_URL = process.env.API_URL ?? 'https://api.yizelearn.com';
 
 const nextConfig: NextConfig = {
   async rewrites() { return [{source: '/yz/:path*', destination: `${API_URL}/v1/:path*`}]; },
