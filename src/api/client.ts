@@ -1,7 +1,7 @@
 import {session} from './session';
 
-// The yizelearn backend (contract: https://16-170-53-222.sslip.io/docs). All routes live under /v1.
-export const API_BASE_URL = 'https://16-170-53-222.sslip.io/v1';
+// The yizelearn backend (contract: https://api.yizelearn.com/docs). All routes live under /v1.
+export const API_BASE_URL = 'https://api.yizelearn.com/v1';
 
 type FieldError = {field: string; code: string; message: string};
 type Problem = {code?: string; title?: string; detail?: string; requestId?: string; errors?: FieldError[]};
