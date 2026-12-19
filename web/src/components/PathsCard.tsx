@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {scene} from '@/lib/characters';
-import {SolidIcon, ArrowRight01Icon, SourceCodeIcon, PencilSquareIcon, Megaphone01Icon} from './SolidIcon';
+import {PencilSquareIcon} from '@heroicons/react/24/solid';
+import {SolidIcon, ArrowRight01Icon, SourceCodeIcon, Megaphone01Icon} from './SolidIcon';
 import s from './PathsCard.module.css';
 
 const PATHS = [
