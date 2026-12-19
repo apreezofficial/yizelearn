@@ -18,7 +18,7 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		AA1234567890000000000001 /* Charmonman-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AA1234567890000000000002 /* Charmonman-Regular.ttf */; };
+		AA1234567890000000000001 /* ComicRelief-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AA1234567890000000000002 /* ComicRelief-Bold.ttf */; };
 		AA1234567890000000000003 /* Caveat.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AA1234567890000000000004 /* Caveat.ttf */; };
 		CE766D0DCC4540B1B0543770 /* BricolageGrotesque_600SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F40DA0AF3E644DD0B2D08457 /* BricolageGrotesque_600SemiBold.ttf */; };
 /* End PBXBuildFile section */
@@ -36,7 +36,7 @@
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = Yizelearn/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Yizelearn/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		9D39C75199F54216A0776F2B /* Figtree_500Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = Figtree_500Medium.ttf; path = ../src/assets/fonts/Figtree_500Medium.ttf; sourceTree = "<group>"; };
-		AA1234567890000000000002 /* Charmonman-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Charmonman-Regular.ttf"; path = "Yizelearn/Fonts/Charmonman-Regular.ttf"; sourceTree = "<group>"; };
+		AA1234567890000000000002 /* ComicRelief-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "ComicRelief-Bold.ttf"; path = "Yizelearn/Fonts/ComicRelief-Bold.ttf"; sourceTree = "<group>"; };
 		AA1234567890000000000004 /* Caveat.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Caveat.ttf; path = Yizelearn/Fonts/Caveat.ttf; sourceTree = "<group>"; };
 		AB8B8B00B03F4A7D845350F5 /* Figtree_700Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = Figtree_700Bold.ttf; path = ../src/assets/fonts/Figtree_700Bold.ttf; sourceTree = "<group>"; };
 		D4B8EB30BBFA4B1FA0CF4B42 /* BricolageGrotesque_700Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = BricolageGrotesque_700Bold.ttf; path = ../src/assets/fonts/BricolageGrotesque_700Bold.ttf; sourceTree = "<group>"; };
@@ -61,7 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
-				AA1234567890000000000002 /* Charmonman-Regular.ttf */,
+				AA1234567890000000000002 /* ComicRelief-Bold.ttf */,
 				AA1234567890000000000004 /* Caveat.ttf */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
@@ -196,7 +196,7 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				AA1234567890000000000001 /* Charmonman-Regular.ttf in Resources */,
+				AA1234567890000000000001 /* ComicRelief-Bold.ttf in Resources */,
 				AA1234567890000000000003 /* Caveat.ttf in Resources */,
 				7485E989C60ABA018AB0FB66 /* PrivacyInfo.xcprivacy in Resources */,
 				096CDBAF30E3439B9C406D7C /* Figtree_600SemiBold.ttf in Resources */,

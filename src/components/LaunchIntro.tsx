@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 
 const BLUE = '#74A7E3';
-const WORDMARK_WIDTH = 240;
+const WORDMARK_WIDTH = 290;
 
-/** A connected signature reveal, soft pulse, then a curved curtain exit. */
+/** The wordmark in the logo's own lettering (Comic Relief Bold, a free match for Comic Sans MS Bold) wipes in, pulses once, then a curved curtain exits. */
 export function LaunchIntro({children}: {children: React.ReactNode}) {
   const {height, width} = useWindowDimensions();
   const [visible, setVisible] = useState(true);
@@ -47,7 +47,7 @@ export function LaunchIntro({children}: {children: React.ReactNode}) {
       }
       animation = Animated.sequence([
         Animated.delay(180),
-        // Reveal one connected word rather than separating its cursive letters.
+        // Wipe the word in from the left as one piece.
         Animated.timing(reveal, {
           toValue: 1, duration: 1570, easing: Easing.out(Easing.quad), useNativeDriver: false,
         }),
@@ -100,7 +100,7 @@ export function LaunchIntro({children}: {children: React.ReactNode}) {
           <StatusBar barStyle="light-content" />
           <Animated.View style={[styles.signature, {transform: [{scale: pulse}]}]} accessible={false}>
             <Animated.View style={[styles.reveal, {width: reveal.interpolate({inputRange: [0, 1], outputRange: [0, WORDMARK_WIDTH]})}]}>
-              <Text allowFontScaling={false} style={styles.wordmark}>yizelearn</Text>
+              <Text allowFontScaling={false} style={styles.wordmark}>Yizelearn</Text>
             </Animated.View>
           </Animated.View>
         </Animated.View>
@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   curtain: {position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 100},
   signature: {width: WORDMARK_WIDTH, height: 100},
   reveal: {height: 100, overflow: 'hidden'},
-  wordmark: {width: WORDMARK_WIDTH, height: 100, textAlign: 'center', color: '#FFFFFF', fontFamily: 'Charmonman-Regular', fontSize: 60, lineHeight: 100, includeFontPadding: false},
+  wordmark: {width: WORDMARK_WIDTH, height: 100, textAlign: 'center', color: '#FFFFFF', fontFamily: 'ComicRelief-Bold', fontSize: 54, lineHeight: 100, includeFontPadding: false},
 });
