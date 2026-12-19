@@ -40,6 +40,7 @@
 .results { margin-top: 8px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
 .empty { padding: 56px 0; text-align: center; color: var(--muted); }
+.emptyArt { display: block; width: min(280px, 72%); height: auto; margin: 0 auto 14px; }
 .empty b { display: block; font-size: 20px; color: var(--ink); }
 .empty button { margin-top: 12px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: 10px; background: none; font-weight: 600; color: var(--ink); cursor: pointer; }
 

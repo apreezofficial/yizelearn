@@ -48,3 +48,8 @@
   .profileCard { padding: 18px; }
   .profileGrid, .prefGrid { grid-template-columns: 1fr; }
 }
+
+/* Friendly picture above an empty list */
+.emptyScene { display: grid; justify-items: center; gap: 8px; padding: 24px 0; text-align: center; color: var(--muted); }
+.emptyScene img { width: min(280px, 72%); height: auto; }
+.emptyScene p { margin: 0; }

@@ -71,3 +71,7 @@
 .google,.primary{box-sizing:border-box;min-height:var(--control-h);height:auto;padding-block:8px;border-radius:var(--control-radius);font-size:var(--control-font)}
 .eye{min-width:var(--control-h);min-height:var(--control-h)}
 .link{display:inline-flex;align-items:center;min-height:var(--control-h)}
+
+/* Illustration beside the form, wide screens only */
+.art { display: none; }
+@media (min-width: 1180px) { .art { display: block; position: absolute; right: max(2vw, 24px); bottom: 88px; width: min(28vw, 420px); height: auto; pointer-events: none; } }

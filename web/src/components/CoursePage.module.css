@@ -93,6 +93,7 @@
 .dots { margin: 0; padding-left: 22px; line-height: 1.7; }
 .p { margin: 0 0 12px; font-size: 15.5px; line-height: 1.65; }
 .inst { display: flex; gap: 20px; }
+.inst > .instAvatar { flex: none; width: 84px; height: 84px; }
 .inst > i { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #1C1F33; color: #F0B74A; font-style: normal; font-size: 26px; font-weight: 800; }
 .inst b { display: block; font-size: 18px; color: var(--blue700); text-decoration: underline; text-underline-offset: 3px; }
 .inst > div > span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
@@ -146,6 +147,7 @@
   .more { padding: 0 16px 56px; }
   .inst { gap: 14px; }
   .inst > i { width: 60px; height: 60px; font-size: 20px; }
+  .inst > .instAvatar { width: 60px; height: 60px; }
   .skHead { padding: 24px 16px 32px; }
   .skBody { margin: 0; padding: 24px 16px 48px; max-width: none; }
   .phoneBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(11, 26, 46, 0.12); }
