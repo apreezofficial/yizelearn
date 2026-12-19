@@ -1,6 +1,9 @@
 import React, {useEffect, useRef} from 'react';
 import {Animated, Easing, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Icon, type IconName} from './Icon';
+import {ApiError} from '../api/client';
+import {scenes} from '../data/characters';
+import {Skeleton, type SkeletonShape} from './Skeleton';
 import {useReduceMotion} from '../theme/system';
 import {colors, fonts, radius, type} from '../theme/tokens';
 
@@ -80,9 +83,79 @@ export function Notice({tone, title, message, icon}: {tone: Tone; title: string;
   </Animated.View>;
 }
 
-export function LoadingState() { return <View style={styles.state}><View style={styles.spinner}><Text style={styles.markText}>...</Text></View><Text style={styles.message}>Loading</Text></View>; }
+/** The generic loading screen: a shimmer shaped like a list, not a spinner. */
+export function LoadingState({shape = 'rows'}: {shape?: SkeletonShape}) { return <View style={styles.loading}><Skeleton shape={shape} /></View>; }
+
+type SceneName = keyof typeof scenes;
+type CardAction = {label: string; onPress: () => void; icon?: IconName};
+
+/** What went wrong, in words a person can act on, with an icon that matches. */
+function explain(error: unknown): {title: string; message: string; icon: IconName; hint?: string; retry: boolean} {
+  const status = error instanceof ApiError ? error.status : undefined;
+  const code = error instanceof ApiError ? error.code : undefined;
+  const text = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  if (status === 0 || code === 'network') return {title: 'You look offline', message: 'Check your internet connection, then try again.', icon: 'offline', retry: true};
+  if (status === 401) return {title: 'Please log in again', message: 'Your session has ended. Log in to carry on where you left off.', icon: 'lock', retry: false};
+  if (status === 403) return {title: 'This area is for another account', message: 'Your account does not have access to this screen.', icon: 'lock', retry: false};
+  if (status === 404) return {title: 'We could not find that', message: 'It may have moved or been removed.', icon: 'search', retry: true};
+  if (status === 429) return {title: 'Slow down a moment', message: 'Too many requests in a short time. Wait a few seconds and try again.', icon: 'clock', retry: true};
+  if (status && status >= 500) return {title: 'Something went wrong on our side', message: 'We are looking into it. Try again in a moment.', icon: 'alert', hint: `Error ${status}${code && code !== 'error' ? ` · ${code}` : ''}`, retry: true};
+  return {title: 'That did not work', message: text || 'Something went wrong. Please try again.', icon: 'alert', hint: status ? `Error ${status}` : undefined, retry: true};
+}
+
+/** A small illustrated card with an optional button. Used for empty lists and for failed loads inside a screen. */
+function SceneCard({scene, title, message, hint, badge, action, role}: {scene: SceneName; title: string; message: string; hint?: string; badge?: IconName; action?: CardAction; role?: 'alert'}) {
+  const float = useRef(new Animated.Value(0)).current;
+  const still = useReduceMotion();
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(float, {toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true}),
+      Animated.timing(float, {toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true}),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [float, still]);
+  return (
+    <View style={styles.card} accessibilityRole={role}>
+      <View style={styles.cardArt}>
+        <Animated.Image source={scenes[scene]} resizeMode="contain" accessibilityIgnoresInvertColors style={[styles.cardImage, {transform: [{translateY: float.interpolate({inputRange: [0, 1], outputRange: [0, -6]})}]}]} />
+        {badge && <View style={styles.cardBadge}><Icon name={badge} size={20} color={colors.warning} /></View>}
+      </View>
+      <Text style={[font, styles.cardTitle]}>{title}</Text>
+      <Text style={[font, styles.cardMessage]}>{message}</Text>
+      {!!hint && <Text style={[font, styles.cardHint]}>{hint}</Text>}
+      {action && (
+        <Pressable onPress={action.onPress} style={({pressed}) => [styles.cardButton, pressed && styles.pressed]} accessibilityRole="button">
+          {action.icon && <Icon name={action.icon} size={18} color={colors.onAccent} />}
+          <Text style={[font, styles.buttonText]}>{action.label}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/** A list or screen that could not load: says what happened (offline, signed out, no access, server trouble) and offers Try again. */
+export function LoadFailed({error, onRetry}: {error: unknown; onRetry?: () => void}) {
+  const e = explain(error);
+  return <SceneCard role="alert" scene="teacherPython" badge={e.icon} title={e.title} message={e.message} hint={e.hint} action={e.retry && onRetry ? {label: 'Try again', onPress: onRetry, icon: 'refresh'} : undefined} />;
+}
+
+/** An empty list with a friendly picture and, when it helps, a button to get started. */
+export function SceneEmpty({scene = 'learnerPythonClass', title, message, action}: {scene?: SceneName; title: string; message: string; action?: CardAction}) {
+  return <SceneCard scene={scene} title={title} message={message} action={action} />;
+}
 
 const styles = StyleSheet.create({
+  loading: {paddingVertical: 8},
+  card: {alignItems: 'center', paddingVertical: 20, paddingHorizontal: 18, marginBottom: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white},
+  cardArt: {width: 190, height: 132, alignItems: 'center', justifyContent: 'center', marginBottom: 10, borderRadius: 16, backgroundColor: colors.blue50},
+  cardImage: {width: 150, height: 112},
+  cardBadge: {position: 'absolute', top: 8, left: 8, width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white},
+  cardTitle: {fontSize: 18, color: colors.ink, fontFamily: fonts.display, textAlign: 'center'},
+  cardMessage: {fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 6, lineHeight: 20, maxWidth: 290},
+  cardHint: {fontSize: 12, color: colors.muted, marginTop: 10, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8, overflow: 'hidden', backgroundColor: colors.blue50},
+  cardButton: {height: 46, alignSelf: 'stretch', marginTop: 16, flexDirection: 'row', gap: 8, backgroundColor: colors.sky, borderRadius: 12, alignItems: 'center', justifyContent: 'center'},
   state: {flex: 1, minHeight: 360, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 40},
   picture: {width: 210, height: 210, marginVertical: -24, mixBlendMode: 'multiply'},
   art: {minWidth: 150, minHeight: 140, alignItems: 'center', justifyContent: 'center', marginBottom: 22},

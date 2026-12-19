@@ -50,6 +50,12 @@ import RefreshIcon from '@hugeicons/core-free-icons/RefreshIcon';
 import Alert02Icon from '@hugeicons/core-free-icons/Alert02Icon';
 import WifiOff01Icon from '@hugeicons/core-free-icons/WifiOff01Icon';
 import File01Icon from '@hugeicons/core-free-icons/File01Icon';
+import Add01Icon from '@hugeicons/core-free-icons/Add01Icon';
+import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon';
+import UserGroupIcon from '@hugeicons/core-free-icons/UserGroupIcon';
+import Megaphone01Icon from '@hugeicons/core-free-icons/Megaphone01Icon';
+import Video01Icon from '@hugeicons/core-free-icons/Video01Icon';
+import Comment01Icon from '@hugeicons/core-free-icons/Comment01Icon';
 import {colors, resolveColor} from '../theme/tokens';
 
 // App icon names mapped to Hugeicons. `filled` renders the same outline icon with a solid fill.
@@ -105,6 +111,12 @@ const icons = {
   alert: {icon: Alert02Icon},
   offline: {icon: WifiOff01Icon},
   file: {icon: File01Icon},
+  add: {icon: Add01Icon},
+  external: {icon: ArrowUpRight01Icon},
+  group: {icon: UserGroupIcon},
+  announce: {icon: Megaphone01Icon},
+  video: {icon: Video01Icon},
+  discuss: {icon: Comment01Icon},
 } as const;
 
 export type IconName = keyof typeof icons;

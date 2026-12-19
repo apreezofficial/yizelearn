@@ -1,8 +1,11 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {instructorApi, type InstructorDashboardData, type InstructorSubmissionItem} from '../../api/endpoints';
 import {ApiConnectionBanner} from '../../components/ApiConnectionBanner';
+import {Icon, type IconName} from '../../components/Icon';
 import {ListRow, PrimaryButton, ScreenHeader} from '../../components/Primitives';
+import {Skeleton} from '../../components/Skeleton';
+import {LoadFailed, SceneEmpty} from '../../components/States';
 import {colors, fonts} from '../../theme/tokens';
 
 export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () => void}) {
@@ -10,11 +13,11 @@ export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () =>
   const [data, setData] = useState<InstructorDashboardData | null>(null);
   const [submissions, setSubmissions] = useState<InstructorSubmissionItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const [dash, subs] = await Promise.all([
         instructorApi.dashboard(range),
@@ -23,7 +26,7 @@ export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () =>
       setData(dash);
       setSubmissions(subs.data.slice(0, 5));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load instructor dashboard.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -35,11 +38,11 @@ export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () =>
 
   const points = data?.engagement ?? [];
   const maxVal = Math.max(1, ...points.map(p => p.value));
-  const metrics = [
-    ['Active learners', String(data?.activeLearners?.value ?? 0), range === '7d' ? 'Last 7 days' : 'Last 30 days'],
-    ['Completion', `${data?.completion?.value ?? 0}%`, 'Server-reported'],
-    ['Work to grade', String(data?.toGrade?.count ?? 0), 'Awaiting feedback'],
-    ['Overdue grading', String(data?.toGrade?.overdue ?? 0), 'Needs attention'],
+  const metrics: {label: string; value: string; note: string; icon: IconName}[] = [
+    {label: 'Active learners', value: String(data?.activeLearners?.value ?? 0), note: range === '7d' ? 'Last 7 days' : 'Last 30 days', icon: 'group'},
+    {label: 'Completion', value: `${data?.completion?.value ?? 0}%`, note: 'Server-reported', icon: 'target'},
+    {label: 'Work to grade', value: String(data?.toGrade?.count ?? 0), note: 'Awaiting feedback', icon: 'file'},
+    {label: 'Overdue grading', value: String(data?.toGrade?.overdue ?? 0), note: 'Needs attention', icon: 'clock'},
   ];
 
   return (
@@ -58,17 +61,20 @@ export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () =>
       </View>
 
       {loading && !data ? (
-        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+        <Skeleton shape="dashboard" />
       ) : error && !data ? (
-        <Text style={styles.error}>{error}</Text>
+        <LoadFailed error={error} onRetry={() => void load()} />
       ) : (
         <>
           <View style={styles.grid}>
             {metrics.map(item => (
-              <View key={item[0]} style={styles.metric}>
-                <Text style={styles.label}>{item[0]}</Text>
-                <Text style={styles.value}>{item[1]}</Text>
-                <Text style={styles.note}>{item[2]}</Text>
+              <View key={item.label} style={styles.metric}>
+                <View style={styles.metricTop}>
+                  <Text style={styles.label}>{item.label}</Text>
+                  <Icon name={item.icon} size={18} color={colors.blue700} />
+                </View>
+                <Text style={styles.value}>{item.value}</Text>
+                <Text style={styles.note}>{item.note}</Text>
               </View>
             ))}
           </View>
@@ -90,8 +96,9 @@ export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () =>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Grading queue</Text>
-            <Pressable onPress={onOpenGrading} style={styles.linkBtn}>
-              <Text style={styles.link}>See all →</Text>
+            <Pressable onPress={onOpenGrading} style={styles.linkBtn} accessibilityRole="button" accessibilityLabel="See all submissions">
+              <Text style={styles.link}>See all</Text>
+              <Icon name="next" size={16} color={colors.blue700} />
             </Pressable>
           </View>
 
@@ -101,19 +108,18 @@ export function InstructorDashboardScreen({onOpenGrading}: {onOpenGrading: () =>
                 key={sub.id}
                 title={sub.title}
                 detail={`${sub.learner?.fullName ?? 'Learner'} · ${new Date(sub.submittedAt).toLocaleDateString()}`}
+                icon="file"
                 badge={sub.status.replaceAll('_', ' ')}
                 onPress={onOpenGrading}
               />
             ))
           ) : (
-            <View style={styles.emptyBox}>
-              <Text style={styles.emptyChart}>No submissions waiting for review.</Text>
-            </View>
+            <SceneEmpty scene="learnerPythonClass" title="All caught up" message="No submissions are waiting for review right now." />
           )}
         </>
       )}
 
-      <PrimaryButton label={loading ? 'Refreshing…' : 'Refresh dashboard'} outline onPress={() => void load()} />
+      <PrimaryButton icon="refresh" label={loading ? 'Refreshing…' : 'Refresh dashboard'} outline onPress={() => void load()} />
     </ScrollView>
   );
 }
@@ -129,7 +135,8 @@ const styles = StyleSheet.create({
   chipTextOn: {color: colors.white},
   grid: {flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24},
   metric: {width: '47.8%', minHeight: 92, padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line},
-  label: {fontSize: 12, color: colors.muted, marginBottom: 8},
+  metricTop: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8},
+  label: {fontSize: 12, color: colors.muted},
   value: {fontSize: 24, color: colors.ink, fontWeight: '800'},
   note: {fontSize: 11, color: colors.blue700, marginTop: 4},
   card: {backgroundColor: colors.white, borderRadius: 12, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 24},
@@ -141,6 +148,6 @@ const styles = StyleSheet.create({
   emptyBox: {padding: 16, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.sandLine, alignItems: 'center', marginBottom: 14},
   section: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10},
   sectionTitle: {fontSize: 18, color: colors.ink, fontWeight: '800'},
-  linkBtn: {minHeight: 36, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, justifyContent: 'center'},
+  linkBtn: {minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, justifyContent: 'center'},
   link: {fontSize: 12, color: colors.blue700, fontWeight: '700'},
 });

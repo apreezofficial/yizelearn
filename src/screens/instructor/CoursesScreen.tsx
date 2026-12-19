@@ -1,26 +1,28 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {instructorApi, type InstructorCourseItem} from '../../api/endpoints';
 import {ListRow, PrimaryButton, ScreenHeader} from '../../components/Primitives';
+import {Skeleton} from '../../components/Skeleton';
+import {LoadFailed, SceneEmpty} from '../../components/States';
 import {colors, fonts} from '../../theme/tokens';
 
 export function CoursesScreen({onSetup}: {onSetup: (course?: InstructorCourseItem) => void}) {
   const [filter, setFilter] = useState('All');
   const [courses, setCourses] = useState<InstructorCourseItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null);
   const [creating, setCreating] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const res = await instructorApi.courses();
       setCourses(res.data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load your courses.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -81,27 +83,35 @@ export function CoursesScreen({onSetup}: {onSetup: (course?: InstructorCourseIte
       )}
 
       {loading && !courses.length ? (
-        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+        <Skeleton shape="rows" />
       ) : error && !courses.length ? (
-        <Text style={styles.error}>{error}</Text>
+        <LoadFailed error={error} onRetry={() => void load()} />
       ) : filtered.length === 0 ? (
-        <View style={styles.emptyBox}>
-          <Text style={styles.emptyText}>No courses in this view yet.</Text>
-        </View>
+        filter === 'All' ? (
+          <SceneEmpty
+            scene="teacherBoard"
+            title="Create your first course"
+            message="Start with a title. You can add lessons, quizzes and pricing afterwards."
+            action={{label: 'Create course', icon: 'add', onPress: () => setCreating(true)}}
+          />
+        ) : (
+          <SceneEmpty scene="learnerPythonClass" title="Nothing in this view" message="No courses match this filter yet. Try another one." />
+        )
       ) : (
         filtered.map(course => (
           <ListRow
             key={course.id}
             title={course.title}
             detail={`${course.lessonCount ?? 0} lessons · ${course.learnersCount ?? 0} learners`}
+            icon="book"
             badge={course.status.replaceAll('_', ' ')}
             onPress={() => onSetup(course)}
           />
         ))
       )}
 
-      <PrimaryButton label={creating ? 'Close form' : '+ Create course'} onPress={() => setCreating(c => !c)} />
-      <PrimaryButton label={loading ? 'Refreshing…' : 'Refresh course list'} outline onPress={() => void load()} />
+      <PrimaryButton icon={creating ? 'close' : 'add'} label={creating ? 'Close form' : 'Create course'} onPress={() => setCreating(c => !c)} />
+      <PrimaryButton icon="refresh" label={loading ? 'Refreshing…' : 'Refresh course list'} outline onPress={() => void load()} />
     </ScrollView>
   );
 }
