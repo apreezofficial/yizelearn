@@ -35,6 +35,9 @@ function Mountains() {
   </svg>;
 }
 
+/** DEMO figure shown until NEXT_PUBLIC_LEARNERS_COUNT is set to the real number of learners. Replace it. */
+const DEMO_LEARNERS = 12480;
+
 const stats = [
   {icon: BookOpen01Icon, value: '', label: 'Courses', detail: 'Business to tech'},
   {icon: UserGroupIcon, value: '', label: 'Practical learning', detail: 'Build useful skills'},
@@ -72,7 +75,7 @@ export function Hero() {
         <p className={s.live}>Practical learning for your next chapter</p>
         <h1>Practical skills that move{' '}<br />your career <mark>forward, faster</mark></h1>
         <p className={s.lede}>Explore practical courses, build useful skills and keep your learning in one place. Find your next direction, one lesson at a time.</p>
-        <HeroLearners count={Number(process.env.NEXT_PUBLIC_LEARNERS_COUNT) || undefined} />
+        <HeroLearners count={Number(process.env.NEXT_PUBLIC_LEARNERS_COUNT) || DEMO_LEARNERS} />
         <div className={s.ctas}>
           <Link href="/signup" className={s.primary}>Start learning <SolidIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.2} /></Link>
           <Link href="/courses" className={s.secondary}>Browse courses <SolidIcon icon={ArrowRight01Icon} size={16} /></Link>
