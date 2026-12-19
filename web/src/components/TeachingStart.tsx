@@ -1,4 +1,5 @@
 'use client';
+import {GoRight} from '@/components/Glyph';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSession } from '@/lib/session';
@@ -60,7 +61,7 @@ export function TeachingStart() {
                 <Link className={s.cta} href="/instructor/profile">
                   Set up my teaching profile
                 </Link>
-                <Link className={s.ghost} href="/instructor/courses">Open my course studio →</Link>
+                <Link className={s.ghost} href="/instructor/courses">Open my course studio<GoRight /></Link>
               </div>
             </>
           ) : admin ? (
@@ -68,7 +69,7 @@ export function TeachingStart() {
               <p>Invite instructors from your admin workspace. Choose Instructor as their role; they will receive an email link to complete registration.</p>
               <div className={s.actions}>
                 <Link className={s.cta} href="/admin/users">Add an instructor</Link>
-                <Link className={s.ghost} href="/admin/invitations">Manage invitations →</Link>
+                <Link className={s.ghost} href="/admin/invitations">Manage invitations<GoRight /></Link>
               </div>
             </>
           ) : applying ? (

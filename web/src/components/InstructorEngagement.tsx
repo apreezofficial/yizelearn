@@ -1,5 +1,6 @@
 'use client';
 
+import {AddGlyph, GoBack, GoRight} from '@/components/Glyph';
 import {formatDate, formatDateTime} from '@/lib/format';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -159,7 +160,7 @@ function DiscussionList() {
                         className={s.btnCompact}
                         href={`/instructor/discussions/${encodeURIComponent(thread.id)}`}
                       >
-                        Open →
+                        Open<GoRight />
                       </Link>
                     </td>
                   </tr>
@@ -253,7 +254,7 @@ function DiscussionDetail({ id }: { id: string }) {
     >
       <div className={s.sectionHead}>
         <Link className={s.backBtn} href="/instructor/discussions">
-          ← Back to discussions
+          <GoBack />Back to discussions
         </Link>
       </div>
 
@@ -462,7 +463,7 @@ function AnnouncementList() {
             setError('');
           }}
         >
-          {compose ? 'Close form' : '+ New announcement'}
+          {compose ? 'Close form' : <><AddGlyph />New announcement</>}
         </button>
       </div>
 
@@ -576,7 +577,7 @@ function AnnouncementList() {
                         className={s.btnCompact}
                         href={`/instructor/announcements/${encodeURIComponent(item.id)}`}
                       >
-                        Open →
+                        Open<GoRight />
                       </Link>
                     </td>
                   </tr>
@@ -613,7 +614,7 @@ function AnnouncementDetail({ id }: { id: string }) {
     >
       <div className={s.sectionHead}>
         <Link className={s.backBtn} href="/instructor/announcements">
-          ← Back to announcements
+          <GoBack />Back to announcements
         </Link>
       </div>
 

@@ -1,4 +1,5 @@
 'use client';
+import {GoRight} from '@/components/Glyph';
 import Link from 'next/link';
 import { useApi } from '@/lib/use-api';
 import type { Enrollment, CertificationProgress } from '@/lib/api-contract';
@@ -49,7 +50,7 @@ export function EnrollmentCourse({ id }: { id: string }) {
                           className={ws.btnLink}
                           href={`/dashboard/lessons/${lesson.id}`}
                         >
-                          {lesson.title} →
+                          {lesson.title}<GoRight />
                         </Link>
                       )}
                     </li>
@@ -82,7 +83,7 @@ export function EnrollmentCourse({ id }: { id: string }) {
                   <p>Your certificate is ready.</p>
                   <p>
                     <Link className={ws.btnLink} href="/dashboard/certificates">
-                      View certificate →
+                      View certificate<GoRight />
                     </Link>
                   </p>
                 </>

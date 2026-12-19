@@ -1,4 +1,5 @@
 'use client';
+import {AddGlyph, GoRight} from '@/components/Glyph';
 import {formatDateTime, words} from '@/lib/format';
 import {CustomSelect} from './CustomSelect';
 import {CustomDateTimeSelect} from './DateTimeSelect';
@@ -126,7 +127,7 @@ export function LearnerLive() {
     <h2>Classes you can book</h2>
     {!enrollments.data ? <ApiState {...enrollments} /> : <>
       {enrollments.items.map(e => <CourseClasses key={`${e.id}-${version}`} courseId={e.course.id} title={e.course.title} onBooked={changed} />)}
-      <p>{enrollments.items.length ? 'New classes from your courses appear here.' : <>Enroll in a course to see its live classes. <Link className={ws.btnCompact} href="/courses">Find a course →</Link></>}</p>
+      <p>{enrollments.items.length ? 'New classes from your courses appear here.' : <>Enroll in a course to see its live classes. <Link className={ws.btnCompact} href="/courses">Find a course<GoRight /></Link></>}</p>
       <MoreResults {...enrollments} />
     </>}
   </AccountFrame>;
@@ -183,7 +184,7 @@ export function InstructorLive() {
     <div className={ws.sectionHead}>
       <h2>Your classes</h2>
       <button type="button" className="primary" onClick={() => setScheduling(true)}>
-        + Schedule class
+        <AddGlyph />Schedule class
       </button>
     </div>
     <SlideDrawer

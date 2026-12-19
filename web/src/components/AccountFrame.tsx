@@ -1,4 +1,5 @@
 'use client';
+import {GoOut, GoRight} from '@/components/Glyph';
 import {StepUpPrompt} from './StepUpPrompt';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -13,6 +14,8 @@ import { Logo } from './Logo';
 import { LogoutButton } from './LogoutButton';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import {PersonAvatar} from './PersonAvatar';
+import { ArrowPathIcon, ClockIcon, ExclamationTriangleIcon, LockClosedIcon, MagnifyingGlassIcon, NoSymbolIcon, SignalSlashIcon } from '@heroicons/react/24/solid';
+import { Skeleton, type SkeletonShape } from './Skeleton';
 import { StateArt } from './StateArt';
 import s from './Workspace.module.css';
 const descriptions = {
@@ -162,7 +165,7 @@ export function AccountFrame({
         <div className={s.sidebarBottom}>
           <Link href="/contact" className={s.supportLink}>
             <WorkspaceIcon kind="message" />
-            Get support ↗
+            Get support<GoOut />
           </Link>
           {session ? (
             <div className={s.identity}>
@@ -277,7 +280,7 @@ export function AccountFrame({
               <h2>Your workspace, ready when you are.</h2>
               <p>Log in to access your account.</p>
               <Link href="/login" className="primary">
-                Sign in to your workspace →
+                Sign in to your workspace<GoRight />
               </Link>
               <small>
                 New to yizelearn? <Link href="/signup">Create an account</Link>
@@ -300,8 +303,9 @@ export function AccountFrame({
               </p>
               <Link href={suggestedHref} className="primary">
                 {role === 'instructor' && path === '/dashboard/live'
-                  ? 'Open instructor live classes →'
-                  : `Open your ${roleWorkspaceName} workspace →`}
+                  ? 'Open instructor live classes'
+                  : `Open your ${roleWorkspaceName} workspace`}
+                <GoRight />
               </Link>
             </section>
           ) : (
@@ -313,60 +317,65 @@ export function AccountFrame({
     </div>
   );
 }
+/** What went wrong, in words a person can act on, with a matching icon and next step. */
+function explain(error: string, status?: number, code?: string) {
+  const offline = (typeof navigator !== 'undefined' && !navigator.onLine) || status === 0 || (status === undefined && /failed to fetch|network|unreachable|load failed/i.test(error));
+  if (offline) return {key: 'offline', title: 'We cannot reach yizelearn', text: 'Check your internet connection, then try again.', badge: SignalSlashIcon, retry: true};
+  if (status === 401) return {key: 'auth', title: 'Please log in again', text: 'Your session has ended. Log in to carry on where you left off.', badge: LockClosedIcon, login: true};
+  if (status === 403) return {key: 'denied', title: 'This page is for a different account', text: 'Your account does not have access to this area.', badge: NoSymbolIcon, home: true};
+  if (status === 404) return {key: 'missing', title: 'We could not find that', text: 'It may have moved or been removed.', badge: MagnifyingGlassIcon, home: true};
+  if (status === 429) return {key: 'busy', title: 'Slow down a moment', text: 'Too many requests in a short time. Wait a few seconds and try again.', badge: ClockIcon, retry: true};
+  if (status && status >= 500) return {key: 'server', title: 'Something went wrong on our side', text: 'We are looking into it. Try again in a moment.', badge: ExclamationTriangleIcon, retry: true, support: true, hint: `Error ${status}${code && code !== 'error' ? ` · ${code}` : ''}`};
+  return {key: 'other', title: 'That did not work', text: error || 'Something went wrong. Please try again.', badge: ExclamationTriangleIcon, retry: true, support: true, hint: status ? `Error ${status}${code && code !== 'error' ? ` · ${code}` : ''}` : undefined};
+}
+
+/**
+ * The loading, error and empty states for anything fetched from the API.
+ * Loading shows a shimmer shaped like the page (`shape`); errors say what happened and what to do next.
+ */
 export function ApiState({
   loading,
   error,
+  status,
+  code,
   reload,
+  shape,
 }: {
   loading?: boolean;
   error?: string;
+  status?: number;
+  code?: string;
   reload?: () => void;
+  shape?: SkeletonShape;
 }) {
-  if (!loading) {
+  if (loading) return <Skeleton shape={shape} />;
+  if (!error) {
     return (
-      <StateArt
-        compact
-        role={error ? 'alert' : 'status'}
-        art={error ? 'teacher-python' : 'learner-python-class'}
-        title={error ? 'We could not load this just yet' : 'Nothing here yet'}
-        actions={error ? (
-          <>
-            {reload && <button onClick={reload}>Try again</button>}
-            <Link href="/contact">Contact support ↗</Link>
-          </>
-        ) : undefined}
-      >
-        {error || 'Your information will show up here as soon as there is something to see.'}
+      <StateArt compact role="status" art="learner-python-class" title="Nothing here yet">
+        Your information will show up here as soon as there is something to see.
       </StateArt>
     );
   }
+  const e = explain(error, status, code);
   return (
-    <section className={s.state} role={error ? 'alert' : 'status'}>
-      <div className={`${s.stateIcon} ${loading ? s.spinner : ''}`}>
-        <WorkspaceIcon kind={error ? 'alert' : loading ? 'loading' : 'book'} />
-      </div>
-      <div>
-        <h2>
-          {error
-            ? 'We couldn’t load this just yet.'
-            : loading
-            ? 'Getting your workspace ready.'
-            : 'Nothing to show yet.'}
-        </h2>
-        <p>
-          {error ||
-            (loading
-              ? 'Fetching the latest information from yizelearn.'
-              : 'Your information will appear here when it is available.')}
-        </p>
-        {error && (
-          <div className={s.stateActions}>
-            {reload && <button onClick={reload}>Try again</button>}
-            <Link href="/contact">Contact support ↗</Link>
-          </div>
-        )}
-      </div>
-    </section>
+    <StateArt
+      compact
+      role="alert"
+      art={e.key === 'missing' ? 'learner-live-class' : 'teacher-python'}
+      badge={e.badge}
+      title={e.title}
+      hint={e.hint}
+      actions={
+        <>
+          {e.login && <Link href="/login">Log in<GoRight /></Link>}
+          {e.home && <Link href="/dashboard">Go to my dashboard<GoRight /></Link>}
+          {e.retry && reload && <button onClick={reload}><ArrowPathIcon className="glyph glyph-before" aria-hidden />Try again</button>}
+          {e.support && <Link href="/contact">Contact support<GoOut /></Link>}
+        </>
+      }
+    >
+      {e.text}
+    </StateArt>
   );
 }
 export function MoreResults({

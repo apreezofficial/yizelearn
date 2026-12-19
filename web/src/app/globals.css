@@ -216,3 +216,8 @@ progress::-webkit-progress-value{background:var(--blue700);border-radius:999px}
 progress::-moz-progress-bar{background:var(--blue700);border-radius:999px}
 .ticket-row{width:100%;max-width:700px;margin-bottom:10px;text-align:left;justify-items:start;font:inherit;color:inherit;cursor:pointer}
 .ticket-row[aria-pressed=true]{border-color:var(--blue700);background:var(--blue50)}
+
+/* Inline icons that replace the text arrows and plus signs in links and buttons */
+.glyph { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex: none; }
+.glyph-after { margin-left: 0.35em; }
+.glyph-before { margin-right: 0.35em; }

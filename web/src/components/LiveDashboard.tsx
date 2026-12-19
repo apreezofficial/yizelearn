@@ -1,4 +1,5 @@
 'use client';
+import {GoOut, GoRight} from '@/components/Glyph';
 import {formatDate, formatDateTime, words} from '@/lib/format';
 import Link from 'next/link';
 import {useState} from 'react';
@@ -16,14 +17,14 @@ import {PrivacyControls} from './PrivacyControls';
 
 export function LiveHome() {
  const q=useApi<HomeFeed>('/me/home');
- return <AccountFrame title={q.data ? `Hi, ${q.data.greetingName}`:'Your learning'}>{!q.data?<ApiState {...q}/>:<>
+ return <AccountFrame title={q.data ? `Hi, ${q.data.greetingName}`:'Your learning'}>{!q.data?<ApiState {...q} shape="stats" />:<>
  <Link className={ws.btnLink} href="/dashboard/notifications">Notifications ({q.data.unreadNotifications})</Link>
- <h2>Continue learning</h2>{q.data.continueLearning?<section className={s.progressCard}><h3>{q.data.continueLearning.courseTitle}</h3><p>{q.data.continueLearning.lessonTitle}</p><progress max="100" value={q.data.continueLearning.progressPct}/><p>{q.data.continueLearning.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${q.data.continueLearning.enrollmentId}`}>Resume course →</Link></section>:<p>No courses in progress. <Link className={ws.btnCompact} href="/courses">Find a course →</Link></p>}
+ <h2>Continue learning</h2>{q.data.continueLearning?<section className={s.progressCard}><h3>{q.data.continueLearning.courseTitle}</h3><p>{q.data.continueLearning.lessonTitle}</p><progress max="100" value={q.data.continueLearning.progressPct}/><p>{q.data.continueLearning.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${q.data.continueLearning.enrollmentId}`}>Resume course<GoRight /></Link></section>:<p>No courses in progress. <Link className={ws.btnCompact} href="/courses">Find a course<GoRight /></Link></p>}
  <h2>Recommended for you</h2><div className={grid.courseGrid}>{q.data.recommended.map(c=><CourseCard key={c.id} course={toCourse(c)}/>)}</div>{!q.data.recommended.length&&<p>No recommendations available yet.</p>}</>}</AccountFrame>
 }
 export function LiveEnrollments() {
  const q=usePagedApi<Enrollment>('/me/enrollments?limit=20');
- return <AccountFrame title="My courses">{!q.data?<ApiState {...q}/>:<><div className={grid.courseGrid}>{q.items.map(e=><section className={s.progressCard} key={e.id}><h2>{e.course.title}</h2><p>{words(e.status)} · {e.completedLessons} of {e.totalLessons} lessons</p><progress max="100" value={e.progressPct}/><p>{e.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${e.id}`}>Open course →</Link></section>)}</div>{!q.items.length&&<p>You have not enrolled in a course yet. <Link className={ws.btnCompact} href="/courses">Browse courses →</Link></p>}<MoreResults {...q}/></>}</AccountFrame>
+ return <AccountFrame title="My courses">{!q.data?<ApiState {...q} shape="cards" />:<><div className={grid.courseGrid}>{q.items.map(e=><section className={s.progressCard} key={e.id}><h2>{e.course.title}</h2><p>{words(e.status)} · {e.completedLessons} of {e.totalLessons} lessons</p><progress max="100" value={e.progressPct}/><p>{e.progressPct}% complete</p><Link className={ws.btnLink} href={`/dashboard/courses/${e.id}`}>Open course<GoRight /></Link></section>)}</div>{!q.items.length&&<p>You have not enrolled in a course yet. <Link className={ws.btnCompact} href="/courses">Browse courses<GoRight /></Link></p>}<MoreResults {...q}/></>}</AccountFrame>
 }
 export function LiveProfile() {
   const q = useApi<Me>('/me');
@@ -71,7 +72,7 @@ export function LiveProfile() {
       allowAnyRole
     >
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="form" />
       ) : (
         <div className={s.profileStack}>
           <section className={s.profileCard}>
@@ -90,13 +91,13 @@ export function LiveProfile() {
             {q.data.role === 'instructor' && (
               <div className={s.profileLinks}>
                 <Link className={ws.btnLink} href="/instructor/profile">
-                  Edit teaching profile →
+                  Edit teaching profile<GoRight />
                 </Link>
                 <Link
                   className={ws.btnLink}
                   href={`/instructors/${encodeURIComponent(q.data.id)}`}
                 >
-                  View public profile ↗
+                  View public profile<GoOut />
                 </Link>
               </div>
             )}
@@ -153,7 +154,7 @@ export function LiveProfile() {
               )}
             </div>
             {!prefs.data ? (
-              <ApiState {...prefs} />
+              <ApiState {...prefs} shape="form" />
             ) : (
               <div className={s.prefGrid}>
                 {prefs.data.items.map(p => {
