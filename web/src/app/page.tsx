@@ -1,4 +1,5 @@
 import { StateArt } from '@/components/StateArt';
+import { PathsCard } from '@/components/PathsCard';
 import {PageSchema} from '@/components/StructuredData';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -197,12 +198,7 @@ export default function Home() {
             <Categories />
           </Suspense>
         </ScrollWords>
-        <section style={{maxWidth: 1160, margin: '0 auto', padding: '64px 24px'}}>
-          <p className={s.topicIntro}>A starting point for your next skill</p>
-          <h2>Find a learning path that fits your goal.</h2>
-          <p>Explore practical roadmaps for coding, creative work and everyday career skills.</p>
-          <Link href="/learn">Explore skill learning paths →</Link>
-        </section>
+        <PathsCard />
         <Faq />
         <SwitchCta />
       </main>
