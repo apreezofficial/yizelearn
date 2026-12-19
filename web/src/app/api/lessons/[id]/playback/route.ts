@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {isUuid} from '@/lib/api';
 import type {Playback} from '@/lib/api-contract';
-const BASE = process.env.API_URL ?? 'https://16-170-53-222.sslip.io';
+const BASE = process.env.API_URL ?? 'https://api.yizelearn.com';
 /** Set the API's short-lived media cookies on this origin so the /yz HLS proxy can forward them. */
 export async function GET(request: Request, {params}: {params: Promise<{id:string}>}) {
  const {id}=await params;
