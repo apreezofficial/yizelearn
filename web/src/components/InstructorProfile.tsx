@@ -1,4 +1,5 @@
 'use client';
+import {GoOut} from '@/components/Glyph';
 import Link from 'next/link';
 import { useState } from 'react';
 import { apiRequest, useSession } from '@/lib/session';
@@ -27,7 +28,7 @@ export function InstructorProfile() {
   return (
     <AccountFrame area="instructor" title="Teaching profile">
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="form" />
       ) : (
         <div className={s.profilePage}>
           <section className={s.profileCard}>
@@ -58,7 +59,7 @@ export function InstructorProfile() {
                   className={ws.btnLink}
                   href={`/instructors/${encodeURIComponent(session.user.id)}`}
                 >
-                  View public profile ↗
+                  View public profile<GoOut />
                 </Link>
               )}
             </div>

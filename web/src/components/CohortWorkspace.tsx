@@ -1,4 +1,5 @@
 'use client';
+import {GoBack} from '@/components/Glyph';
 import {words} from '@/lib/format';
 import {CustomSelect} from './CustomSelect';
 import {CustomDateSelect} from './DateTimeSelect';
@@ -184,7 +185,7 @@ function CohortDetail({ id, root }: { id: string; root: string }) {
   return (
     <>
       <div style={{ marginBottom: 18 }}>
-        <Link className={s.backBtn} href={root}>← All cohorts</Link>
+        <Link className={s.backBtn} href={root}><GoBack />All cohorts</Link>
       </div>
       {!q.data ? (
         <ApiState {...q} />

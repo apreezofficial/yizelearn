@@ -1,5 +1,6 @@
 'use client';
 
+import {GoBack, GoOut, GoRight} from '@/components/Glyph';
 import Link from 'next/link';
 import { useApi, usePagedApi } from '@/lib/use-api';
 import type { CourseCard as ApiCourseCard } from '@/lib/api-contract';
@@ -48,7 +49,7 @@ export function PublicInstructorPage({ id }: { id: string }) {
     <main style={{ flex: 1, maxWidth: 1120, width: '100%', margin: '0 auto', padding: '40px 24px 72px' }}>
         <div style={{ marginBottom: 20 }}>
           <Link className={ws.backBtn} href="/courses">
-            ← Back to courses
+            <GoBack />Back to courses
           </Link>
         </div>
 
@@ -59,7 +60,7 @@ export function PublicInstructorPage({ id }: { id: string }) {
             <strong>Instructor profile unavailable</strong>
             <p>{profile.error || 'We could not find this instructor profile.'}</p>
             <Link className={ws.btnLink} href="/courses">
-              Browse all courses →
+              Browse all courses<GoRight />
             </Link>
           </div>
         ) : (
@@ -157,7 +158,7 @@ export function PublicInstructorPage({ id }: { id: string }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Website ↗
+                      Website<GoOut />
                     </a>
                   )}
                   {profile.data.links.map(link => {
@@ -170,7 +171,7 @@ export function PublicInstructorPage({ id }: { id: string }) {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {link.label} ↗
+                        {link.label}<GoOut />
                       </a>
                     ) : null;
                   })}

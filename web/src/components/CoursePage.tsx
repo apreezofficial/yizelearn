@@ -1,5 +1,6 @@
 'use client';
 
+import {GoRight} from '@/components/Glyph';
 import {formatDate, languageName} from '@/lib/format';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -157,7 +158,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
             <PersonAvatar name={c.instructor} src={d.instructorAvatar} className={s.instAvatar} />
             <div><b>{c.instructorId ? <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`}>{c.instructor}</Link> : c.instructor}</b><span>{c.category} instructor</span>
               <p className={s.p}>{d.bio}</p>
-              {c.instructorId && <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`} className={s.prev} style={{display: 'inline-flex', alignItems: 'center', marginTop: 6}}>View instructor profile →</Link>}</div>
+              {c.instructorId && <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`} className={s.prev} style={{display: 'inline-flex', alignItems: 'center', marginTop: 6}}>View instructor profile<GoRight /></Link>}</div>
           </div>
         </section>
       </div>

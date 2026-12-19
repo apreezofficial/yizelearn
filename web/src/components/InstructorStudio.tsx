@@ -1,4 +1,5 @@
 'use client';
+import {GoBack, GoRight} from '@/components/Glyph';
 import {words} from '@/lib/format';
 import Link from 'next/link';
 import {CustomSelect} from './CustomSelect';
@@ -83,7 +84,7 @@ export function InstructorStudio({
             className={s.quiet}
             onClick={() => move('publish')}
           >
-            Check readiness →
+            Check readiness<GoRight />
           </button>
         )}
       </section>
@@ -113,7 +114,7 @@ export function InstructorStudio({
             className="primary"
             onClick={() => move(setupSteps[index + 1].key)}
           >
-            Next step →
+            Next step<GoRight />
           </button>
         )}
       </div>
@@ -201,7 +202,7 @@ export function InstructorStudio({
           disabled={index === 0}
           onClick={() => move(setupSteps[index - 1].key)}
         >
-          ← Previous step
+          <GoBack />Previous step
         </button>
         <span>
           Step {index + 1} of {setupSteps.length}
@@ -212,7 +213,7 @@ export function InstructorStudio({
             className="primary"
             onClick={() => move(setupSteps[index + 1].key)}
           >
-            Continue to {setupSteps[index + 1].title.toLowerCase()} →
+            Continue to {setupSteps[index + 1].title.toLowerCase()}<GoRight />
           </button>
         )}
       </footer>
@@ -944,7 +945,7 @@ function PricingPanel({ courseId }: { courseId: string }) {
     <section>
       <h2>Pricing and promotions</h2>
       {!q.data ? (
-        <ApiState {...q} />
+        <ApiState {...q} shape="form" />
       ) : (
         <PricingForm
           key={JSON.stringify(q.data)}
@@ -1169,7 +1170,7 @@ function Publishing({
           </ul>
           {isPublished ? (
             <Link className={ws.btnLink} href="/instructor/courses">
-              ← Back to my courses
+              <GoBack />Back to my courses
             </Link>
           ) : (
             <button
