@@ -1,0 +1,25 @@
+/* Illustrated empty, error and not-found messages */
+.box { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); align-items: center; gap: 32px; max-width: 880px; margin: 24px auto; padding: 28px 36px; border-radius: 28px; border: 1px solid var(--sand-line); background: var(--surface); animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.art { position: relative; display: grid; place-items: center; padding: 18px; border-radius: 22px; background: linear-gradient(160deg, #DCE9F9 0%, #EEF4FC 70%); overflow: hidden; }
+.art img { position: relative; z-index: 1; display: block; width: 100%; max-width: 250px; height: auto; animation: float 5s ease-in-out infinite; }
+.blob { position: absolute; border-radius: 50%; opacity: 0.55; animation: drift 9s ease-in-out infinite; }
+.b1 { width: 90px; height: 90px; right: -18px; top: -18px; background: #F2C56B; }
+.b2 { width: 60px; height: 60px; left: -14px; bottom: -14px; background: #9DC0EC; animation-delay: -4s; }
+.copy h3 { margin: 0 0 8px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.copy p { margin: 0; max-width: 460px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 20px; }
+.actions a, .actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 14px; border: 1px solid var(--sand-line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; transition: transform 0.12s, border-color 0.15s, filter 0.15s; }
+.actions svg { width: 18px; height: 18px; flex: none; }
+.actions a, .actions button { white-space: nowrap; }
+.actions a:first-child, .actions button:first-child { border-color: transparent; background: var(--sky); color: var(--on-sky); }
+.actions a:hover, .actions button:hover { border-color: var(--sky); filter: brightness(1.04); }
+.actions a:active, .actions button:active { transform: scale(0.985); }
+.compact { grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 22px; padding: 18px 22px; margin: 16px 0; border-radius: 22px; }
+.compact .copy h3 { font-size: 20px; }
+.compact .copy p { font-size: 15px; }
+.compact .art { padding: 10px; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, 8px); } }
+@media (max-width: 720px) { .box, .compact { grid-template-columns: minmax(0, 1fr); text-align: center; padding: 22px; gap: 20px; } .art img { max-width: 200px; } .copy p { margin: 0 auto; } .actions { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .box, .art img, .blob { animation: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
