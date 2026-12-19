@@ -1,14 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, Animated, Easing, FlatList, Image, Pressable, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType, type NativeScrollEvent, type NativeSyntheticEvent} from 'react-native';
 import {colors, fonts, radius, type} from '../../theme/tokens';
+import {scenes} from '../../data/characters';
 
 type Slide = {key: string; title: string; body: string; image: ImageSourcePropType};
 const slides: Slide[] = [
-  {key: 'pace', title: 'Learn at your own pace', body: 'Get lifetime access to the courses you buy, anytime, any day.', image: require('../../assets/onboarding/learn.jpg')},
-  {key: 'live', title: 'Take live courses', body: 'Join live classes with your instructor and learn together with others.', image: require('../../assets/onboarding/live.jpg')},
-  {key: 'skills', title: 'Gain real-life skills', body: 'Practical lessons you can put to work straight away.', image: require('../../assets/onboarding/skills.jpg')},
+  {key: 'pace', title: 'Learn at your own pace', body: 'Get lifetime access to the courses you buy, anytime, any day.', image: scenes.learnerPythonClass},
+  {key: 'live', title: 'Take live courses', body: 'Join live classes with your instructor and learn together with others.', image: scenes.learnerLiveClass},
+  {key: 'skills', title: 'Gain real-life skills', body: 'Practical lessons you can put to work straight away.', image: scenes.teacherPython},
 ];
-const ART_RATIO = 1024 / 1536; // the illustrations' own aspect ratio
+const ART_RATIO = 1.08; // a little taller than wide, so the scenes sit with room around them
 
 // The slider loops: a copy of the last slide sits before the first and a copy of the first after the last.
 // When a swipe lands on a copy, the list jumps without animation to the real slide, so it never ends.
@@ -26,7 +27,9 @@ export function OnboardingScreen({onBrowse, onLogin}: {onBrowse: () => void; onL
   const position = useRef(1);
   const dragging = useRef(false);
   const lastTouch = useRef(0);
-  const artWidth = Math.min(width - 40, 420);
+  // Room above the pager: the top gap, the title and two lines of text, and the footer with the buttons.
+  const topGap = height * 0.08;
+  const artWidth = Math.max(180, Math.min(width - 40, 420, (height - topGap - 36 - 110 - 210) / ART_RATIO));
 
   // Follow the system setting live, so turning animations off stops the loops straight away.
   useEffect(() => {
@@ -83,8 +86,8 @@ export function OnboardingScreen({onBrowse, onLogin}: {onBrowse: () => void; onL
       onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.x)}
       renderItem={({item, index: v}) => {
         const r = range(v);
-        return <View style={[styles.slide, {width, paddingTop: height * 0.16}]}>
-          {/* The illustrations have a white background, so they sit on a matching card. */}
+        return <View style={[styles.slide, {width, paddingTop: topGap}]}>
+          {/* The characters are transparent, so they sit on a light card that stays light in dark mode too. */}
           {/* Outer view floats on the native driver; inner card follows the swipe on the JS driver. */}
           <Animated.View style={{transform: [{translateY: float.interpolate({inputRange: [0, 1], outputRange: [0, -10]})}]}}>
           <Animated.View style={[styles.card, {width: artWidth, height: artWidth * ART_RATIO,
@@ -93,7 +96,7 @@ export function OnboardingScreen({onBrowse, onLogin}: {onBrowse: () => void; onL
               {translateX: scrollX.interpolate({inputRange: r, outputRange: [width * 0.45, 0, -width * 0.45], extrapolate: 'clamp'})},
               {scale: scrollX.interpolate({inputRange: r, outputRange: [0.82, 1, 0.82], extrapolate: 'clamp'})},
             ]}]}>
-            <Image source={item.image} resizeMode="cover" accessibilityIgnoresInvertColors style={styles.art} />
+            <Image source={item.image} resizeMode="contain" accessibilityIgnoresInvertColors style={styles.art} />
           </Animated.View>
           </Animated.View>
           <Animated.View style={[styles.copy, {
@@ -133,7 +136,7 @@ const styles = StyleSheet.create({
   glowTop: {width: 280, height: 280, top: -90, right: -110},
   glowBottom: {width: 340, height: 340, bottom: 90, left: -190},
   slide: {flex: 1, alignItems: 'center'},
-  card: {borderRadius: 28, backgroundColor: colors.white, overflow: 'hidden', elevation: 10, shadowColor: colors.blue900, shadowOpacity: 0.22, shadowRadius: 24, shadowOffset: {width: 0, height: 12}},
+  card: {borderRadius: 28, padding: 18, backgroundColor: '#EEF4FC', overflow: 'hidden', elevation: 10, shadowColor: colors.blue900, shadowOpacity: 0.22, shadowRadius: 24, shadowOffset: {width: 0, height: 12}},
   art: {width: '100%', height: '100%'},
   copy: {alignItems: 'center', paddingHorizontal: 32, marginTop: 36},
   title: {fontSize: type.title, color: colors.onSky, fontFamily: fonts.display, textAlign: 'center', marginBottom: 10},

@@ -9,6 +9,7 @@ import {EmptyState} from '../../components/States';
 import type {UiReview} from '../../api/mappers';
 import {formatDuration, formatNumber} from '../../data/catalog';
 import {colors, fonts, motion, radius, spacing, type} from '../../theme/tokens';
+import {PersonAvatar} from '../../components/PersonAvatar';
 
 type Props = {course: Course; modules: Module[]; reviews: UiReview[]; breakdown: number[]; loading?: boolean; saved: boolean; onBack: () => void; onToggleSave: () => void; onPreview: (lesson: Lesson) => void; onEnrol: () => void};
 const tabs = ['Overview', 'Curriculum', 'Reviews'] as const;
@@ -31,7 +32,6 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
   const hero = useRef(new Animated.Value(0)).current;
   const scroll = useRef<ScrollViewInstance>(null);
   const tabsY = useRef(0);
-  const initials = (course.instructorName || '?').split(' ').map(p => p[0]).join('').slice(0, 2);
   const lessons = modules.reduce((n, m) => n + m.lessons.length, 0);
 
   // Hero shapes settle into place when the page opens.
@@ -72,7 +72,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
       <View style={styles.head}>
         <Text style={[font, styles.title]}>{course.title}</Text>
         <Rating value={course.rating} count={course.ratingsCount} />
-        <View style={styles.instructor}><View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View><Text style={[font, styles.instructorName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.durationMinutes ? formatDuration(course.durationMinutes) + ' · ' : ''}{course.lessonsCount} lessons</Text></View>
+        <View style={styles.instructor}><PersonAvatar name={course.instructorName || '?'} size={36} /><Text style={[font, styles.instructorName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.durationMinutes ? formatDuration(course.durationMinutes) + ' · ' : ''}{course.lessonsCount} lessons</Text></View>
       </View>
 
       <View style={styles.tabsWrap} onLayout={e => { tabsY.current = e.nativeEvent.layout.y; }}>
@@ -96,7 +96,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
           <Text style={[styles.heading, styles.gap, font]}>About this course</Text>
           <Text style={[font, styles.about]}>{course.summary}</Text>
           <Text style={[styles.heading, styles.gap, font]}>Your instructor</Text>
-          <View style={styles.teacher}><View style={[styles.avatar, styles.avatarLarge]}><Text style={[styles.avatarText, styles.avatarTextLarge, font]}>{initials}</Text></View><View style={styles.teacherCopy}><Text style={[font, styles.teacherName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.category} instructor · {formatNumber(course.ratingsCount)} learners</Text></View></View>
+          <View style={styles.teacher}><PersonAvatar name={course.instructorName || '?'} size={56} /><View style={styles.teacherCopy}><Text style={[font, styles.teacherName]}>{course.instructorName}</Text><Text style={[font, styles.facts]}>{course.category} instructor · {formatNumber(course.ratingsCount)} learners</Text></View></View>
         </>}
         {tab === 'Curriculum' && <>
           <Text style={[font, styles.summary]}>{loading && !modules.length ? 'Loading the curriculum…' : `${modules.length} modules · ${lessons} lessons · ${formatDuration(course.durationMinutes)}`}</Text>

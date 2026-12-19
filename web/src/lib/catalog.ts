@@ -43,7 +43,7 @@ export async function getCourseView(id: string): Promise<CourseView | null> {
     const course = {...toCourse(d), hours: Math.round((cur?.durationMin ?? d.durationMin ?? 0) / 60 * 10) / 10};
     const detail: Detail = {
       unavailable: [!cur ? 'Course curriculum' : '', !rev ? 'Reviews' : '', !sim ? 'Related courses' : ''].filter(Boolean),
-      language: d.language, hasCertificate: d.hasCertificate, publishedAt: d.publishedAt, sub: d.subtitle ?? '', learn: d.learnPoints, needs: [], about: paragraphs(d.about), bio: d.instructor.headline ?? '',
+      language: d.language, hasCertificate: d.hasCertificate, publishedAt: d.publishedAt, sub: d.subtitle ?? '', learn: d.learnPoints, needs: [], about: paragraphs(d.about), bio: d.instructor.headline ?? '', instructorAvatar: d.instructor.avatarUrl,
       modules: (cur?.modules ?? []).map(m => ({title: m.title, lectures: m.lessons.map(l => ({id: l.id, locked: l.locked, title: l.title, minutes: l.durationMin ?? 0, preview: l.isPreview}))})),
       reviews: rev ? {avg: rev.summary.ratingAvg, count: rev.summary.ratingCount, items: rev.data.map(r => ({id: r.id, rating: r.rating, comment: r.comment, author: r.author.fullName, date: r.createdAt}))} : undefined,
     };

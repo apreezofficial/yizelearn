@@ -6,6 +6,8 @@ import {ApiProblem, apiRequest, useSession} from '@/lib/session';
 import {useApi, usePagedApi} from '@/lib/use-api';
 import type {Enrollment, JoinInfo} from '@/lib/api-contract';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
+import {scene} from '@/lib/characters';
+import Image from 'next/image';
 import s from './DashboardPage.module.css';
 
 type LiveSession = {id: string; courseId: string | null; title: string; provider: 'zoom' | 'bbb'; status: 'scheduled' | 'live' | 'ended' | 'cancelled'; startsAt: string; durationMin: number; capacity: number; bookedCount: number; seatsLeft: number; instructor: {fullName: string}; myBooking: {id: string; status: string} | null};
@@ -97,7 +99,7 @@ export function LearnerLive() {
         {(b.status === 'booked' || b.status === 'attended') && !over(b.session) && <JoinClass path={`/me/bookings/${b.id}/join`} session={b.session} label="Join class" />}
         {b.canCancel && <button disabled={a.busy} onClick={() => cancel(b.id)}>Cancel booking</button>}
       </section>)}
-      {!bookings.items.length && <p>You have not booked a class yet.</p>}
+      {!bookings.items.length && <div className={s.emptyScene}><Image src={scene('learner-live-class')} alt="" width={300} height={245} /><p>You have not booked a class yet.</p></div>}
       <MoreResults {...bookings} />
     </>}
     {a.error && <p role="alert">{a.error}</p>}
