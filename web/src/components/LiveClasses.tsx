@@ -10,6 +10,8 @@ import type {Enrollment, EmbedInfo, JoinInfo} from '@/lib/api-contract';
 import {AccountFrame, ApiState, MoreResults} from './AccountFrame';
 import {SlideDrawer} from './SlideDrawer';
 import ZegoRoom from './ZegoRoom';
+import Image from 'next/image';
+import {scene} from '@/lib/characters';
 import s from './DashboardPage.module.css';
 import ws from './Workspace.module.css';
 
@@ -117,7 +119,7 @@ export function LearnerLive() {
         {(b.status === 'booked' || b.status === 'attended') && !over(b.session) && <JoinClass path={`/me/bookings/${b.id}/join`} session={b.session} label="Join class" />}
         {b.canCancel && <button disabled={a.busy} onClick={() => cancel(b.id)}>Cancel booking</button>}
       </section>)}
-      {!bookings.items.length && <p>You have not booked a class yet.</p>}
+      {!bookings.items.length && <div className={s.emptyScene}><Image src={scene('learner-live-class')} alt="" width={300} height={245} /><p>You have not booked a class yet.</p></div>}
       <MoreResults {...bookings} />
     </>}
     {a.error && <p role="alert">{a.error}</p>}

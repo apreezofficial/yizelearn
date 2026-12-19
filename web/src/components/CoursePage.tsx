@@ -13,6 +13,7 @@ import {totalLectures, totalMinutes, type Detail} from '@/lib/courseDetail';
 import {CourseCard, Heart, iconFor, useWish} from './CourseCard';
 import {EnrollButton} from './LiveCommerce';
 import {CoursePreviewPlayer} from './CoursePreviewPlayer';
+import {PersonAvatar} from './PersonAvatar';
 import s from './CoursePage.module.css';
 
 const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
@@ -153,7 +154,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
         <section id="instructor">
           <h2>Instructor</h2>
           <div className={s.inst}>
-            <i>{c.instructor.split(' ').map(n => n[0]).join('').slice(0, 2)}</i>
+            <PersonAvatar name={c.instructor} src={d.instructorAvatar} className={s.instAvatar} />
             <div><b>{c.instructorId ? <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`}>{c.instructor}</Link> : c.instructor}</b><span>{c.category} instructor</span>
               <p className={s.p}>{d.bio}</p>
               {c.instructorId && <Link href={`/instructors/${encodeURIComponent(c.instructorId)}`} className={s.prev} style={{display: 'inline-flex', alignItems: 'center', marginTop: 6}}>View instructor profile →</Link>}</div>

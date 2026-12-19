@@ -6,6 +6,7 @@ import {SearchField, TabBarSpacer} from '../../components/Catalog';
 import {EmptyState} from '../../components/States';
 import {Icon} from '../../components/Icon';
 import {colors, fonts, spacing, type} from '../../theme/tokens';
+import {PersonAvatar} from '../../components/PersonAvatar';
 
 const font = {fontFamily: fonts.family};
 
@@ -99,9 +100,7 @@ function Row({conversation, onPress}: {conversation: ConversationApi; onPress: (
       style={({pressed}) => [styles.row, pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={`${conversation.counterpart.fullName}${conversation.unread ? ', unread' : ''}`}>
-      <View style={styles.avatar}>
-        <Text style={[font, styles.avatarText]}>{conversation.counterpart.initials || '?'}</Text>
-      </View>
+      <PersonAvatar name={conversation.counterpart.fullName} size={48} />
       <View style={styles.copy}>
         <View style={styles.nameRow}>
           <Text style={[font, styles.name, conversation.unread && styles.bold]} numberOfLines={1}>
@@ -132,8 +131,6 @@ const styles = StyleSheet.create({
   list: {paddingHorizontal: spacing.screen, paddingBottom: 24},
   row: {flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, borderBottomWidth: 1, borderBottomColor: colors.line},
   pressed: {opacity: 0.7},
-  avatar: {width: 48, height: 48, borderRadius: 24, backgroundColor: colors.blue100, alignItems: 'center', justifyContent: 'center'},
-  avatarText: {fontSize: type.caption, color: colors.blue900, fontFamily: fonts.bold},
   copy: {flex: 1},
   nameRow: {flexDirection: 'row', alignItems: 'center', gap: 5},
   name: {flexShrink: 1, fontSize: type.label, color: colors.ink, fontFamily: fonts.semibold},

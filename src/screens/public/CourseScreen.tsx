@@ -13,6 +13,7 @@ import type {UiReview} from '../../api/mappers';
 import {formatDuration, formatNumber} from '../../data/catalog';
 import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {colors, fonts, motion, radius, spacing, type} from '../../theme/tokens';
+import {PersonAvatar} from '../../components/PersonAvatar';
 
 type Props = {course: Course; modules: Module[]; reviews: UiReview[]; breakdown: number[]; loading?: boolean; saved: boolean; enrolled?: boolean; onRefresh?: () => Promise<unknown> | void; onBack: () => void; onToggleSave: () => void; onPreview: (lesson: Lesson) => void; onEnrol: () => void; onSelectCourse?: (course: Course) => void};
 const tabs = ['Overview', 'Curriculum', 'Reviews'] as const;
@@ -42,7 +43,6 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
   const content = useRef(new Animated.Value(1)).current;
   const scroll = useRef<ScrollViewInstance>(null);
   const tabsY = useRef(0);
-  const initials = (course.instructorName || '?').split(' ').map(p => p[0]).join('').slice(0, 2);
   const lessons = modules.reduce((n, m) => n + m.lessons.length, 0);
   const previewLessons = modules.flatMap(m => m.lessons).filter(l => l.preview);
   const openPreview = (lesson: Lesson) => {
@@ -96,7 +96,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
           style={({pressed}) => [styles.instructor, pressed && {opacity: 0.75}]}
           accessibilityRole="button"
           accessibilityLabel={`View ${course.instructorName}'s instructor profile`}>
-          <View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View>
+          <PersonAvatar name={course.instructorName || '?'} size={36} />
           <Text style={[font, styles.instructorName]}>{course.instructorName}</Text>
           <Text style={[font, styles.facts]}>{course.durationMinutes ? formatDuration(course.durationMinutes) + ' · ' : ''}{course.lessonsCount} lessons</Text>
         </Pressable>
@@ -143,9 +143,7 @@ export function CourseScreen({course, modules, reviews, breakdown, loading, save
             style={({pressed}) => [styles.teacher, pressed && {opacity: 0.8}]}
             accessibilityRole="button"
             accessibilityLabel={`View ${course.instructorName}'s instructor profile`}>
-            <View style={[styles.avatar, styles.avatarLarge]}>
-              <Text style={[styles.avatarText, styles.avatarTextLarge, font]}>{initials}</Text>
-            </View>
+            <PersonAvatar name={course.instructorName || '?'} size={56} />
             <View style={styles.teacherCopy}>
               <Text style={[font, styles.teacherName]}>{course.instructorName}</Text>
               <Text style={[font, styles.facts]}>{course.category} instructor · Tap to view profile →</Text>

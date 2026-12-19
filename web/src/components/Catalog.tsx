@@ -5,6 +5,8 @@ import {useRouter, useSearchParams} from 'next/navigation';
 import {useRef, useState, useTransition} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowLeft01Icon, ArrowRight01Icon, GridViewIcon, Search01Icon} from '@/components/SolidIcon';
+import {scene} from '@/lib/characters';
+import Image from 'next/image';
 import {type Course} from '@/lib/courses';
 import type {CatalogCategory} from '@/lib/catalog';
 import {CourseCard, iconFor} from './CourseCard';
@@ -88,13 +90,13 @@ function CatalogView({courses, categories}: Data) {
     <div className={s.refreshBar}><button className={s.refreshButton} disabled={refreshing} onClick={() => startRefresh(() => router.refresh())}>{refreshing ? 'Refreshing courses…' : 'Refresh courses'}</button><span role="status">{refreshing ? 'Checking the latest catalogue…' : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'} available`}</span></div>
     <div className={s.content}>
       {browsing ? <>
-        {!courses.length && <div className={s.empty}><h1>No courses published yet</h1><p>Please check back soon.</p></div>}{popular.length > 0 && <Row title="Popular right now" sub="The courses learners start most" items={popular} />}
+        {!courses.length && <div className={s.empty}><Image className={s.emptyArt} src={scene('learner-python-class')} alt="" width={300} height={248} /><h1>No courses published yet</h1><p>Please check back soon.</p></div>}{popular.length > 0 && <Row title="Popular right now" sub="The courses learners start most" items={popular} />}
         {fresh.length > 0 && <Row title="New this month" sub="Fresh courses from our instructors" items={fresh} />}
         {categories.map(c => <Row key={c.name} title={c.name} sub={c.topics.length ? c.topics.slice(0, 4).join(', ') + ' and more' : `${c.count} ${c.count === 1 ? 'course' : 'courses'}`} items={courses.filter(x => x.category === c.name)} onMore={() => { setTab(c.name); window.scrollTo({top: 0, behavior: 'smooth'}); }} />)}
       </> : <section className={s.results}>
         <div className={s.rowHead}><div><h2>{tab === 'All' ? 'Search results' : tab}</h2><p>{filtered.length} {filtered.length === 1 ? 'course' : 'courses'}{topicsOf ? ` · ${topicsOf.slice(0, 5).join(', ')}` : ''}</p></div></div>
         {filtered.length ? <div className={s.grid}>{filtered.map(c => <CourseCard key={c.id} course={c} />)}</div>
-          : <div className={s.empty}><b>No courses match yet</b><p>Try another word, or clear the filters.</p><button onClick={() => { setQ(''); setLevel(levels[0]); setPrice(0); setTab('All'); }}>Clear filters</button></div>}
+          : <div className={s.empty}><Image className={s.emptyArt} src={scene('learner-live-class')} alt="" width={300} height={245} /><b>No courses match yet</b><p>Try another word, or clear the filters.</p><button onClick={() => { setQ(''); setLevel(levels[0]); setPrice(0); setTab('All'); }}>Clear filters</button></div>}
       </section>}
     </div>
   </div>;

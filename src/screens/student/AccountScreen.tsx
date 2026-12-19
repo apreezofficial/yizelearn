@@ -4,6 +4,7 @@ import {TabBarSpacer} from '../../components/Catalog';
 import {Icon} from '../../components/Icon';
 import {learner} from '../../data/learning';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
+import {PersonAvatar} from '../../components/PersonAvatar';
 
 const font = {fontFamily: fonts.family};
 
@@ -18,7 +19,6 @@ type Props = {
 };
 
 export function AccountScreen({onGrades, onCertificates, onNotifications, onHelp, onSoon, onLogout, onReport}: Props) {
-  const initials = learner.fullName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   // Grades and certificates are shown in the design's list order; the rest open sections not built yet.
   const rows: {label: string; onPress: () => void}[] = [
     {label: 'Profile', onPress: () => onSoon('Profile')},
@@ -35,7 +35,7 @@ export function AccountScreen({onGrades, onCertificates, onNotifications, onHelp
     <Text style={[font, styles.title]}>Account</Text>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.profile}>
-        <View style={styles.avatar}><Text style={[font, styles.avatarText]}>{initials}</Text></View>
+        <PersonAvatar name={learner.fullName} size={64} />
         <View style={styles.profileCopy}>
           <Text style={[font, styles.name]}>{learner.fullName}</Text>
           <Text style={[font, styles.role]}>Learner</Text>
@@ -63,8 +63,6 @@ const styles = StyleSheet.create({
   title: {fontSize: type.display, color: colors.ink, fontFamily: fonts.display, paddingHorizontal: spacing.screen, marginBottom: 12},
   content: {paddingHorizontal: spacing.screen, paddingBottom: 28},
   profile: {flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, marginBottom: 6},
-  avatar: {width: 64, height: 64, borderRadius: 32, backgroundColor: colors.blue100, alignItems: 'center', justifyContent: 'center'},
-  avatarText: {fontSize: type.subheading, color: colors.blue900, fontFamily: fonts.bold},
   profileCopy: {flex: 1},
   name: {fontSize: type.subheading, color: colors.ink, fontFamily: fonts.bold},
   role: {fontSize: type.small, color: colors.muted, marginTop: 3},

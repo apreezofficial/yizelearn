@@ -12,6 +12,7 @@ import {
 import { Logo } from './Logo';
 import { LogoutButton } from './LogoutButton';
 import { WorkspaceIcon } from './WorkspaceIcon';
+import {PersonAvatar} from './PersonAvatar';
 import s from './Workspace.module.css';
 const descriptions = {
   learner: 'A little progress today. A new possibility tomorrow.',
@@ -78,12 +79,6 @@ export function AccountFrame({
       trigger?.focus();
     };
   }, [menu]);
-  const initials = session?.user.fullName
-    .split(/\s+/)
-    .map(n => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
   const role = session?.user.role;
   const effectiveArea: WorkspaceArea = allowAnyRole && role ? role : area;
   const allowed = allowAnyRole || role === area;
@@ -170,7 +165,7 @@ export function AccountFrame({
           </Link>
           {session ? (
             <div className={s.identity}>
-              <div className={s.avatar}>{initials}</div>
+              <PersonAvatar name={session.user.fullName} src={session.user.avatarUrl} className={s.avatar} />
               <span>
                 <strong>{session.user.fullName}</strong>
                 <small>{session.user.role}</small>
@@ -245,7 +240,7 @@ export function AccountFrame({
                 className={s.topAvatar}
                 aria-label="Your profile"
               >
-                {initials}
+                <PersonAvatar name={session.user.fullName} src={session.user.avatarUrl} size={31} />
               </Link>
             )}
           </div>

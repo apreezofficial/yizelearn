@@ -9,6 +9,7 @@ import {SolidIcon} from '@/components/SolidIcon';
 import {ArrowLeft01Icon, CheckmarkCircle02Icon, ViewIcon, ViewOffSlashIcon} from '@/components/SolidIcon';
 import {ApiProblem, EMAIL, finishGoogle, forgotPassword, logIn, mfaVerify, resendCode, resetPassword, signUp, startGoogle, verifyEmail, type AuthResult, type SessionUser} from '@/lib/session';
 import {GoogleMark} from './SocialIcons';
+import {scene} from '@/lib/characters';
 import s from './Auth.module.css';
 
 const RESEND_SECONDS = 30;
@@ -111,6 +112,8 @@ export function Auth({mode, teach}: {mode: 'login' | 'signup'; teach?: boolean})
 
   const digits = (v: string, after: (d: string) => void) => { const d = v.replace(/\D/g, '').slice(0, 6); setCode(d); if (d.length === 6) after(d); };
   return <main className={s.page}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- a small static illustration, shown beside the form on wide screens only */}
+    <img className={s.art} src={scene(signup ? (teach ? 'teacher-board' : 'learner-live-class') : 'learner-python-class')} alt="" width={440} height={400} />
     <Link href="/" className={s.back} aria-label="Back to home"><SolidIcon icon={ArrowLeft01Icon} size={20} strokeWidth={2} /></Link>
     <div className={s.card} key={step}>
       <Link href="/" className={s.logo}><Logo alt="yizelearn" width={132} height={41} priority /></Link>
