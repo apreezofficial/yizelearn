@@ -3,9 +3,9 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Image,
   StatusBar,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -100,7 +100,7 @@ export function LaunchIntro({children}: {children: React.ReactNode}) {
           <StatusBar barStyle="light-content" />
           <Animated.View style={[styles.signature, {transform: [{scale: pulse}]}]} accessible={false}>
             <Animated.View style={[styles.reveal, {width: reveal.interpolate({inputRange: [0, 1], outputRange: [0, WORDMARK_WIDTH]})}]}>
-              <Text allowFontScaling={false} style={styles.wordmark}>Yizelearn</Text>
+              <Image source={require('../assets/brand/logo.png')} style={styles.logoMark} resizeMode="contain" />
             </Animated.View>
           </Animated.View>
         </Animated.View>
@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   curtain: {position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 100},
   signature: {width: WORDMARK_WIDTH, height: 100},
   reveal: {height: 100, overflow: 'hidden'},
-  wordmark: {width: WORDMARK_WIDTH, height: 100, textAlign: 'center', color: '#FFFFFF', fontFamily: 'ComicRelief-Bold', fontSize: 54, lineHeight: 100, includeFontPadding: false},
+  logoMark: {width: WORDMARK_WIDTH, height: 100},
 });
