@@ -1,0 +1,16 @@
+/* Small faces and a live counter under the hero text */
+.wrap { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 26px; animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 220ms both; }
+.faces { display: flex; }
+.face { position: relative; display: block; width: 44px; height: 44px; margin-left: -12px; border-radius: 50%; border: 3px solid #fff; background: #DCE9F9; overflow: hidden; box-shadow: 0 6px 16px #17335a26; animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) calc(500ms + var(--i) * 140ms) both, bob 3.6s ease-in-out calc(1.4s + var(--i) * 0.45s) infinite; }
+.face:first-child { margin-left: 0; }
+.face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.text { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; color: #4A5468; }
+.text b { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #2A3446; }
+.dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: #2FAE6B; }
+.dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #2FAE6B; animation: ping 1.8s ease-out infinite; }
+@keyframes pop { from { opacity: 0; transform: scale(0.3) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes ping { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-color-scheme: dark) { .text { color: #C7CEDA; } .text b { color: #ECEEF2; } .face { border-color: #1E2127; } }
+@media (prefers-reduced-motion: reduce) { .wrap, .face, .dot::after { animation: none; } }
+@media (max-width: 480px) { .wrap { flex-direction: column; gap: 10px; } }
