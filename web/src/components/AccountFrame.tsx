@@ -13,6 +13,7 @@ import { Logo } from './Logo';
 import { LogoutButton } from './LogoutButton';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import {PersonAvatar} from './PersonAvatar';
+import { StateArt } from './StateArt';
 import s from './Workspace.module.css';
 const descriptions = {
   learner: 'A little progress today. A new possibility tomorrow.',
@@ -321,6 +322,24 @@ export function ApiState({
   error?: string;
   reload?: () => void;
 }) {
+  if (!loading) {
+    return (
+      <StateArt
+        compact
+        role={error ? 'alert' : 'status'}
+        art={error ? 'teacher-python' : 'learner-python-class'}
+        title={error ? 'We could not load this just yet' : 'Nothing here yet'}
+        actions={error ? (
+          <>
+            {reload && <button onClick={reload}>Try again</button>}
+            <Link href="/contact">Contact support ↗</Link>
+          </>
+        ) : undefined}
+      >
+        {error || 'Your information will show up here as soon as there is something to see.'}
+      </StateArt>
+    );
+  }
   return (
     <section className={s.state} role={error ? 'alert' : 'status'}>
       <div className={`${s.stateIcon} ${loading ? s.spinner : ''}`}>
