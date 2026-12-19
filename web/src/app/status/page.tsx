@@ -3,7 +3,7 @@ import {pageMetadata} from '@/lib/metadata';
 import {Suspense} from 'react';
 import {StatusDashboard, type HealthSnapshot} from './StatusDashboard';
 export const metadata = pageMetadata("/status");
-const BASE = process.env.API_URL ?? 'https://16-170-53-222.sslip.io';
+const BASE = process.env.API_URL ?? 'https://api.yizelearn.com';
 async function LiveStatus() {
   let health: HealthSnapshot = null;
   try {

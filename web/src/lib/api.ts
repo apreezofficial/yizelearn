@@ -22,7 +22,7 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
-const BASE = process.env.API_URL ?? 'https://16-170-53-222.sslip.io';
+const BASE = process.env.API_URL ?? 'https://api.yizelearn.com';
 
 /** GET on the API from the server. Throws ApiError on a problem+json answer and on network trouble. */
 export async function apiGet<T>(path: string, query?: Record<string, string | number | boolean | undefined>): Promise<T> {
