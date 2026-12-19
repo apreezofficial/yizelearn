@@ -1,8 +1,9 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSession } from '@/lib/session';
+import { scene } from '@/lib/characters';
 import { Logo } from './Logo';
-import { WorkspaceIcon } from './WorkspaceIcon';
 import { ApplyToTeach } from './InstructorApplications';
 import s from './Workspace.module.css';
 export function TeachingStart() {
@@ -17,9 +18,14 @@ export function TeachingStart() {
         <Logo alt="yizelearn" width={132} height={41} />
       </Link>
       <section className={s.panel} style={{ marginTop: 36 }}>
-        <span style={{ display: 'block', width: 36, color: 'var(--blue700)' }}>
-          <WorkspaceIcon kind="book" />
-        </span>
+        <Image
+          src={scene(instructor ? 'teacher-python' : 'teacher-board')}
+          alt=""
+          width={240}
+          height={217}
+          priority
+          style={{ display: 'block', width: 'min(240px, 70%)', height: 'auto', marginBottom: 8 }}
+        />
         <h1>
           {instructor
             ? 'Your teaching workspace is ready'

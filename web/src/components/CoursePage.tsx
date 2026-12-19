@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import {PersonAvatar} from './PersonAvatar';
 import {useEffect, useRef, useState} from 'react';
 import {SolidIcon} from '@/components/SolidIcon';
 import {Award01Icon, ArrowDown01Icon, Calendar03Icon, CheckmarkCircle02Icon, Clock01Icon, FavouriteIcon, Globe02Icon, InfinityIcon, PlayIcon, SmartPhone01Icon, StarIcon, Tick02Icon, VideoReplayIcon} from '@/components/SolidIcon';
@@ -131,7 +132,7 @@ export function CoursePage({course: c, detail: d, more}: {course: Course; detail
         <section id="instructor">
           <h2>Instructor</h2>
           <div className={s.inst}>
-            <i>{c.instructor.split(' ').map(n => n[0]).join('').slice(0, 2)}</i>
+            <PersonAvatar name={c.instructor} src={d.instructorAvatar} className={s.instAvatar} />
             <div><b>{c.instructor}</b><span>{c.category} instructor</span>
               <p className={s.p}>{d.bio}</p></div>
           </div>
