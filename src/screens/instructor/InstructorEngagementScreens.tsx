@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {
   instructorApi,
   type AnnouncementItem,
@@ -10,6 +10,8 @@ import {
   type LiveSessionItem,
 } from '../../api/endpoints';
 import {MobileDateTimeField, formatMobileDateTime} from '../../components/DateTimePickerSheet';
+import {LoadFailed, SceneEmpty} from '../../components/States';
+import {Skeleton} from '../../components/Skeleton';
 import {ListRow, PrimaryButton, ScreenHeader} from '../../components/Primitives';
 import {colors, fonts, radius, type} from '../../theme/tokens';
 
@@ -19,7 +21,7 @@ export function InstructorDiscussionsScreen({onBack}: {onBack: () => void}) {
   const [unanswered, setUnanswered] = useState(false);
   const [items, setItems] = useState<DiscussionThreadItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<DiscussionThreadDetail | null>(null);
   const [replyText, setReplyText] = useState('');
@@ -27,12 +29,12 @@ export function InstructorDiscussionsScreen({onBack}: {onBack: () => void}) {
 
   const loadList = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const res = await instructorApi.discussions({unanswered});
       setItems(res.data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load discussions.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -45,11 +47,11 @@ export function InstructorDiscussionsScreen({onBack}: {onBack: () => void}) {
   const openThread = useCallback(async (id: string) => {
     setSelectedId(id);
     setDetail(null);
-    setError('');
+    setError(null);
     try {
       setDetail(await instructorApi.discussion(id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load discussion thread.');
+      setError(e);
     }
   }, []);
 
@@ -72,7 +74,7 @@ export function InstructorDiscussionsScreen({onBack}: {onBack: () => void}) {
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader eyebrow="DISCUSSIONS" title={detail?.thread.title || 'Discussion thread'} onBack={() => setSelectedId(null)} />
         {!detail ? (
-          error ? <Text style={[font, styles.err]}>{error}</Text> : <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+          error ? <LoadFailed error={error} onRetry={() => selectedId ? void openThread(selectedId) : undefined} /> : <Skeleton shape="rows" count={3} />
         ) : (
           <>
             <View style={styles.card}>
@@ -128,23 +130,24 @@ export function InstructorDiscussionsScreen({onBack}: {onBack: () => void}) {
         </Pressable>
       </View>
       {loading ? (
-        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+        <Skeleton shape="rows" />
       ) : error ? (
-        <Text style={[font, styles.err]}>{error}</Text>
+        <LoadFailed error={error} onRetry={() => void loadList()} />
       ) : items.length === 0 ? (
-        <View style={styles.empty}><Text style={[font, styles.emptyText]}>No discussions right now.</Text></View>
+        <SceneEmpty scene="learnerLiveClass" title="No discussions right now" message="When learners ask questions in your lessons, they will show up here." />
       ) : (
         items.map(t => (
           <ListRow
             key={t.id}
             title={t.title || t.body.slice(0, 60)}
             detail={`${t.author.fullName} · ${t.lessonTitle} · ${t.replyCount} replies`}
+            icon="discuss"
             badge={t.hasInstructorReply ? 'Answered' : 'Needs reply'}
             onPress={() => void openThread(t.id)}
           />
         ))
       )}
-      <PrimaryButton label="Refresh discussions" outline onPress={() => void loadList()} />
+      <PrimaryButton icon="refresh" label="Refresh discussions" outline onPress={() => void loadList()} />
     </ScrollView>
   );
 }
@@ -153,7 +156,7 @@ export function InstructorAnnouncementsScreen({onBack}: {onBack: () => void}) {
   const [items, setItems] = useState<AnnouncementItem[]>([]);
   const [courses, setCourses] = useState<InstructorCourseItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null);
   const [compose, setCompose] = useState(false);
   const [courseId, setCourseId] = useState('');
   const [title, setTitle] = useState('');
@@ -163,14 +166,14 @@ export function InstructorAnnouncementsScreen({onBack}: {onBack: () => void}) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const [ann, crs] = await Promise.all([instructorApi.announcements(), instructorApi.courses()]);
       setItems(ann.data);
       setCourses(crs.data);
       if (!courseId && crs.data[0]?.id) setCourseId(crs.data[0].id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load announcements.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -208,7 +211,7 @@ export function InstructorAnnouncementsScreen({onBack}: {onBack: () => void}) {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <ScreenHeader eyebrow="INSTRUCTOR" title="Announcements" onBack={onBack} />
-      <PrimaryButton label={compose ? 'Close composer' : '+ New announcement'} onPress={() => setCompose(c => !c)} />
+      <PrimaryButton icon={compose ? 'close' : 'add'} label={compose ? 'Close composer' : 'New announcement'} onPress={() => setCompose(c => !c)} />
 
       {compose && (
         <View style={[styles.card, {marginTop: 14}]}>
@@ -235,11 +238,11 @@ export function InstructorAnnouncementsScreen({onBack}: {onBack: () => void}) {
       )}
 
       {loading ? (
-        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+        <Skeleton shape="rows" />
       ) : error ? (
-        <Text style={[font, styles.err]}>{error}</Text>
+        <LoadFailed error={error} onRetry={() => void load()} />
       ) : items.length === 0 ? (
-        <View style={styles.empty}><Text style={[font, styles.emptyText]}>No announcements yet.</Text></View>
+        <SceneEmpty scene="teacherBoard" title="No announcements yet" message="Share news, deadlines or encouragement with the learners in your courses." />
       ) : (
         items.map(item => (
           <View key={item.id} style={[styles.card, {marginTop: 12}]}>
@@ -260,7 +263,7 @@ export function InstructorLiveSessionsScreen({onBack}: {onBack: () => void}) {
   const [items, setItems] = useState<LiveSessionItem[]>([]);
   const [courses, setCourses] = useState<InstructorCourseItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null);
   const [compose, setCompose] = useState(false);
   const [courseId, setCourseId] = useState('');
   const [title, setTitle] = useState('');
@@ -269,14 +272,14 @@ export function InstructorLiveSessionsScreen({onBack}: {onBack: () => void}) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const [live, crs] = await Promise.all([instructorApi.liveSessions(), instructorApi.courses()]);
       setItems(live.data);
       setCourses(crs.data);
       if (!courseId && crs.data[0]?.id) setCourseId(crs.data[0].id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load live sessions.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -315,7 +318,7 @@ export function InstructorLiveSessionsScreen({onBack}: {onBack: () => void}) {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <ScreenHeader eyebrow="INSTRUCTOR" title="Live classes" onBack={onBack} />
-      <PrimaryButton label={compose ? 'Close scheduler' : '+ Schedule class'} onPress={() => setCompose(c => !c)} />
+      <PrimaryButton icon={compose ? 'close' : 'add'} label={compose ? 'Close scheduler' : 'Schedule class'} onPress={() => setCompose(c => !c)} />
 
       {compose && (
         <View style={[styles.card, {marginTop: 14}]}>
@@ -340,11 +343,11 @@ export function InstructorLiveSessionsScreen({onBack}: {onBack: () => void}) {
       )}
 
       {loading ? (
-        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+        <Skeleton shape="rows" />
       ) : error ? (
-        <Text style={[font, styles.err]}>{error}</Text>
+        <LoadFailed error={error} onRetry={() => void load()} />
       ) : items.length === 0 ? (
-        <View style={styles.empty}><Text style={[font, styles.emptyText]}>No live classes scheduled yet.</Text></View>
+        <SceneEmpty scene="teacherPython" title="No live classes yet" message="Schedule a class and your learners can book a seat." />
       ) : (
         items.map(s => (
           <View key={s.id} style={[styles.card, {marginTop: 12}]}>
@@ -376,16 +379,16 @@ export function InstructorStudentsScreen() {
   const [items, setItems] = useState<InstructorStudentItem[]>([]);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<unknown>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const res = await instructorApi.students();
       setItems(res.data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load learners.');
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -415,24 +418,23 @@ export function InstructorStudentsScreen() {
         style={styles.input}
       />
       {loading && !items.length ? (
-        <ActivityIndicator color={colors.blue700} style={styles.spinner} />
+        <Skeleton shape="rows" />
       ) : error && !items.length ? (
-        <Text style={styles.err}>{error}</Text>
+        <LoadFailed error={error} onRetry={() => void load()} />
       ) : filtered.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyText}>No learners found.</Text>
-        </View>
+        <SceneEmpty scene="learnerLiveClass" title="No learners found" message="Learners who enrol in your courses will appear here." />
       ) : (
         filtered.map(item => (
           <ListRow
             key={item.id}
             title={item.learner.fullName}
+            icon="user"
             detail={`${item.course.title} · ${item.progressPct}% complete`}
             badge={item.status.replaceAll('_', ' ')}
           />
         ))
       )}
-      <PrimaryButton label={loading ? 'Refreshing…' : 'Refresh learners'} outline onPress={() => void load()} />
+      <PrimaryButton icon="refresh" label={loading ? 'Refreshing…' : 'Refresh learners'} outline onPress={() => void load()} />
     </ScrollView>
   );
 }
