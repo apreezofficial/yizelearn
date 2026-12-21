@@ -1,42 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-const AI_BASE = (process.env.AI_SERVICE_URL ?? 'https://13-61-198-227.sslip.io').replace(/\/$/, '');
-const ALLOWED_PREFIXES = new Set(['health', 'ingest', 'chat', 'practice', 'study-plan', 'course-builder']);
+// Switched off on purpose (2026-12-21). This route used to pass any request straight to the Yizelearn AI Service, which has no login of its own,
+// so anyone could read, add or delete course material and choose their own user, role and graded-quiz flag.
+// The AI now goes through the yizelearn API (POST /v1/courses/{courseId}/ai/*), which checks who is asking. Do not forward to the AI service from here.
+const off = () => NextResponse.json({ detail: 'The AI assistant is temporarily switched off.' }, { status: 503 });
 
-async function forward(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
-  const { path } = await context.params;
-  if (!path.length || !ALLOWED_PREFIXES.has(path[0])) {
-    return NextResponse.json({ detail: 'Not found' }, { status: 404 });
-  }
-  const target = `${AI_BASE}/${path.map(encodeURIComponent).join('/')}`;
-  const init: RequestInit = {
-    method: req.method,
-    headers: { 'Content-Type': 'application/json' },
-  };
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    const body = await req.text();
-    if (body) init.body = body;
-  }
-  try {
-    const res = await fetch(target, init);
-    const text = await res.text();
-    return new NextResponse(text, {
-      status: res.status,
-      headers: { 'Content-Type': res.headers.get('content-type') || 'application/json' },
-    });
-  } catch {
-    return NextResponse.json({ detail: 'AI service is temporarily unavailable.' }, { status: 502 });
-  }
-}
-
-export async function GET(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
-  return forward(req, context);
-}
-
-export async function POST(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
-  return forward(req, context);
-}
-
-export async function DELETE(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
-  return forward(req, context);
-}
+export const GET = off;
+export const POST = off;
+export const DELETE = off;
