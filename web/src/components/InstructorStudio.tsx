@@ -774,9 +774,7 @@ function LessonEditor({
       {lesson.assessmentId && <AssignmentEditor id={lesson.assessmentId} />}
       <LessonAiKnowledgeCard
         courseId={courseId}
-        lessonId={lesson.id}
-        lessonTitle={lesson.title}
-        boardNotes={lesson.boardNotes}
+        lessonType={lesson.type}
       />
     </>
   );

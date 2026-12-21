@@ -4,20 +4,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { MagnifyingGlassIcon, XMarkIcon, ArrowRightIcon, BookOpenIcon, LifebuoyIcon, PaperAirplaneIcon, SparklesIcon } from '@heroicons/react/20/solid';
-import { webAiApi, type AiChatMessage } from '@/lib/ai';
+import { aiChat, formatAiError, isAiAccessHidden, type AiChatMessage } from '@/lib/ai';
 import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import type { HelpArticleSummaryPage } from '@/lib/api-contract';
 import s from './Help.module.css';
 
 const QUICK_TOPICS = ['Courses', 'Payments', 'Certificates', 'Account'];
-const AI_STARTERS = ['How do I enroll in a course?', 'How do certificates work?', 'Help with a payment'];
+const AI_STARTERS = ['Summarize this course', 'What should I study first?', 'Give me a quick recap'];
 
 export function Help() {
   const path = usePathname();
   const session = useSession();
+  const courseMatch = path?.match(/^\/(?:courses|dashboard\/courses)\/([^/?#]+)/);
+  const courseId = courseMatch?.[1] ?? '';
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<'ai' | 'guides'>('ai');
+  const [aiHidden, setAiHidden] = useState(false);
+  const [mode, setMode] = useState<'ai' | 'guides'>('guides');
   const [text, setText] = useState('');
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
@@ -26,8 +29,17 @@ export function Help() {
   const inputRef = useRef<HTMLInputElement>(null);
   const aiInputRef = useRef<HTMLInputElement>(null);
 
+  const canUseAi = Boolean(session?.user && courseId && !aiHidden);
+
+  useEffect(() => {
+    setAiHidden(false);
+    setAiMessages([]);
+    setAiError('');
+    setMode(session?.user && courseId ? 'ai' : 'guides');
+  }, [courseId, session?.user]);
+
   const q = useApi<HelpArticleSummaryPage>(
-    open && mode === 'guides'
+    open && (!canUseAi || mode === 'guides')
       ? `/help/articles?limit=6${
           text.trim()
             ? '&q=' + encodeURIComponent(text.trim())
@@ -50,46 +62,44 @@ export function Help() {
     };
     window.addEventListener('keydown', onKey);
     const timer = setTimeout(() => {
-      if (mode === 'ai') aiInputRef.current?.focus();
+      if (canUseAi && mode === 'ai') aiInputRef.current?.focus();
       else inputRef.current?.focus();
     }, 60);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
     };
-  }, [open, mode]);
+  }, [open, mode, canUseAi]);
 
   if (path === '/checkout') return null;
 
-  const courseMatch = path?.match(/\/(?:courses|dashboard\/courses)\/([^/]+)/);
-  const courseId = courseMatch?.[1] || 'general';
   const articles = q.data?.data ?? [];
 
   const sendAi = async (override?: string) => {
-    const msg = (override ?? aiPrompt).trim();
+    if (!canUseAi || !courseId) return;
+    const msg = (override ?? aiPrompt).trim().slice(0, 4000);
     if (!msg || aiBusy) return;
     setAiError('');
-    const history = [...aiMessages];
+    const history = aiMessages.slice(-10);
     setAiMessages(prev => [...prev, { role: 'user', content: msg }]);
     if (!override) setAiPrompt('');
     setAiBusy(true);
     try {
-      const res = await webAiApi.chat({
-        user_id: session?.user?.id ?? 'web-visitor',
-        role: session?.user?.role === 'instructor' ? 'instructor' : 'learner',
-        course_id: courseId,
-        message: msg,
-        history,
-      });
+      const res = await aiChat(courseId, { message: msg, history });
       setAiMessages(prev => [
         ...prev,
         {
           role: 'assistant',
-          content: res.reply || 'I could not generate a reply right now. You can switch to Help guides or contact support below.',
+          content: res.reply ?? 'I could not generate a reply right now. You can switch to Help guides or contact support below.',
         },
       ]);
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Could not reach AI assistant.');
+      if (isAiAccessHidden(err)) {
+        setAiHidden(true);
+        setMode('guides');
+        return;
+      }
+      setAiError(formatAiError(err));
     } finally {
       setAiBusy(false);
     }
@@ -102,8 +112,8 @@ export function Help() {
           <header className={s.head}>
             <span className={s.orb} aria-hidden="true" />
             <div className={s.headCopy}>
-              <strong>{mode === 'ai' ? 'Yizelearn AI & Help' : 'Help centre'}</strong>
-              <span>{mode === 'ai' ? 'Instant answers & guidance' : 'Guides, answers & support'}</span>
+              <strong>{canUseAi && mode === 'ai' ? 'Course AI & Help' : 'Help centre'}</strong>
+              <span>{canUseAi && mode === 'ai' ? 'Answers from this course' : 'Guides, answers & support'}</span>
             </div>
             <button
               type="button"
@@ -115,35 +125,37 @@ export function Help() {
             </button>
           </header>
 
-          <div className={s.modeBar} role="tablist" aria-label="Help options">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'ai'}
-              className={mode === 'ai' ? s.modeTabActive : s.modeTab}
-              onClick={() => setMode('ai')}
-            >
-              <SparklesIcon aria-hidden="true" />
-              Ask AI
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'guides'}
-              className={mode === 'guides' ? s.modeTabActive : s.modeTab}
-              onClick={() => setMode('guides')}
-            >
-              <BookOpenIcon aria-hidden="true" />
-              Help guides
-            </button>
-          </div>
+          {canUseAi && (
+            <div className={s.modeBar} role="tablist" aria-label="Help options">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'ai'}
+                className={mode === 'ai' ? s.modeTabActive : s.modeTab}
+                onClick={() => setMode('ai')}
+              >
+                <SparklesIcon aria-hidden="true" />
+                Ask AI
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'guides'}
+                className={mode === 'guides' ? s.modeTabActive : s.modeTab}
+                onClick={() => setMode('guides')}
+              >
+                <BookOpenIcon aria-hidden="true" />
+                Help guides
+              </button>
+            </div>
+          )}
 
-          {mode === 'ai' ? (
+          {canUseAi && mode === 'ai' ? (
             <div className={s.aiWrap}>
               <div className={s.aiMessages}>
                 {aiMessages.length === 0 ? (
                   <div className={s.aiWelcome}>
-                    <p>Hi! Ask me anything about courses, lessons, certificates, or using yizelearn.</p>
+                    <p>Ask a question about this course and I will answer from its lessons.</p>
                     <div className={s.topics}>
                       {AI_STARTERS.map(qText => (
                         <button
@@ -178,8 +190,9 @@ export function Help() {
                 <input
                   ref={aiInputRef}
                   value={aiPrompt}
+                  maxLength={4000}
                   onChange={e => setAiPrompt(e.target.value)}
-                  placeholder="Ask AI anything…"
+                  placeholder="Ask about this course…"
                   aria-label="Ask AI"
                 />
                 <button type="submit" disabled={aiBusy || !aiPrompt.trim()} aria-label="Send message">

@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { apiRequest } from '@/lib/session';
-import { webAiApi, type AiDraftModule } from '@/lib/ai';
+import {
+  aiCourseBuilder,
+  aiIndexCourseKnowledge,
+  formatAiError,
+  type AiDraftModule,
+} from '@/lib/ai';
 import s from './CourseAiAssistant.module.css';
 
 export function AiCourseBuilderCard({
@@ -18,6 +23,7 @@ export function AiCourseBuilderCard({
   const [modules, setModules] = useState<AiDraftModule[]>([]);
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [indexingAll, setIndexingAll] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
@@ -31,19 +37,18 @@ export function AiCourseBuilderCard({
     setError('');
     setStatus('');
     try {
-      const res = await webAiApi.courseBuilder({
-        course_id: courseId,
-        raw_text: rawText.trim(),
-        target_audience: targetAudience.trim() || undefined,
+      const res = await aiCourseBuilder(courseId, {
+        rawText: rawText.trim().slice(0, 60000),
+        targetAudience: targetAudience.trim().slice(0, 300) || undefined,
       });
       setModules(res.modules ?? []);
       setStatus(
         res.modules?.length
-          ? `Drafted ${res.modules.length} module${res.modules.length === 1 ? '' : 's'}. Review below and approve to add them to this course.`
+          ? `Drafted ${res.modules.length} module${res.modules.length === 1 ? '' : 's'} (draft only). Review below and approve to add them to this course.`
           : 'No modules were returned. Add more detail to your notes and try again.',
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not draft course outline.');
+      setError(formatAiError(err, 'Could not draft course outline.'));
     } finally {
       setBusy(false);
     }
@@ -63,7 +68,7 @@ export function AiCourseBuilderCard({
           {
             auth: true,
             method: 'POST',
-            body: { title: (mod.title || `Module ${mod.module_number}`).slice(0, 120) },
+            body: { title: (mod.title || `Module ${mod.moduleNumber}`).slice(0, 120) },
           },
         );
         createdModules += 1;
@@ -81,8 +86,8 @@ export function AiCourseBuilderCard({
           );
           createdLessons += 1;
           const notes = [
-            ...(lesson.learning_goals ?? []),
-            ...(lesson.slide_points ?? []),
+            ...(lesson.learningGoals ?? []),
+            ...(lesson.slidePoints ?? []),
           ]
             .map(n => n.trim())
             .filter(Boolean)
@@ -104,9 +109,26 @@ export function AiCourseBuilderCard({
       setRawText('');
       onApplied();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not apply drafted modules.');
+      setError(formatAiError(err, 'Could not apply drafted modules.'));
     } finally {
       setApplying(false);
+    }
+  };
+
+  const indexAllLessons = async () => {
+    if (indexingAll) return;
+    setIndexingAll(true);
+    setError('');
+    setStatus('');
+    try {
+      const res = await aiIndexCourseKnowledge(courseId);
+      setStatus(
+        `Synced AI tutor knowledge: ${res.ingested} lesson${res.ingested === 1 ? '' : 's'} indexed (${res.chunks} chunks, ${res.removed} removed).`,
+      );
+    } catch (err) {
+      setError(formatAiError(err, 'Could not index course lessons right now.'));
+    } finally {
+      setIndexingAll(false);
     }
   };
 
@@ -115,19 +137,36 @@ export function AiCourseBuilderCard({
       <div className={s.header}>
         <div>
           <span className={s.badge}>AI Studio Copilot</span>
-          <h3 className={s.title}>Draft curriculum from notes</h3>
+          <h3 className={s.title}>Draft curriculum &amp; sync AI tutor</h3>
           <p className={s.sub}>
-            Paste rough syllabus notes or topics. AI structures modules, lessons, learning goals, and board notes for your review.
+            Draft modules from syllabus notes for review, or index all lesson board notes so the learner AI tutor cites them.
           </p>
         </div>
-        <button
-          type="button"
-          className={s.btnGhost}
-          onClick={() => setOpen(v => !v)}
-        >
-          {open ? 'Hide AI builder' : 'Open AI builder'}
-        </button>
+        <div className={s.rowActions}>
+          <button
+            type="button"
+            className={s.btnGhost}
+            disabled={indexingAll || busy || applying}
+            onClick={indexAllLessons}
+          >
+            {indexingAll ? 'Indexing…' : 'Index all my lessons'}
+          </button>
+          <button
+            type="button"
+            className={s.btnGhost}
+            onClick={() => setOpen(v => !v)}
+          >
+            {open ? 'Hide AI builder' : 'Open AI builder'}
+          </button>
+        </div>
       </div>
+
+      {!open && (error || status) && (
+        <div className={s.panel}>
+          {error && <p className={s.error}>{error}</p>}
+          {status && <p className={s.notice}>{status}</p>}
+        </div>
+      )}
 
       {open && (
         <div className={s.panel}>
@@ -137,6 +176,7 @@ export function AiCourseBuilderCard({
               <textarea
                 id={`ai-notes-${courseId}`}
                 rows={4}
+                maxLength={60000}
                 value={rawText}
                 onChange={e => setRawText(e.target.value)}
                 placeholder="Paste topics, module ideas, or an outline (e.g. Week 1: Customer empathy & active listening; Week 2: De-escalation scripts...)"
@@ -148,6 +188,7 @@ export function AiCourseBuilderCard({
               <input
                 id={`ai-audience-${courseId}`}
                 type="text"
+                maxLength={300}
                 value={targetAudience}
                 onChange={e => setTargetAudience(e.target.value)}
                 placeholder="e.g. New support specialists, beginners"
@@ -176,10 +217,10 @@ export function AiCourseBuilderCard({
           {modules.length > 0 && (
             <div className={s.planList}>
               {modules.map((mod, mIdx) => (
-                <div key={`${mod.module_number}-${mIdx}`} className={s.planItem}>
+                <div key={`${mod.moduleNumber}-${mIdx}`} className={s.planItem}>
                   <div className={s.planHead}>
                     <strong>
-                      Module {mod.module_number}: {mod.title}
+                      Module {mod.moduleNumber}: {mod.title}
                     </strong>
                     <span>{mod.lessons?.length ?? 0} lessons</span>
                   </div>
@@ -191,9 +232,9 @@ export function AiCourseBuilderCard({
                       {lesson.summary && (
                         <p className={s.sub} style={{ marginBottom: 4 }}>{lesson.summary}</p>
                       )}
-                      {lesson.slide_points?.length > 0 && (
+                      {lesson.slidePoints?.length > 0 && (
                         <p className={s.sub} style={{ fontSize: '0.78rem' }}>
-                          Board notes: {lesson.slide_points.join(' · ')}
+                          Board notes: {lesson.slidePoints.join(' · ')}
                         </p>
                       )}
                     </div>
@@ -210,58 +251,30 @@ export function AiCourseBuilderCard({
 
 export function LessonAiKnowledgeCard({
   courseId,
-  lessonId,
-  lessonTitle,
-  boardNotes,
+  lessonType,
 }: {
   courseId: string;
-  lessonId: string;
-  lessonTitle: string;
-  boardNotes: string[];
+  lessonType: string;
 }) {
-  const [text, setText] = useState(boardNotes.join('\n'));
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
-  const handleIngest = async () => {
-    const trimmed = text.trim();
-    if (!trimmed) {
-      setError('Add transcript or lesson notes before indexing.');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    setStatus('');
-    try {
-      const res = await webAiApi.ingest({
-        course_id: courseId,
-        doc_id: lessonId,
-        lesson_title: lessonTitle,
-        text: trimmed,
-        metadata: { source: 'instructor-studio-web' },
-      });
-      setStatus(`Indexed ${res.chunks_created} knowledge chunk${res.chunks_created === 1 ? '' : 's'} for the course AI tutor.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not index lesson text.');
-    } finally {
-      setBusy(false);
-    }
-  };
+  // Quiz and assignment lessons cannot be sent to the AI tutor knowledge index.
+  if (lessonType === 'quiz' || lessonType === 'assignment') return null;
 
-  const handleRemove = async () => {
+  const handleSyncAll = async () => {
+    if (busy) return;
     setBusy(true);
     setError('');
     setStatus('');
     try {
-      const res = await webAiApi.removeIngest(courseId, lessonId);
+      const res = await aiIndexCourseKnowledge(courseId);
       setStatus(
-        res.status === 'deleted'
-          ? 'Removed this lesson from the AI tutor knowledge base.'
-          : 'No indexed entry found for this lesson.',
+        `Synced board notes across ${res.ingested} lesson${res.ingested === 1 ? '' : 's'} (${res.chunks} chunks).`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not remove AI index.');
+      setError(formatAiError(err, 'Could not sync AI tutor knowledge.'));
     } finally {
       setBusy(false);
     }
@@ -270,28 +283,15 @@ export function LessonAiKnowledgeCard({
   return (
     <details style={{ marginTop: 18 }}>
       <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem' }}>
-        AI tutor knowledge indexing
+        AI tutor knowledge sync
       </summary>
       <div className={s.panel} style={{ marginTop: 10, borderRadius: 12 }}>
         <p className={s.sub} style={{ marginBottom: 10 }}>
-          Index this lesson&apos;s transcript, reading, or notes so the learner AI tutor cites it accurately.
+          Save your lesson board notes above first, then click below to index all course lessons into the AI tutor.
         </p>
-        <div className={s.field}>
-          <label htmlFor={`ai-ingest-${lessonId}`}>Lesson text / transcript</label>
-          <textarea
-            id={`ai-ingest-${lessonId}`}
-            rows={4}
-            value={text}
-            onChange={e => setText(e.target.value)}
-            placeholder="Paste the lecture transcript, reading text, or key concepts for this lesson..."
-          />
-        </div>
-        <div className={s.rowActions} style={{ marginTop: 10 }}>
-          <button type="button" className={s.btn} disabled={busy} onClick={handleIngest}>
-            {busy ? 'Working…' : 'Index for AI tutor'}
-          </button>
-          <button type="button" className={s.btnGhost} disabled={busy} onClick={handleRemove}>
-            Remove from AI index
+        <div className={s.rowActions}>
+          <button type="button" className={s.btn} disabled={busy} onClick={handleSyncAll}>
+            {busy ? 'Syncing…' : 'Index all my lessons'}
           </button>
         </div>
         {error && <p className={s.error} style={{ marginTop: 8 }}>{error}</p>}

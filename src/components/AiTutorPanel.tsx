@@ -13,13 +13,13 @@ import {
 } from 'react-native';
 import {
   aiApi,
+  formatAiError,
+  isAiAccessHidden,
   type AiChatMessage,
   type AiCitation,
-  type AiDraftAction,
   type AiPracticeItem,
   type AiStudySession,
 } from '../api/ai';
-import {session} from '../api/session';
 import {Icon} from './Icon';
 import {PrimaryAction} from './Layout';
 import {colors, fonts, radius, type} from '../theme/tokens';
@@ -27,37 +27,25 @@ import {colors, fonts, radius, type} from '../theme/tokens';
 type SubTab = 'chat' | 'practice' | 'plan';
 type ChatEntry = AiChatMessage & {
   citations?: AiCitation[];
-  draftAction?: AiDraftAction | null;
   handoff?: boolean;
   handoffReason?: string | null;
 };
 
 const font = {fontFamily: fonts.family};
 
-function currentLearnerId(): string {
-  try {
-    const token = session.get()?.accessToken;
-    const atobFn = (globalThis as {atob?: (s: string) => string}).atob;
-    if (!token || typeof atobFn !== 'function') return 'mobile-learner';
-    const part = token.split('.')[1];
-    if (!part) return 'mobile-learner';
-    const decoded = JSON.parse(atobFn(part.replace(/-/g, '+').replace(/_/g, '/')));
-    return String(decoded?.sub || decoded?.userId || decoded?.id || 'mobile-learner');
-  } catch {
-    return 'mobile-learner';
-  }
-}
-
 export function AiTutorPanel({
   courseId,
   courseTitle,
   lessonTitle,
+  onUnavailable,
 }: {
   courseId: string;
   courseTitle: string;
   lessonTitle?: string;
+  onUnavailable?: () => void;
 }) {
   const [subTab, setSubTab] = useState<SubTab>('chat');
+  const [hidden, setHidden] = useState(false);
 
   // Chat state
   const [messages, setMessages] = useState<ChatEntry[]>([]);
@@ -83,55 +71,45 @@ export function AiTutorPanel({
   const [planBusy, setPlanBusy] = useState(false);
   const [planError, setPlanError] = useState('');
 
+  if (hidden) return null;
+
+  const hideIfForbidden = (err: unknown): boolean => {
+    if (!isAiAccessHidden(err)) return false;
+    setHidden(true);
+    onUnavailable?.();
+    return true;
+  };
+
   const sendChat = async (override?: string) => {
-    const text = (override ?? prompt).trim();
+    const text = (override ?? prompt).trim().slice(0, 4000);
     if (!text || chatBusy) return;
     setChatError('');
-    const history: AiChatMessage[] = messages.map(m => ({role: m.role, content: m.content}));
+    const history: AiChatMessage[] = messages.slice(-10).map(m => ({role: m.role, content: m.content}));
     setMessages(prev => [...prev, {role: 'user', content: text}]);
     if (!override) setPrompt('');
     setChatBusy(true);
     try {
-      const res = await aiApi.chat({
-        user_id: currentLearnerId(),
-        role: 'learner',
-        course_id: courseId,
-        message: text,
-        history,
-      });
-      if (res.skipped_reason) {
-        setMessages(prev => [
-          ...prev,
-          {
-            role: 'assistant',
-            content:
-              res.skipped_reason === 'human_taken_over'
-                ? 'An instructor has taken over this thread and will reply directly.'
-                : 'AI assistance is currently disabled for this session.',
-          },
-        ]);
-      } else {
-        setMessages(prev => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: res.reply || 'I could not generate a response.',
-            citations: res.citations,
-            draftAction: res.draft_action,
-            handoff: res.handoff,
-            handoffReason: res.handoff_reason,
-          },
-        ]);
-      }
+      const res = await aiApi.chat(courseId, {message: text, history});
+      setMessages(prev => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: res.reply ?? 'I could not generate a response right now. Consider asking your instructor.',
+          citations: res.citations,
+          handoff: res.handoff,
+          handoffReason: res.handoffReason,
+        },
+      ]);
     } catch (e) {
-      setChatError(e instanceof Error ? e.message : 'Could not reach AI tutor.');
+      if (hideIfForbidden(e)) return;
+      setChatError(formatAiError(e));
     } finally {
       setChatBusy(false);
     }
   };
 
   const generatePractice = async (topicOverride?: string) => {
-    const t = (topicOverride ?? topic).trim() || courseTitle;
+    const t = (topicOverride ?? topic).trim().slice(0, 200) || courseTitle.slice(0, 200);
     if (practiceBusy) return;
     setPracticeError('');
     setPracticeBusy(true);
@@ -139,18 +117,19 @@ export function AiTutorPanel({
     setRevealed({});
     try {
       const qCount = Math.max(1, Math.min(20, Number(count) || 4));
-      const res = await aiApi.practice({
-        course_id: courseId,
+      const res = await aiApi.practice(courseId, {
         topic: t,
-        weak_areas: weakAreas
+        weakAreas: weakAreas
           .split(',')
           .map(s => s.trim())
-          .filter(Boolean),
-        question_count: qCount,
+          .filter(Boolean)
+          .slice(0, 10),
+        questionCount: qCount,
       });
       setItems(res.items ?? []);
     } catch (e) {
-      setPracticeError(e instanceof Error ? e.message : 'Could not generate practice.');
+      if (hideIfForbidden(e)) return;
+      setPracticeError(formatAiError(e));
     } finally {
       setPracticeBusy(false);
     }
@@ -162,32 +141,17 @@ export function AiTutorPanel({
     setPlanBusy(true);
     try {
       const hrs = Math.max(0.5, Math.min(168, Number(hoursPerWeek) || 5));
-      const res = await aiApi.studyPlan({
-        user_id: currentLearnerId(),
-        course_id: courseId,
-        goal: goal.trim(),
+      const res = await aiApi.studyPlan(courseId, {
+        goal: goal.trim().slice(0, 500),
         deadline: deadline.trim(),
-        free_hours_per_week: hrs,
+        freeHoursPerWeek: hrs,
       });
-      setPlan(res.weekly_schedule ?? []);
+      setPlan(res.weeklySchedule ?? []);
     } catch (e) {
-      setPlanError(e instanceof Error ? e.message : 'Could not generate study plan.');
+      if (hideIfForbidden(e)) return;
+      setPlanError(formatAiError(e));
     } finally {
       setPlanBusy(false);
-    }
-  };
-
-  const triggerDraftAction = (action: AiDraftAction) => {
-    if (action.action_type === 'generate_practice') {
-      const suggested =
-        typeof action.payload?.topic === 'string' && action.payload.topic
-          ? action.payload.topic
-          : lessonTitle || courseTitle;
-      setTopic(suggested);
-      setSubTab('practice');
-      void generatePractice(suggested);
-    } else if (action.action_type === 'propose_study_plan') {
-      setSubTab('plan');
     }
   };
 
@@ -223,7 +187,7 @@ export function AiTutorPanel({
                 {[
                   `Summarize ${lessonTitle || 'this lesson'}`,
                   'Explain the key takeaway simply',
-                  'Give me practice questions',
+                  'Help me test my understanding',
                 ].map(q => (
                   <Pressable key={q} onPress={() => void sendChat(q)} style={styles.chip}>
                     <Text style={[font, styles.chipText]}>{q}</Text>
@@ -243,26 +207,17 @@ export function AiTutorPanel({
                   <Text style={[font, styles.bubbleText]}>{m.content}</Text>
                   {m.handoff && (
                     <Text style={[font, styles.notice]}>
-                      Recommended for instructor follow-up{m.handoffReason ? `: ${m.handoffReason}` : '.'}
+                      Ask your instructor{m.handoffReason ? `: ${m.handoffReason}` : '.'}
                     </Text>
                   )}
                   {m.citations && m.citations.length > 0 && (
                     <View style={styles.citations}>
                       {m.citations.map((c, ci) => (
-                        <Text key={`${c.doc_id}-${ci}`} style={[font, styles.citationText]}>
-                          Source: {c.lesson_title} — {c.snippet}
+                        <Text key={`${c.lessonId}-${ci}`} style={[font, styles.citationText]}>
+                          Source: {c.lessonTitle} — {c.snippet}
                         </Text>
                       ))}
                     </View>
-                  )}
-                  {m.draftAction && m.draftAction.action_type !== 'escalate_to_human' && (
-                    <Pressable onPress={() => triggerDraftAction(m.draftAction!)} style={styles.actionChip}>
-                      <Text style={[font, styles.actionChipText]}>
-                        {m.draftAction.action_type === 'generate_practice'
-                          ? 'Open practice drill'
-                          : 'Open study plan'}
-                      </Text>
-                    </Pressable>
                   )}
                 </View>
               ))}
@@ -275,6 +230,7 @@ export function AiTutorPanel({
           <TextInput
             value={prompt}
             onChangeText={setPrompt}
+            maxLength={4000}
             placeholder={`Ask about ${lessonTitle || courseTitle}…`}
             placeholderTextColor={colors.muted}
             multiline
@@ -289,6 +245,7 @@ export function AiTutorPanel({
           <Text style={[font, styles.label]}>Topic</Text>
           <TextInput
             value={topic}
+            maxLength={200}
             onChangeText={setTopic}
             placeholder="e.g. Core principles"
             placeholderTextColor={colors.muted}
@@ -321,7 +278,10 @@ export function AiTutorPanel({
             const isShown = !!revealed[idx];
             return (
               <View key={idx} style={styles.itemCard}>
-                <Text style={[font, styles.itemType]}>{item.item_type.toUpperCase()} · {idx + 1}</Text>
+                <Text style={[font, styles.itemType]}>
+                  {item.itemType.replace('_', ' ').toUpperCase()} · {idx + 1}
+                  {item.sourceLesson ? ` · ${item.sourceLesson}` : ''}
+                </Text>
                 <Text style={[font, styles.itemQuestion]}>{item.question}</Text>
                 {item.options?.length ? (
                   <View style={styles.optList}>
@@ -360,6 +320,7 @@ export function AiTutorPanel({
           <Text style={[font, styles.label]}>Learning goal</Text>
           <TextInput
             value={goal}
+            maxLength={500}
             onChangeText={setGoal}
             placeholder={`Master ${courseTitle}`}
             placeholderTextColor={colors.muted}
@@ -382,7 +343,7 @@ export function AiTutorPanel({
           />
           {!!planError && <Text style={[font, styles.error]}>{planError}</Text>}
           <PrimaryAction
-            label={planBusy ? 'Planning…' : 'Build weekly study plan'}
+            label={planBusy ? 'Planning…' : 'Build suggested weekly study plan'}
             disabled={planBusy}
             onPress={() => void generatePlan()}
           />
@@ -390,10 +351,10 @@ export function AiTutorPanel({
           {plan.map((sItem, i) => (
             <View key={`${sItem.day}-${i}`} style={styles.itemCard}>
               <Text style={[font, styles.itemQuestion]}>
-                {sItem.day} · {sItem.duration_minutes} min
+                {sItem.day} · {sItem.durationMinutes} min
               </Text>
-              <Text style={[font, styles.answerLabel]}>{sItem.focus_topic}</Text>
-              <Text style={[font, styles.answerExp]}>{sItem.task_summary}</Text>
+              <Text style={[font, styles.answerLabel]}>{sItem.focusTopic}</Text>
+              <Text style={[font, styles.answerExp]}>{sItem.taskSummary}</Text>
             </View>
           ))}
         </View>
@@ -412,6 +373,10 @@ export function FloatingAiTutor({
   lessonTitle?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  if (hidden) return null;
+
   return (
     <>
       <Pressable
@@ -439,7 +404,15 @@ export function FloatingAiTutor({
               </Pressable>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom: 28}}>
-              <AiTutorPanel courseId={courseId} courseTitle={courseTitle} lessonTitle={lessonTitle} />
+              <AiTutorPanel
+                courseId={courseId}
+                courseTitle={courseTitle}
+                lessonTitle={lessonTitle}
+                onUnavailable={() => {
+                  setOpen(false);
+                  setHidden(true);
+                }}
+              />
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
@@ -493,15 +466,6 @@ const styles = StyleSheet.create({
   notice: {fontSize: type.small, color: colors.warning, fontFamily: fonts.bold},
   citations: {marginTop: 6, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 6, gap: 4},
   citationText: {fontSize: 12, color: colors.muted},
-  actionChip: {
-    alignSelf: 'flex-start',
-    marginTop: 4,
-    backgroundColor: colors.blue700,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  actionChipText: {fontSize: type.small, color: colors.onAccent, fontFamily: fonts.bold},
   input: {
     borderWidth: 1,
     borderColor: colors.line,

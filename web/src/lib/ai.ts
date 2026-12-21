@@ -1,4 +1,4 @@
-export type AiRole = 'learner' | 'instructor';
+import { ApiProblem, apiRequest } from './session';
 
 export type AiChatMessage = {
   role: 'user' | 'assistant';
@@ -6,157 +6,202 @@ export type AiChatMessage = {
 };
 
 export type AiCitation = {
-  doc_id: string;
-  lesson_title: string;
+  lessonId: string;
+  lessonTitle: string;
   snippet: string;
-};
-
-export type AiDraftAction = {
-  action_type: 'generate_practice' | 'propose_study_plan' | 'escalate_to_human';
-  payload: Record<string, unknown>;
-};
-
-export type AiChatRequest = {
-  user_id: string;
-  role: AiRole;
-  course_id: string;
-  message: string;
-  history?: AiChatMessage[];
-  instructor_style?: string | null;
-  state_flags?: {
-    ai_enabled?: boolean;
-    human_taken_over?: boolean;
-    is_graded_context?: boolean;
-  };
 };
 
 export type AiChatResponse = {
   reply: string | null;
   citations: AiCitation[];
-  draft_action: AiDraftAction | null;
-  needs_approval: boolean;
+  needsApproval: boolean;
   handoff: boolean;
-  handoff_reason: string | null;
-  skipped_reason: 'ai_disabled' | 'human_taken_over' | null;
+  handoffReason: string | null;
+  skippedReason: string | null;
 };
 
 export type AiPracticeItem = {
-  item_type: 'mcq' | 'short_answer' | 'flashcard';
+  itemType: 'mcq' | 'short_answer' | 'flashcard';
   question: string;
-  options?: string[] | null;
+  options: string[] | null;
   answer: string;
   explanation: string;
-  source_lesson?: string | null;
-};
-
-export type AiPracticeRequest = {
-  course_id: string;
-  topic: string;
-  weak_areas?: string[];
-  question_count?: number;
+  sourceLesson: string | null;
 };
 
 export type AiPracticeResponse = {
-  course_id: string;
   topic: string;
-  items: AiPracticeItem[];
   graded: false;
+  items: AiPracticeItem[];
 };
 
 export type AiStudySession = {
   day: string;
-  duration_minutes: number;
-  focus_topic: string;
-  task_summary: string;
-};
-
-export type AiStudyPlanRequest = {
-  user_id: string;
-  course_id: string;
-  goal: string;
-  deadline: string;
-  free_hours_per_week: number;
-  missed_sessions?: string[];
-  changing_goal_or_deadline?: boolean;
+  durationMinutes: number;
+  focusTopic: string;
+  taskSummary: string;
 };
 
 export type AiStudyPlanResponse = {
-  user_id: string;
-  course_id: string;
   goal: string;
   deadline: string;
-  weekly_schedule: AiStudySession[];
-  needs_approval: boolean;
+  weeklySchedule: AiStudySession[];
+  needsApproval: boolean;
 };
 
 export type AiDraftLesson = {
   title: string;
   summary: string;
-  learning_goals: string[];
-  slide_points: string[];
+  learningGoals: string[];
+  slidePoints: string[];
 };
 
 export type AiDraftModule = {
-  module_number: number;
+  moduleNumber: number;
   title: string;
   lessons: AiDraftLesson[];
 };
 
-export type AiCourseBuilderRequest = {
-  course_id: string;
-  raw_text: string;
-  target_audience?: string | null;
-};
-
 export type AiCourseBuilderResponse = {
-  course_id: string;
+  needsApproval: true;
   modules: AiDraftModule[];
-  needs_approval: true;
 };
 
-export type AiIngestRequest = {
-  course_id: string;
-  doc_id: string;
-  lesson_title: string;
-  text: string;
-  metadata?: Record<string, unknown>;
+export type AiKnowledgeResponse = {
+  ingested: number;
+  removed: number;
+  chunks: number;
 };
 
-export type AiIngestResponse = {
-  status: 'ingested';
-  course_id: string;
-  doc_id: string;
-  chunks_created: number;
-};
+const AI_TIMEOUT_MS = 90000;
 
-async function aiCall<T>(path: string, method: 'GET' | 'POST' | 'DELETE', body?: unknown): Promise<T> {
-  const res = await fetch(`/api/ai/${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const msg =
-      data && typeof data === 'object' && 'detail' in data
-        ? typeof (data as { detail?: unknown }).detail === 'string'
-          ? (data as { detail: string }).detail
-          : 'Check your inputs and try again.'
-        : 'AI request failed.';
-    throw new Error(msg);
-  }
-  return data as T;
+export function isAiAccessHidden(err: unknown): boolean {
+  return (
+    err instanceof ApiProblem &&
+    err.status === 403 &&
+    (err.code === 'not_enrolled' || err.code === 'forbidden' || !err.code)
+  );
 }
 
-export const webAiApi = {
-  chat: (body: AiChatRequest) => aiCall<AiChatResponse>('chat', 'POST', body),
-  practice: (body: AiPracticeRequest) => aiCall<AiPracticeResponse>('practice', 'POST', body),
-  studyPlan: (body: AiStudyPlanRequest) => aiCall<AiStudyPlanResponse>('study-plan', 'POST', body),
-  courseBuilder: (body: AiCourseBuilderRequest) => aiCall<AiCourseBuilderResponse>('course-builder', 'POST', body),
-  ingest: (body: AiIngestRequest) => aiCall<AiIngestResponse>('ingest', 'POST', body),
-  removeIngest: (courseId: string, docId: string) =>
-    aiCall<{ status: 'deleted' | 'not_found'; course_id: string; doc_id: string }>(
-      `ingest/${encodeURIComponent(courseId)}/${encodeURIComponent(docId)}`,
-      'DELETE',
-    ),
-};
+export function formatAiError(err: unknown, fallback = 'The AI assistant is not available right now.'): string {
+  if (err instanceof ApiProblem) {
+    if (err.status === 401) return 'Please sign in to use the AI assistant.';
+    if (err.status === 403) return 'AI assistance is available only to enrolled learners or the course instructor.';
+    if (err.status === 404) return 'We could not find that course or lesson.';
+    if (err.status === 409 && err.code === 'invalid_state') {
+      return 'Practice questions are paused while a quiz or assignment is open.';
+    }
+    if (err.status === 422 && err.code === 'validation_failed') {
+      return err.message || 'Please check your input and try again.';
+    }
+    if (err.status === 429) return 'Slow down a little — please wait a moment and try again.';
+    if (err.status === 502 || err.code === 'provider_unavailable') {
+      return 'The AI assistant is not available right now.';
+    }
+    if (err.status === 0) return 'We could not reach yizelearn. Check your connection and try again.';
+    return fallback;
+  }
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return 'The AI assistant took too long to reply. Please try again.';
+  }
+  return fallback;
+}
+
+export async function aiChat(
+  courseId: string,
+  payload: { message: string; history?: AiChatMessage[] },
+): Promise<AiChatResponse> {
+  const trimmedMessage = payload.message.trim().slice(0, 4000);
+  const recentHistory = payload.history
+    ?.slice(-10)
+    .map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
+  return apiRequest<AiChatResponse>(`/courses/${encodeURIComponent(courseId)}/ai/chat`, {
+    auth: true,
+    method: 'POST',
+    timeoutMs: AI_TIMEOUT_MS,
+    body: {
+      message: trimmedMessage,
+      ...(recentHistory?.length ? { history: recentHistory } : {}),
+    },
+  });
+}
+
+export async function aiPractice(
+  courseId: string,
+  payload: { topic: string; weakAreas?: string[]; questionCount?: number },
+): Promise<AiPracticeResponse> {
+  const weakAreas = payload.weakAreas
+    ?.map(w => w.trim())
+    .filter(Boolean)
+    .slice(0, 10);
+  const questionCount =
+    payload.questionCount !== undefined
+      ? Math.max(1, Math.min(20, Math.round(payload.questionCount)))
+      : undefined;
+  return apiRequest<AiPracticeResponse>(`/courses/${encodeURIComponent(courseId)}/ai/practice`, {
+    auth: true,
+    method: 'POST',
+    timeoutMs: AI_TIMEOUT_MS,
+    body: {
+      topic: payload.topic.trim().slice(0, 200),
+      ...(weakAreas?.length ? { weakAreas } : {}),
+      ...(questionCount !== undefined ? { questionCount } : {}),
+    },
+  });
+}
+
+export async function aiStudyPlan(
+  courseId: string,
+  payload: {
+    goal: string;
+    deadline: string;
+    freeHoursPerWeek: number;
+    missedSessions?: string[];
+    changingGoalOrDeadline?: boolean;
+  },
+): Promise<AiStudyPlanResponse> {
+  return apiRequest<AiStudyPlanResponse>(`/courses/${encodeURIComponent(courseId)}/ai/study-plan`, {
+    auth: true,
+    method: 'POST',
+    timeoutMs: AI_TIMEOUT_MS,
+    body: {
+      goal: payload.goal.trim().slice(0, 500),
+      deadline: payload.deadline.trim(),
+      freeHoursPerWeek: Math.max(0.5, Math.min(168, payload.freeHoursPerWeek)),
+      ...(payload.missedSessions?.length ? { missedSessions: payload.missedSessions } : {}),
+      ...(payload.changingGoalOrDeadline !== undefined
+        ? { changingGoalOrDeadline: payload.changingGoalOrDeadline }
+        : {}),
+    },
+  });
+}
+
+export async function aiCourseBuilder(
+  courseId: string,
+  payload: { rawText: string; targetAudience?: string },
+): Promise<AiCourseBuilderResponse> {
+  const audience = payload.targetAudience?.trim().slice(0, 300);
+  return apiRequest<AiCourseBuilderResponse>(
+    `/courses/${encodeURIComponent(courseId)}/ai/course-builder`,
+    {
+      auth: true,
+      method: 'POST',
+      timeoutMs: AI_TIMEOUT_MS,
+      body: {
+        rawText: payload.rawText.trim().slice(0, 60000),
+        ...(audience ? { targetAudience: audience } : {}),
+      },
+    },
+  );
+}
+
+export async function aiIndexCourseKnowledge(courseId: string): Promise<AiKnowledgeResponse> {
+  return apiRequest<AiKnowledgeResponse>(
+    `/courses/${encodeURIComponent(courseId)}/ai/knowledge`,
+    {
+      auth: true,
+      method: 'POST',
+      timeoutMs: AI_TIMEOUT_MS,
+    },
+  );
+}
