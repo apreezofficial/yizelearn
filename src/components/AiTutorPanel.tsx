@@ -1,7 +1,11 @@
 import React, {useState} from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +20,7 @@ import {
   type AiStudySession,
 } from '../api/ai';
 import {session} from '../api/session';
+import {Icon} from './Icon';
 import {PrimaryAction} from './Layout';
 import {colors, fonts, radius, type} from '../theme/tokens';
 
@@ -397,6 +402,52 @@ export function AiTutorPanel({
   );
 }
 
+export function FloatingAiTutor({
+  courseId,
+  courseTitle,
+  lessonTitle,
+}: {
+  courseId: string;
+  courseTitle: string;
+  lessonTitle?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        style={({pressed}) => [styles.fab, pressed && {transform: [{scale: 0.94}]}]}
+        accessibilityRole="button"
+        accessibilityLabel="Open Yizelearn AI tutor">
+        <Icon name="ai" size={24} color={colors.onAccent} />
+      </Pressable>
+
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalRoot}>
+          <Pressable style={styles.modalScrim} onPress={() => setOpen(false)} accessibilityLabel="Close AI tutor" />
+          <View style={styles.modalSheet}>
+            <View style={styles.grabber} />
+            <View style={styles.modalHead}>
+              <View style={{flex: 1}}>
+                <Text style={[font, styles.modalEyebrow]}>Yizelearn AI</Text>
+                <Text style={[font, styles.modalTitle]} numberOfLines={1}>
+                  {lessonTitle || courseTitle}
+                </Text>
+              </View>
+              <Pressable onPress={() => setOpen(false)} hitSlop={10} style={styles.closeBtn} accessibilityLabel="Close">
+                <Icon name="close" size={18} color={colors.ink} />
+              </Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingBottom: 28}}>
+              <AiTutorPanel courseId={courseId} courseTitle={courseTitle} lessonTitle={lessonTitle} />
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   wrap: {gap: 12},
   pillRow: {flexDirection: 'row', gap: 8},
@@ -492,4 +543,66 @@ const styles = StyleSheet.create({
   },
   answerLabel: {fontSize: type.small, color: colors.success, fontFamily: fonts.bold},
   answerExp: {fontSize: type.small, color: colors.ink, lineHeight: 20},
+  fab: {
+    position: 'absolute',
+    right: 16,
+    bottom: '30%',
+    zIndex: 50,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: colors.blue700,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#0A1E3D',
+    shadowOpacity: 0.28,
+    shadowOffset: {width: 0, height: 6},
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  modalRoot: {flex: 1, justifyContent: 'flex-end'},
+  modalScrim: {flex: 1, backgroundColor: colors.scrim},
+  modalSheet: {
+    maxHeight: '86%',
+    backgroundColor: colors.cream,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    paddingBottom: 12,
+  },
+  grabber: {
+    alignSelf: 'center',
+    width: 44,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.sandLine,
+    marginBottom: 12,
+  },
+  modalHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  modalEyebrow: {
+    fontSize: 11,
+    color: colors.blue700,
+    fontFamily: fonts.bold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  modalTitle: {fontSize: type.heading, color: colors.ink, fontFamily: fonts.display},
+  closeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

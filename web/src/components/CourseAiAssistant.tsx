@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SparklesIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import {
   webAiApi,
   type AiChatMessage,
@@ -32,6 +33,7 @@ export function CourseAiAssistant({
 }) {
   const session = useSession();
   const userId = session?.user?.id ?? 'guest-learner';
+  const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('chat');
 
   // Chat state
@@ -161,41 +163,52 @@ export function CourseAiAssistant({
   };
 
   return (
-    <section className={s.wrap} aria-label="AI Learning Assistant">
-      <div className={s.header}>
-        <div className={s.titleRow}>
-          <span className={s.badge}>AI Tutor</span>
-          <strong>{courseTitle} Assistant</strong>
-        </div>
-        <div className={s.tabs} role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'chat'}
-            className={`${s.tab} ${tab === 'chat' ? s.tabOn : ''}`}
-            onClick={() => setTab('chat')}>
-            Ask tutor
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'practice'}
-            className={`${s.tab} ${tab === 'practice' ? s.tabOn : ''}`}
-            onClick={() => setTab('practice')}>
-            Practice lab
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'study-plan'}
-            className={`${s.tab} ${tab === 'study-plan' ? s.tabOn : ''}`}
-            onClick={() => setTab('study-plan')}>
-            Study plan
-          </button>
-        </div>
-      </div>
+    <div className={s.floatingAnchor}>
+      {open && (
+        <section className={s.drawer} aria-label="AI Learning Assistant">
+          <div className={s.header}>
+            <div className={s.titleRow}>
+              <span className={s.badge}>AI Tutor</span>
+              <strong style={{ fontSize: 13 }}>{courseTitle}</strong>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div className={s.tabs} role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'chat'}
+                  className={`${s.tab} ${tab === 'chat' ? s.tabOn : ''}`}
+                  onClick={() => setTab('chat')}>
+                  Ask tutor
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'practice'}
+                  className={`${s.tab} ${tab === 'practice' ? s.tabOn : ''}`}
+                  onClick={() => setTab('practice')}>
+                  Practice lab
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'study-plan'}
+                  className={`${s.tab} ${tab === 'study-plan' ? s.tabOn : ''}`}
+                  onClick={() => setTab('study-plan')}>
+                  Study plan
+                </button>
+              </div>
+              <button
+                type="button"
+                className={s.closeDrawer}
+                onClick={() => setOpen(false)}
+                aria-label="Close AI assistant">
+                <XMarkIcon width={16} height={16} />
+              </button>
+            </div>
+          </div>
 
-      <div className={s.body}>
+          <div className={s.body}>
         {tab === 'chat' && (
           <>
             <div className={s.chatList}>
@@ -380,6 +393,17 @@ export function CourseAiAssistant({
           </>
         )}
       </div>
-    </section>
+        </section>
+      )}
+
+      <button
+        type="button"
+        className={s.aiFab}
+        onClick={() => setOpen(v => !v)}
+        aria-label={open ? 'Close AI tutor' : 'Open AI tutor'}
+        aria-expanded={open}>
+        {open ? <XMarkIcon width={22} height={22} /> : <SparklesIcon width={24} height={24} />}
+      </button>
+    </div>
   );
 }
