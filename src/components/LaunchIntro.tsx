@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import {ChristmasCap} from './BrandLogo';
 
 const CURTAIN_BLUE = '#2F6DB5';
 const LOGO_WIDTH = 290;
@@ -253,6 +254,7 @@ export function LaunchIntro({children}: {children: React.ReactNode}) {
               transform: [{translateY: logoY}, {scaleX}, {scaleY}],
             }}>
             <Image source={require('../assets/brand/logo.png')} style={styles.logoMark} resizeMode="contain" />
+            <ChristmasCap size={56} style={styles.splashCap} />
           </Animated.View>
         </Animated.View>
       )}
@@ -268,4 +270,5 @@ const styles = StyleSheet.create({
   ring: {position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 3, borderColor: '#F0B74A'},
   splashBase: {position: 'absolute'},
   logoMark: {width: LOGO_WIDTH, height: LOGO_HEIGHT},
+  splashCap: {top: -16, left: -2},
 });
