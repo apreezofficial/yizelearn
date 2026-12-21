@@ -22,6 +22,7 @@ import type {
 import { ApiState, MoreResults } from './AccountFrame';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import { QuizEditor, AssignmentEditor } from './InstructorAssessments';
+import { AiCourseBuilderCard, LessonAiKnowledgeCard } from './InstructorAiTools';
 import s from './InstructorStudio.module.css';
 import ws from './Workspace.module.css';
 
@@ -435,6 +436,7 @@ function Curriculum({ courseId }: { courseId: string }) {
         Organize modules, add lessons and prepare their content before
         publishing.
       </p>
+      <AiCourseBuilderCard courseId={courseId} onApplied={q.reload} />
       {!q.data ? (
         <ApiState {...q} />
       ) : (
@@ -545,7 +547,7 @@ function Curriculum({ courseId }: { courseId: string }) {
                     </div>
                     {open === l.id && (
                       <div className={s.editor}>
-                        <LessonEditor lesson={l} reload={q.reload} />
+                        <LessonEditor courseId={courseId} lesson={l} reload={q.reload} />
                       </div>
                     )}
                   </li>
@@ -643,9 +645,11 @@ function videoState({video, pendingVideo, isPublished}: LessonAuthoring): string
   return isPublished ? 'Video ready' : 'Video ready. Tick “Include this lesson” below and save';
 }
 function LessonEditor({
+  courseId,
   lesson,
   reload,
 }: {
+  courseId: string;
   lesson: LessonAuthoring;
   reload: () => void;
 }) {
@@ -768,6 +772,12 @@ function LessonEditor({
       {lesson.type === 'assignment' && !lesson.assessmentId && <p role="alert">The server has not provided an assignment editor for this lesson. Reload the curriculum; if it remains unavailable, contact support.</p>}
       {lesson.quizId && <QuizEditor id={lesson.quizId} />}{' '}
       {lesson.assessmentId && <AssignmentEditor id={lesson.assessmentId} />}
+      <LessonAiKnowledgeCard
+        courseId={courseId}
+        lessonId={lesson.id}
+        lessonTitle={lesson.title}
+        boardNotes={lesson.boardNotes}
+      />
     </>
   );
 }

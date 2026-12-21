@@ -15,6 +15,7 @@ import {
 import {toModules} from '../../api/mappers';
 import type {Course, Lesson, Module} from '../../api/types';
 import {RoundButton} from '../../components/Catalog';
+import {AiTutorPanel} from '../../components/AiTutorPanel';
 import {ChalkCard} from '../../components/Chalkboard';
 import {Icon} from '../../components/Icon';
 import {PrimaryAction} from '../../components/Layout';
@@ -23,8 +24,8 @@ import {usePullToRefresh} from '../../hooks/usePullToRefresh';
 import {haptic} from '../../theme/system';
 import {colors, fonts, radius, spacing, type} from '../../theme/tokens';
 
-type Tab = 'Lessons' | 'Discussion' | 'Resources';
-const tabs: Tab[] = ['Lessons', 'Discussion', 'Resources'];
+type Tab = 'Lessons' | 'Discussion' | 'Resources' | 'AI Tutor';
+const tabs: Tab[] = ['Lessons', 'Discussion', 'Resources', 'AI Tutor'];
 const font = {fontFamily: fonts.family};
 
 type Props = {
@@ -440,6 +441,14 @@ export function CoursePlayerScreen({course, enrollmentId, initialModules, onRefr
               ))
             )
           )}
+
+          {tab === 'AI Tutor' && course?.id && (
+            <AiTutorPanel
+              courseId={course.id}
+              courseTitle={course.title}
+              lessonTitle={lessonDetail?.title}
+            />
+          )}
         </View>
       </ScrollView>
 
@@ -490,7 +499,7 @@ const styles = StyleSheet.create({
   point: {flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10},
   pointText: {flex: 1, fontSize: type.label, color: colors.chalkText},
   certStep: {fontSize: type.small, color: colors.chalkText, opacity: 0.9, marginTop: 6},
-  tabs: {flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line, marginBottom: 12, gap: 22},
+  tabs: {flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line, marginBottom: 12, gap: 14},
   tab: {paddingVertical: 12, borderBottomWidth: 3, borderBottomColor: 'transparent'},
   tabOn: {borderBottomColor: colors.sky},
   tabText: {fontSize: type.label, color: colors.muted, fontFamily: fonts.semibold},
