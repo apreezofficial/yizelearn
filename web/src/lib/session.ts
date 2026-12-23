@@ -61,14 +61,14 @@ const FRIENDLY: Record<string, string> = {
   course_not_in_review: 'This course is no longer waiting for review. Reload the page.',
 };
 
-async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; stepUpToken?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
+async function call<T>(path: string, init: {method?: string; body?: unknown; token?: string; stepUpToken?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal; timeoutMs?: number} = {}): Promise<T> {
   const headers: Record<string, string> = {Accept: 'application/json'};
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
   if (init.stepUpToken) headers['X-Step-Up-Token'] = init.stepUpToken;
   if (init.idempotent || init.idempotencyKey) headers['Idempotency-Key'] = init.idempotencyKey ?? crypto.randomUUID();
   let res: Response;
-  try { res = await fetch(`/yz${path}`, {signal: init.signal ?? AbortSignal.timeout(15000), method: init.method ?? 'POST', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined}); }
+  try { res = await fetch(`/yz${path}`, {signal: init.signal ?? AbortSignal.timeout(init.timeoutMs ?? 15000), method: init.method ?? 'POST', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined}); }
   catch (error) { if (init.signal?.aborted) throw error; throw new ApiProblem(0, 'network', 'We could not reach yizelearn. Check your connection and try again.'); }
   const json = res.headers.get('content-type')?.includes('json') ? await res.json().catch(() => ({})) : {};
   if (!res.ok) {
@@ -212,7 +212,7 @@ export function onStepUp(ask: () => Promise<string | null>) {
 /** A 401 means the session ended, except when it is about a password or code the person just typed. */
 const signedOut = (error: unknown) => error instanceof ApiProblem && error.status === 401 && !['invalid_credentials', 'mfa_code_invalid'].includes(error.code);
 
-export async function apiRequest<T>(path: string, init: {method?: string; body?: unknown; auth?: boolean; stepUpToken?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal} = {}): Promise<T> {
+export async function apiRequest<T>(path: string, init: {method?: string; body?: unknown; auth?: boolean; stepUpToken?: string; idempotent?: boolean; idempotencyKey?: string; signal?: AbortSignal; timeoutMs?: number} = {}): Promise<T> {
   let session = read();
   if (init.auth && !session) throw new ApiProblem(401, 'unauthenticated', 'Please log in to continue.');
   if (init.auth && session && session.expiresAt <= Date.now() + 30000) session = await refreshSession();

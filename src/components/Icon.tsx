@@ -56,6 +56,7 @@ import UserGroupIcon from '@hugeicons/core-free-icons/UserGroupIcon';
 import Megaphone01Icon from '@hugeicons/core-free-icons/Megaphone01Icon';
 import Video01Icon from '@hugeicons/core-free-icons/Video01Icon';
 import Comment01Icon from '@hugeicons/core-free-icons/Comment01Icon';
+import AiSparklesIcon from '@hugeicons/core-free-icons/AiSparklesIcon';
 import {colors, resolveColor} from '../theme/tokens';
 
 // App icon names mapped to Hugeicons. `filled` renders the same outline icon with a solid fill.
@@ -117,6 +118,7 @@ const icons = {
   announce: {icon: Megaphone01Icon},
   video: {icon: Video01Icon},
   discuss: {icon: Comment01Icon},
+  ai: {icon: AiSparklesIcon},
 } as const;
 
 export type IconName = keyof typeof icons;

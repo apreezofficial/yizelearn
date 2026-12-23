@@ -1,5 +1,4 @@
 .logo { position: relative; display: inline-block; line-height: 0; }
 .logo img { height: auto; }
 .logo .dark { display: none; }
-.cap { position: absolute; pointer-events: none; transform: rotate(-18deg); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18)); z-index: 2; }
 @media (prefers-color-scheme: dark) { .logo .light { display: none; } .logo .dark { display: inline-block; } }

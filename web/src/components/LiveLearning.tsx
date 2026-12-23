@@ -5,6 +5,7 @@ import { useApi } from '@/lib/use-api';
 import type { Enrollment, CertificationProgress } from '@/lib/api-contract';
 import type { ApiCurriculum } from '@/lib/api';
 import { AccountFrame, ApiState } from './AccountFrame';
+import { CourseAiAssistant } from './CourseAiAssistant';
 import s from './DashboardPage.module.css';
 import ws from './Workspace.module.css';
 
@@ -98,6 +99,10 @@ export function EnrollmentCourse({ id }: { id: string }) {
               )}
             </section>
           )}
+          <CourseAiAssistant
+            courseId={q.data.course.id}
+            courseTitle={q.data.course.title}
+          />
         </>
       )}
     </AccountFrame>
