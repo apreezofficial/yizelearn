@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { MagnifyingGlassIcon, XMarkIcon, ArrowRightIcon, BookOpenIcon, LifebuoyIcon, PaperAirplaneIcon, SparklesIcon } from '@heroicons/react/20/solid';
-import { aiChat, formatAiError, isAiAccessHidden, type AiChatMessage } from '@/lib/ai';
+import { aiChat, aiNoReplyText, formatAiError, isAiAccessHidden, type AiChatMessage } from '@/lib/ai';
 import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
 import type { HelpArticleSummaryPage } from '@/lib/api-contract';
@@ -90,7 +90,7 @@ export function Help() {
         ...prev,
         {
           role: 'assistant',
-          content: res.reply ?? 'I could not generate a reply right now. You can switch to Help guides or contact support below.',
+          content: res.reply ?? aiNoReplyText(res),
         },
       ]);
     } catch (err) {

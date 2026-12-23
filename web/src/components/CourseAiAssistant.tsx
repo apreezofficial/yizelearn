@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { SparklesIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import {
   aiChat,
+  aiNoReplyText,
   aiPractice,
   aiStudyPlan,
   formatAiError,
@@ -79,7 +80,7 @@ export function CourseAiAssistant({
         ...prev,
         {
           role: 'assistant',
-          content: res.reply ?? 'I could not generate a response right now. Try rephrasing or asking your instructor.',
+          content: res.reply ?? aiNoReplyText(res),
           citations: res.citations,
           handoff: res.handoff,
           handoffReason: res.handoffReason,

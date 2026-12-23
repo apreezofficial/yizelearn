@@ -9,6 +9,7 @@ import {apiRequest, getSession} from '@/lib/session';
 import type {CompleteResult, Lesson, LessonResourcePage, Playback} from '@/lib/api-contract';
 import {AccountFrame, ApiState} from './AccountFrame';
 import {VideoPlayer} from './VideoPlayer';
+import {CourseAiAssistant} from './CourseAiAssistant';
 import s from './VideoPlayer.module.css';
 import ws from './Workspace.module.css';
 
@@ -157,6 +158,7 @@ export function LessonPlayer({id, preview = false}: {id: string; preview?: boole
               })}
             </ol>
           </nav>
+          {!preview && <CourseAiAssistant courseId={lesson.courseId} courseTitle="this course" defaultTopic={lesson.title} />}
         </div>
       )}
     </AccountFrame>

@@ -75,6 +75,15 @@ export type AiKnowledgeResponse = {
 
 const AI_TIMEOUT_MS = 90000;
 
+/** What to tell the learner when the tutor sends no answer. */
+export function aiNoReplyText(res: {skippedReason?: string | null; handoff?: boolean}): string {
+  if (res.skippedReason === 'ai_disabled') return 'The AI tutor is switched off for this course. Ask your instructor, or try the Help guides.';
+  if (res.skippedReason === 'human_taken_over') return 'Your instructor has taken over this conversation, so they will reply to you directly.';
+  if (res.handoff) return 'This one is best answered by a person. Please ask your instructor.';
+  return 'I could not answer that just now. Try rephrasing it, or ask your instructor.';
+}
+
+
 export function isAiAccessHidden(err: unknown): boolean {
   return (
     err instanceof ApiError &&

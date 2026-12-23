@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import {
   aiApi,
+  aiNoReplyText,
   formatAiError,
   isAiAccessHidden,
   type AiChatMessage,
@@ -94,7 +95,7 @@ export function AiTutorPanel({
         ...prev,
         {
           role: 'assistant',
-          content: res.reply ?? 'I could not generate a response right now. Consider asking your instructor.',
+          content: res.reply ?? aiNoReplyText(res),
           citations: res.citations,
           handoff: res.handoff,
           handoffReason: res.handoffReason,
